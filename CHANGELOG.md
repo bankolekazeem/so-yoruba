@@ -1,5 +1,12 @@
 # Sọ Yorùbá
 
+## 0.04 (December 31, 2026)
+- Fixed: sound and games kept going after leaving the app
+- Fixed: the app could hang on slow internet; it now opens the saved copy after 2.5 seconds
+- Fixed: tapping Record twice quickly could open the microphone twice
+- Fixed: one damaged voice file could stop the other voices from arriving
+- New: a real world idea after each dance party
+
 ## 0.03 (December 31, 2026)
 - New courtesy set, Ìwà: thank you, please, good morning, good evening, sorry and goodbye
 - When Dad and Mom both recorded a word, they take turns going first
