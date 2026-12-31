@@ -6,6 +6,11 @@
 - Say it uses only recorded phrases, and shows once a few of them are recorded
 - One new line to record: the question, "Kí la máa ń sọ?"
 
+## 0.09 (December 31, 2026)
+- New: "Delete our voices online" on the recording phone. Start a new family code, or empty the family page. Recordings on your devices always stay
+- Other devices now say when the family code changed or the online voices were deleted
+- Fixed: a shared link with a new family code was ignored on a device that already had one. It now asks
+
 ## 0.08 (December 31, 2026)
 - Fixed: the README said recordings are never uploaded. Since 0.02, Family voices uploads locked copies to a public place on GitHub when a parent turns it on
 - New: a full privacy note in the README, and "Where do our recordings go?" on the parents page. How Family voices works has not changed

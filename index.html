@@ -77,9 +77,12 @@ nav button svg{display:block;width:46px;height:46px;margin:0 auto 3px;pointer-ev
 <div id="sync" class="box"><b>Family voices</b><small id="state" role="status"></small>
 <div id="off"><small>Record on one phone and the voices show up on the other devices by themselves. Enter the family code once on this device.</small><small>This works by putting locked copies of the recordings online, in a public place on GitHub. They need your family code to play.</small><input id="code" aria-label="Family code" placeholder="Family code" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="off"><button id="join">Join</button>
 <details><summary>Make this the recording phone</summary><small>Only for the parent who set up the voices page on GitHub. Paste the GitHub key here, never anywhere else. If you already have a family code, enter it above first.</small><input id="gkey" type="password" aria-label="GitHub key" placeholder="GitHub key" autocomplete="off"><button id="sender">Turn on</button></details></div>
-<div id="on" hidden><small>Family code: <strong id="mycode"></strong></small><button id="shareV">Share with our voices</button><button id="leave">Turn off here</button></div>
+<div id="on" hidden><small>Family code: <strong id="mycode"></strong></small><button id="shareV">Share with our voices</button><button id="leave">Turn off here</button>
+<details id="wipe" hidden><summary>Delete our voices online</summary><small>This clears your family page on GitHub. Every recording stays on this phone and on your other devices.</small><small>Start a new code puts the voices back online, locked with a new code. The old code stops working for anything new.</small><small>It cannot remove copies someone already downloaded. GitHub can also keep old locked copies for a while. To remove those too, delete <a class="repo" target="_blank" rel="noopener">so-yoruba-voices on GitHub</a> yourself.</small><button id="fresh">Start a new code</button><button id="gone">Delete online voices</button>
+<div id="sure" hidden><small id="sureT" role="status"></small><button id="backup">Save a backup</button><button id="yes"></button><button id="no">Cancel</button></div></details></div>
+<div id="offer" hidden><small>This link has a different family code from the one on this device.</small><button id="useNew">Use the new code</button><button id="keepOld">Keep the old one</button></div>
 <button id="shareG">Share the game only</button>
-<details id="where"><summary>Where do our recordings go?</summary><small>They stay on this device unless you turn on the recording phone or send them yourself.</small><small>The recording phone uploads all its recordings and spelling changes, then each new one. They are locked with your family code first, then stored in a public place on GitHub. Devices that only join with the code upload nothing.</small><small>Anyone can download the locked files, but they need your family code to listen. Anyone can also see which words were recorded, by Dad or Mom, and when. Share with our voices includes the code, so send it only to people you trust.</small><small>Turn off here stops new uploads but does not delete the copies online. To remove those, delete so-yoruba-voices on GitHub.</small><small>Send voices makes a file that is not locked. Anyone who has it can listen.</small></details></div>
+<details id="where"><summary>Where do our recordings go?</summary><small>They stay on this device unless you turn on the recording phone or send them yourself.</small><small>The recording phone uploads all its recordings and spelling changes, then each new one. They are locked with your family code first, then stored in a public place on GitHub. Devices that only join with the code upload nothing.</small><small>Anyone can download the locked files, but they need your family code to listen. Anyone can also see which words were recorded, by Dad or Mom, and when. Share with our voices includes the code, so send it only to people you trust.</small><small>Turn off here stops new uploads but does not delete the copies online. Delete our voices online, on the recording phone, clears them from the family page. To remove the old locked copies GitHub may keep, delete <a class="repo" target="_blank" rel="noopener">so-yoruba-voices on GitHub</a>. Copies someone already downloaded cannot be removed.</small><small>Send voices makes a file that is not locked. Anyone who has it can listen.</small></details></div>
 <details id="move" class="box"><summary>Move voices with a file instead</summary><small>Tap Send voices on one device, then Get voices on the other.</small><button id="send">Send voices</button><label class="file">Get voices<input type="file" id="get" accept=".txt,text/plain"></label></details>
 <div id="missing" class="box"></div>
 <div id="who"><b>Recording now:</b><button data-voice="d">Dad</button><button data-voice="m">Mom</button></div>
@@ -289,16 +292,24 @@ const lock=async(k,s)=>{const iv=rnd(12),c=new Uint8Array(await crypto.subtle.en
 const unlock=async(k,u)=>dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},k,u.slice(12)));
 let key=null,keySalt='',busySync=false,pushT=0;
 const stat=t=>$('state').textContent=t;
-const getKey=async l=>{if(!key||keySalt!=l.salt){const k=await mkKey(ls.get('code'),l.salt);if(await unlock(k,un64(l.check)).catch(()=>'')!='so-yoruba')throw Error('code');key=k;keySalt=l.salt}return key};
-const gh=async(p,o={})=>{const x=await fetch(API+p,{...o,cache:'no-store',headers:{Authorization:'Bearer '+ls.get('token'),Accept:'application/vnd.github+json'}});if(!x.ok){const e=Error('github');e.status=x.status;throw e}return x.json()};
+const opens=async(l,code)=>{const k=await mkKey(code,l.salt);return await unlock(k,un64(l.check)).catch(()=>'')=='so-yoruba'?k:null};
+const getKey=async l=>{if(!key||keySalt!=l.salt){const k=await opens(l,ls.get('code'));if(!k)throw Error('code');key=k;keySalt=l.salt}return key};
+const gh=async(p,o={})=>{const x=await fetch(API+p,{...o,cache:'no-store',headers:{Authorization:'Bearer '+ls.get('token'),Accept:'application/vnd.github+json'}});if(!x.ok){const e=Error('github');e.status=x.status;e.slow=/rate limit/i.test(await x.text().catch(()=>''));throw e}return x.json()};
 const valid=(k,v)=>k.startsWith('t_')?k.slice(2) in ORIG&&v.length<=40:base(k) in ORIG&&/^data:audio\/wav;base64,[A-Za-z0-9+/=]+$/.test(v);
 const apply=async(k,v)=>{if(!valid(k,v))return;if(k.startsWith('t_')){setText(k.slice(2),v);await keep(k,{text:v})}else{clips[k]=v;await keep(k,{wav:v})}};
-async function pull(){const x=await fetch(PUB+'list.json?t='+Date.now(),{cache:'no-store'});if(!x.ok)throw Error(x.status==404?'empty':'none');const l=await x.json(),k=await getKey(l),seen=js('seen',{}),dirty=js('dirty',{});let n=0;
+async function pull(){const x=await fetch(PUB+'list.json?t='+Date.now(),{cache:'no-store'});if(!x.ok)throw Error(x.status==404?'empty':'none');const l=await x.json();if(l.gone)throw Error('gone');const k=await getKey(l),seen=js('seen',{}),dirty=js('dirty',{});let n=0;
  for(const [id,f] of Object.entries(l.items)){if(seen[id]==f&&(id.startsWith('t_')||clips[id])||dirty[id]||!/^[a-f0-9]{24}$/.test(f))continue;const y=await fetch(PUB+'v/'+f);if(!y.ok)continue;try{await apply(id,await unlock(k,new Uint8Array(await y.arrayBuffer())))}catch{continue}seen[id]=f;ls.set('seen',JSON.stringify(seen));n++}
  if(n&&!$('panel').hidden&&!rec&&!editing)rows();return n}
+// the newest list, straight from GitHub; the public page can be some minutes behind
+const readList=async top=>{try{return JSON.parse(dec.decode(un64((await gh('/contents/list.json?ref='+top)).content)))}catch(e){if(e.status!=404)throw e;return null}};
+const newList=async(code,old)=>{const salt=b64(rnd(16));return {v:1,salt,check:b64(await lock(await mkKey(code,salt),'so-yoruba')),items:{},...(old?.length?{old}:{})}};
+// Opens the list, or makes the first one. A retired code can never bring deleted voices back.
+// If the connection dropped just as the code changed, the new code waits in "next" and is picked up here.
+async function openList(l){if(!l||l.gone){for(const o of l?.old||[])if(await opens(o,ls.get('code')))throw Error('gone');return newList(ls.get('code'),l?.old)}
+ try{await getKey(l)}catch(e){const c=ls.get('next');if(e.message!='code'||!c||!await opens(l,c))throw e;ls.set('code',c);ls.set('next',null);ls.set('seen',null);key=null;syncUI();await getKey(l)}return l}
+const topSha=async()=>(await gh('/git/ref/heads/main')).object.sha;
 async function push(){const sent=js('dirty',{}),ids=Object.keys(sent);if(!ids.length)return 0;
- for(let go=0;go<3;go++){const ref=await gh('/git/ref/heads/main'),top=ref.object.sha,com=await gh('/git/commits/'+top);let l;
-  try{l=JSON.parse(dec.decode(un64((await gh('/contents/list.json?ref='+top)).content)))}catch(e){if(e.status!=404)throw e;const salt=b64(rnd(16));l={v:1,salt,check:b64(await lock(await mkKey(ls.get('code'),salt),'so-yoruba')),items:{}}}
+ for(let go=0;go<3;go++){const top=await topSha(),com=await gh('/git/commits/'+top),l=await openList(await readList(top));
   const k=await getKey(l),tree=[],seen=js('seen',{});
   for(const id of ids){const v=id.startsWith('t_')?(label(id.slice(2))==ORIG[id.slice(2)]?'':label(id.slice(2))):clips[id];if(v==null)continue;const f=hex(12),bl=await gh('/git/blobs',{method:'POST',body:JSON.stringify({content:b64(await lock(k,v)),encoding:'base64'})});tree.push({path:'v/'+f,mode:'100644',type:'blob',sha:bl.sha});l.items[id]=f;seen[id]=f}
   tree.push({path:'list.json',mode:'100644',type:'blob',content:JSON.stringify(l)},{path:'.nojekyll',mode:'100644',type:'blob',content:''});
@@ -307,17 +318,49 @@ async function push(){const sent=js('dirty',{}),ids=Object.keys(sent);if(!ids.le
   const now=js('dirty',{});for(const id of ids)if(now[id]==sent[id])delete now[id];ls.set('dirty',JSON.stringify(now));ls.set('seen',JSON.stringify(seen));return ids.length}
  throw Error('busy')}
 async function sync(){if(!ls.get('code')||busySync)return;busySync=true;try{
-  let got=0;try{got=await pull()}catch(e){if(e.message=='code')throw e;if(!ls.get('token'))throw e}
-  if(ls.get('token')){stat('Sending…');const n=await push();stat(n?'Sent. The other devices get them in about 2 minutes.':'Up to date. New recordings send by themselves.')}
+  let got=0,check=!!ls.get('next');try{got=await pull()}catch(e){if(!ls.get('token'))throw e;check=check||e.message=='code'||e.message=='gone'}
+  if(ls.get('token')){stat('Sending…');if(check)await openList(await readList(await topSha()));const n=await push();stat(n?'Sent. The other devices get them in about 2 minutes.':'Up to date. New recordings send by themselves.')}
   else stat(got?got+' new recordings arrived.':'Up to date.')
- }catch(e){stat(e.message=='empty'?'Waiting for the first recording.':e.message=='code'?'That family code does not match. Turn off and enter it again.':e.status==401?'The GitHub key has expired or is wrong. Turn off, then set it up again.':e.status==403||e.status==404?'The GitHub key cannot open so-yoruba-voices. Check the setup.':'Not connected right now. It will try again.')}finally{busySync=false}}
+ }catch(e){stat(e.message=='empty'?'Waiting for the first recording.':e.message=='gone'?'The online voices were deleted. The voices on this device stay.':e.message=='code'?(Object.keys(js('seen',{})).length?'The family code changed. Tap Turn off here, then enter the new one.':'That family code does not match. If it was just changed, wait 10 minutes. If not, turn off and enter it again.'):e.status==401?'The GitHub key has expired or is wrong. Turn off, then set it up again.':e.status==403||e.status==404?'The GitHub key cannot open so-yoruba-voices. Check the setup.':'Not connected right now. It will try again.')}finally{busySync=false}}
 const changed=id=>{if(!ls.get('token'))return;const d=js('dirty',{});d[id]=Date.now();ls.set('dirty',JSON.stringify(d));stat('Waiting to send…');clearTimeout(pushT);pushT=setTimeout(sync,document.hidden?0:15000)};
-const syncUI=()=>{const c=ls.get('code');$('off').hidden=!!c;$('on').hidden=!c;$('mycode').textContent=c||''};
+const syncUI=()=>{const c=ls.get('code');$('off').hidden=!!c;$('on').hidden=!c;$('mycode').textContent=c||'';$('wipe').hidden=!ls.get('token');$('sure').hidden=true};
 const joinCode=c=>{ls.set('code',c);ls.set('seen',null);key=null;syncUI();stat('Getting the voices…');return sync()};
 $('join').onclick=()=>{const c=clean($('code').value);if(!c)return stat('A family code has 16 letters and numbers.');joinCode(c)};
 $('sender').onclick=()=>{const t=$('gkey').value.trim();if(!t)return stat('Paste the GitHub key first.');const typed=$('code').value.trim(),c=typed?clean(typed):newCode();if(!c)return stat('A family code has 16 letters and numbers.');$('gkey').value='';ls.set('token',t);
  const d={};for(const k in clips)d[k]=1;for(const k in ORIG)if(label(k)!=ORIG[k])d['t_'+k]=1;ls.set('dirty',JSON.stringify(d));joinCode(c)};
-$('leave').onclick=()=>{for(const k of ['code','token','seen','dirty'])ls.set(k,null);key=null;syncUI();stat('Turned off here. The voices already on this device stay.')};
+const leave=()=>{for(const k of ['code','token','seen','dirty'])ls.set(k,null);key=null;syncUI()};
+$('leave').onclick=()=>{leave();stat('Turned off here. The voices already on this device stay.')};
+// Delete our voices online. Nothing here removes a recording from a device.
+document.querySelectorAll('.repo').forEach(a=>a.href='https://github.com/'+OWNER+'/'+VR+'/settings');
+const nameOf=id=>{const k=id.replace(/^t_/,'');return base(k) in ORIG?label(k)+(id==k?k.endsWith('_m')?', Mom':', Dad':', spelling'):id};
+const stop=m=>Object.assign(Error('stop'),{say:m});
+// first bring every online voice onto this phone, so replacing the page cannot lose one
+async function gather(){const top=await topSha(),l=await readList(top);if(!l||l.gone)throw stop('There are no voices online now.');await openList(l);
+ const k=await getKey(l),seen=js('seen',{}),dirty=js('dirty',{});
+ for(const [id,f] of Object.entries(l.items)){if(dirty[id]||seen[id]==f&&(id.startsWith('t_')||clips[id]))continue;let v;
+  try{v=await unlock(k,un64((await gh('/contents/v/'+f+'?ref='+top)).content));if(!valid(id,v))throw 0;await apply(id,v)}catch{throw stop('Nothing was changed. One recording online could not be copied to this phone: '+nameOf(id)+'. Try again, or record it again first.')}
+  seen[id]=f;ls.set('seen',JSON.stringify(seen))}
+ return {top,l}}
+const addBlob=async s=>{for(let i=0;;i++)try{return (await gh('/git/blobs',{method:'POST',body:JSON.stringify({content:s,encoding:'base64'})})).sha}catch(e){if(!e.slow||i>4)throw e;stat('GitHub asked for a short break. Keep the game open…');await wait(60000)}};
+// one new commit with no history replaces the whole page; until that last step the old voices and code still work
+async function replace(again){const {top,l}=await gather(),sent=js('dirty',{}),old=[...l.old||[],{salt:l.salt,check:l.check}],code=newCode(),nl=await newList(code,old),tree=[];
+ if(again){ls.set('next',code);if(ls.get('next')!=code)throw stop('Nothing was changed. This phone could not save the new code.');
+  const k=await mkKey(code,nl.salt),all=Object.entries(clips);for(const b in ORIG)if(label(b)!=ORIG[b])all.push(['t_'+b,label(b)]);
+  let i=0;for(const [id,v] of all){stat('Locking '+ ++i+' of '+all.length+'. Keep the game open…');const f=hex(12);tree.push({path:'v/'+f,mode:'100644',type:'blob',sha:await addBlob(b64(await lock(k,v)))});nl.items[id]=f}}
+ else nl.gone=1;
+ const keepF=(await gh('/git/trees/'+(await gh('/git/commits/'+top)).tree.sha)).tree.filter(x=>x.path!='v'&&x.path!='list.json').map(({path,mode,type,sha})=>({path,mode,type,sha}));
+ const t=await gh('/git/trees',{method:'POST',body:JSON.stringify({tree:[...keepF,...tree,{path:'list.json',mode:'100644',type:'blob',content:JSON.stringify(nl)}]})}),c=await gh('/git/commits',{method:'POST',body:JSON.stringify({message:'Start fresh',tree:t.sha,parents:[]})});
+ if(await topSha()!=top)throw stop('Nothing was changed. Another phone just sent a recording. Please try again.');
+ try{await gh('/git/refs/heads/main',{method:'PATCH',body:JSON.stringify({sha:c.sha,force:true})})}catch(e){throw e.status<500?e:stop('The connection dropped at the last step. The game will check by itself when you are online. Your recordings are safe on this phone.')}
+ if(!again)return leave();
+ ls.set('code',code);ls.set('next',null);ls.set('seen',JSON.stringify(nl.items));const now=js('dirty',{});for(const id in sent)if(now[id]==sent[id])delete now[id];ls.set('dirty',JSON.stringify(now));key=null;syncUI()}
+const lockUI=on=>['fresh','gone','yes','no','leave','backup'].forEach(i=>$(i).disabled=on);
+const guarded=async f=>{if(rec)return stat('Stop recording first.');if(busySync)return stat('Still syncing. Try again in a moment.');busySync=true;lockUI(true);clearTimeout(pushT);try{return await f()}catch(e){$('sure').hidden=true;stat(e.say||(e.message=='code'?'The family code changed on another phone. Tap Turn off here, then enter the new one.':e.status==401?'Nothing was changed. The GitHub key has expired or is wrong.':e.status==403||e.status==404||e.status==422?'Nothing was changed. The GitHub key cannot replace so-yoruba-voices. Check the setup.':'Nothing was changed. Check the internet and try again.'))}finally{busySync=false;lockUI(false)}};
+let again=false;
+const plan=a=>guarded(async()=>{again=a;stat('Checking your recordings…');await gather();rows();const c=Object.keys(clips).length;stat('');
+ $('sureT').textContent=c+(c==1?' recording is':' recordings are')+' safe on this phone. '+(a?'Your other devices will need the new code to get new recordings.':'The online copies will be deleted and Family voices will turn off here.')+' Save a backup first. The backup file is not locked, so keep it private.';$('yes').textContent=a?'Yes, start a new code':'Yes, delete online voices';$('sure').hidden=false});
+$('fresh').onclick=()=>plan(true);$('gone').onclick=()=>plan(false);$('no').onclick=()=>{$('sure').hidden=true};$('backup').onclick=()=>$('send').onclick();
+$('yes').onclick=()=>guarded(async()=>{const a=again;await replace(a);stat(a?'Done. Your new family code is '+ls.get('code')+'. Enter it on your other devices in about 10 minutes.':'The online voices are deleted. The family page can take about 10 minutes to clear. Your recordings are still on this phone.')});
 const GAME=location.origin+location.pathname.replace(/index\.html$/,'');
 const shareLink=async(url,text)=>{try{if(navigator.share)return await navigator.share({title:'Sọ Yorùbá',text,url})}catch(e){if(e.name=='AbortError')return}try{await navigator.clipboard.writeText(url);stat('Link copied. Paste it in a message.')}catch{stat(url)}};
 $('shareG').onclick=()=>shareLink(GAME,'A game for learning first Yoruba words. Record your own voices in it.');
@@ -367,7 +410,7 @@ $('rows').onclick=async e=>{const b=e.target.closest('button');if(!b)return;cons
  rec.start();b.className='live';b.textContent='Stop';say('Recording. Say the word now.')};
 const start=d=>{if(S.some(s=>s[0]==d?.set))set=d.set;if(d?.mode=='find'||d?.mode=='pop')mode=d.mode;draw()};
 start({});
-(async()=>{try{const s=(await store('readonly'));const k=await ask(s.getAllKeys()),v=await ask(s.getAll());k.forEach((id,i)=>{take(id,v[i])});if(!$('panel').hidden){if(!rec&&!editing)rows()}else if(mode=='listen'||mode=='find')draw();syncUI();const f=clean((location.hash.match(/^#family=(.+)$/)||[])[1]||'');if(f){history.replaceState(null,'',location.pathname);if(!ls.get('code'))ls.set('code',f);syncUI()}sync()}catch{say('Saved recordings could not load. Close the app and open it again.')}})();
+(async()=>{try{const s=(await store('readonly'));const k=await ask(s.getAllKeys()),v=await ask(s.getAll());k.forEach((id,i)=>{take(id,v[i])});if(!$('panel').hidden){if(!rec&&!editing)rows()}else if(mode=='listen'||mode=='find')draw();syncUI();const f=clean((location.hash.match(/^#family=(.+)$/)||[])[1]||'');if(f){history.replaceState(null,'',location.pathname);if(!ls.get('code'))ls.set('code',f);else if(ls.get('code')!=f){$('offer').hidden=false;$('useNew').onclick=()=>{$('offer').hidden=true;joinCode(f)};$('keepOld').onclick=()=>{$('offer').hidden=true};if($('panel').hidden)open()}syncUI()}sync()}catch{say('Saved recordings could not load. Close the app and open it again.')}})();
 navigator.serviceWorker?.register('sw.js').catch(()=>{});
 }
 </script></body></html>
