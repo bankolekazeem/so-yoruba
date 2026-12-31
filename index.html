@@ -43,6 +43,7 @@ nav button[aria-pressed=true]{background:var(--sun);color:var(--dark)}
 .bub{position:absolute;border-radius:50%;padding:0;border:5px solid #fff;box-shadow:inset -10px -12px 0 #0001,inset 10px 12px 0 #fff6}.bub svg{width:72%;display:block;margin:auto;pointer-events:none}
 .dance svg{animation:dance .55s infinite alternate ease-in-out;transform-origin:50% 90%}.dance .card:nth-child(even) svg{animation-delay:-.55s}
 @keyframes dance{from{transform:rotate(-12deg) translateY(0)}50%{transform:translateY(-10px)}to{transform:rotate(12deg)}}
+.tail{animation:wag .45s infinite alternate ease-in-out;transform-origin:83% 60%}@keyframes wag{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
 #again{display:block;margin:0 auto 32px;background:var(--sun);font-size:22px;padding:14px 28px}
 @media(max-width:480px){nav button{padding:8px 4px;font-size:16px}}
 .pop{animation:pop .6s}.no{animation:no .4s}
@@ -54,7 +55,7 @@ nav button[aria-pressed=true]{background:var(--sun);color:var(--dark)}
 <main><div id="ask" hidden><button id="q"></button></div><div id="grid"></div><p id="praise" aria-live="polite"></p><button id="again" hidden>Play again</button></main></div>
 <style>
 #panel{background:#fff;color:var(--dark);border-radius:26px;margin:16px auto 32px;padding:20px 16px;max-width:828px;width:calc(100% - 32px)}
-#move{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:#e9f7ff;border-radius:18px;padding:12px 14px;margin-bottom:12px}#move b,#move small{width:100%}#move small{font-size:15px}#panel #move button,#move .file{background:#fff;border:2px solid var(--bg)}
+.box{background:#e9f7ff;border-radius:18px;padding:12px 14px;margin-bottom:12px}.box>b,.box small{display:block;font-size:15px;margin-bottom:8px}.box>b{font-size:19px;margin:0}.box button,.box .file{margin:0 6px 8px 0}#panel .box button,.box .file{background:#fff;border:2px solid var(--bg)}.box input:not([type=file]){display:block;width:100%;max-width:360px;font:700 18px/1.4 Andika,Verdana,sans-serif;padding:9px 12px;margin-bottom:8px;border:2px solid var(--bg);border-radius:12px;background:#fff;color:var(--dark)}.box summary{cursor:pointer;font-weight:700;font-size:15px;padding:8px 0}#mycode{font-size:20px;letter-spacing:.04em}#state{font-weight:700}
 #who{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#fff3cf;border-radius:18px;padding:10px 14px}.ed div{display:flex;gap:8px;flex-wrap:wrap;width:100%}#ed{width:100%;font:700 22px/1.4 Andika,Verdana,sans-serif;padding:10px 12px;border:3px solid var(--bg);border-radius:14px;color:var(--dark);background:#fff}#panel #ver{margin:18px 0 0;font-size:15px;text-align:center}h3{margin:18px 0 6px;font-size:20px}h2{margin:0 0 6px;font-size:26px;line-height:1.2}#panel p{margin:0 0 12px;max-width:65ch}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:2px solid #e3e5f5;padding:10px 0}
 .row span{flex:1 1 130px}.row span b{font-size:21px}.row small{display:block;font-size:14px}
@@ -68,10 +69,15 @@ nav button[aria-pressed=true]{background:var(--sun);color:var(--dark)}
 <p>Tap Edit to fix any spelling. Choose Dad or Mom before recording; the game takes turns between your voices. Record the words first, then the sentences. Speak slowly and clearly, with every tone. Anything left empty stays quiet so you can say it yourself.</p>
 <p id="msg" role="status"></p>
 <div id="lvl"><button data-n="2">Find it with 2 pictures</button><button data-n="4">Find it with 4 pictures</button><button id="done" class="main">Back to the game</button></div>
-<div id="move"><b>Record on your phone, play on the iPad</b><small>Open this game on your phone and record there. Tap Send voices, then AirDrop or save the file. On the iPad, tap Get voices and pick it.</small><button id="send">Send voices</button><label class="file">Get voices<input type="file" id="get" accept=".txt,text/plain"></label></div>
+<div id="sync" class="box"><b>Family voices</b><small id="state" role="status"></small>
+<div id="off"><small>Record on one phone and the voices show up on the other devices by themselves. Enter the family code once on this device.</small><input id="code" aria-label="Family code" placeholder="Family code" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="off"><button id="join">Join</button>
+<details><summary>Make this the recording phone</summary><small>Only for the parent who set up the voices page on GitHub. Paste the GitHub key here, never anywhere else. If you already have a family code, enter it above first.</small><input id="gkey" type="password" aria-label="GitHub key" placeholder="GitHub key" autocomplete="off"><button id="sender">Turn on</button></details></div>
+<div id="on" hidden><small>Family code: <strong id="mycode"></strong></small><button id="shareV">Share with our voices</button><button id="leave">Turn off here</button></div>
+<button id="shareG">Share the game only</button></div>
+<details id="move" class="box"><summary>Move voices with a file instead</summary><small>Tap Send voices on one device, then Get voices on the other.</small><button id="send">Send voices</button><label class="file">Get voices<input type="file" id="get" accept=".txt,text/plain"></label></details>
 <div id="who"><b>Recording now:</b><button data-voice="d">Dad</button><button data-voice="m">Mom</button></div>
 <div id="rows"></div>
-<p id="ver">Sọ Yorùbá, version 0.01</p></section>
+<p id="ver">Sọ Yorùbá, version 0.02</p></section>
 <script>
 {
 const $=i=>document.getElementById(i),eye=(x,y,r=4)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#171b45"/><circle cx="${x+1.3}" cy="${y-1.3}" r="${r/3}" fill="#fff"/>`;
@@ -83,6 +89,12 @@ const W=[
 ['ewure','ewúrẹ́','goat','animals','#cfe3ff',P('M36 30Q20 24 22 6Q34 12 44 26ZM64 30Q80 24 78 6Q66 12 56 26Z','#8a7a63')+P('M30 38Q8 34 6 48Q18 58 32 48ZM70 38Q92 34 94 48Q82 58 68 48Z','#c9b79c')+P('M30 36Q50 14 70 36Q70 62 62 76Q50 86 38 76Q30 62 30 36Z','#f4ead9')+P('M42 81h16L50 97Z','#8a7a63')+O(50,71,11,8,'#e5bfae')+O(46,69,1.8,2.4,'#171b45')+O(54,69,1.8,2.4,'#171b45')+L('M45 75Q50 79 55 75','#171b45',2)+eye(39,47)+eye(61,47)],
 ['eja','ẹja','fish','animals','#9fe0f5',P('M66 52L94 30Q88 52 94 74Z','#e8452f')+P('M34 32Q50 10 62 34ZM42 70Q50 86 58 68Z','#e8452f')+O(44,52,34,23,'#ff7a45')+L('M46 40Q54 52 46 64M58 42Q65 52 58 62','#ffd0a8',4)+L('M13 59Q19 62 23 58','#171b45',2.5)+eye(26,47,4.5)],
 ['eye','ẹyẹ','bird','animals','#ffe680',L('M46 76v14M56 76v14M41 91h9M52 91h9','#c4570b',3.5)+P('M70 58L96 46L90 70Z','#17489c')+P('M18 40Q20 18 42 20Q60 22 68 42Q82 52 78 66Q66 82 46 78Q18 72 18 40Z','#2f7be0')+P('M28 58Q30 76 52 77Q56 60 40 52Z','#ffd9c2')+P('M46 48Q68 44 74 62Q56 70 46 48Z','#17489c')+P('M19 34L4 41L19 46Z','#ef8a17')+eye(33,35)],
+['maluu','màlúù','cow','animals','#c8efc0',P('M28 26Q12 24 14 8Q24 18 38 20ZM72 26Q88 24 86 8Q76 18 62 20Z','#e8d9b0')+P('M28 36Q6 28 6 44Q14 54 30 48ZM72 36Q94 28 94 44Q86 54 70 48Z','#6b4228')+P('M28 32Q50 12 72 32Q74 58 66 74H34Q26 58 28 32Z','#fff')+P('M28 32Q38 20 50 21Q52 42 42 54Q30 54 28 32Z','#6b4228')+O(50,75,24,16,'#f5b5a8')+O(41,74,3,4,'#8a4a40')+O(59,74,3,4,'#8a4a40')+L('M43 83Q50 88 57 83','#8a4a40',2.5)+O(39,46,6,6,'#fff')+eye(39,46,4.5)+eye(61,46,4.5)],
+['erin','erin','elephant','animals','#ffd3e4',P('M32 24Q2 14 4 46Q8 72 34 62ZM68 24Q98 14 96 46Q92 72 66 62Z','#8d9bb0')+P('M30 28Q10 24 12 46Q16 62 32 56ZM70 28Q90 24 88 46Q84 62 68 56Z','#f2b8c6')+P('M26 40Q28 14 50 14Q72 14 74 40Q74 60 60 64Q58 82 66 86Q74 86 72 78L79 77Q82 94 66 94Q48 94 44 66Q26 62 26 40Z','#a7b4c7')+P('M38 60Q34 74 26 74Q36 80 44 66ZM62 62Q66 72 74 70Q68 78 60 70Z','#fff')+L('M47 70Q53 72 59 69M49 78Q55 79 60 76','#8d9bb0',2.5)+eye(39,42,4.5)+eye(61,42,4.5)],
+['ehoro','ehoro','rabbit','animals','#ffe9a8',P('M38 44Q18 20 28 6Q42 4 48 40ZM62 44Q82 20 72 6Q58 4 52 40Z','#fff')+P('M38 36Q26 20 31 11Q40 14 43 37ZM62 36Q74 20 69 11Q60 14 57 37Z','#f7b3c2')+O(50,64,30,27,'#fff')+O(32,72,7,5,'#fbd0da')+O(68,72,7,5,'#fbd0da')+P('M45 65h10l-5 6Z','#e2506b')+P('M45 77h10v8a5 5 0 0 1-10 0Z','#e6eefc')+L('M50 78v9M50 71v4M42 74Q46 79 50 75Q54 79 58 74','#171b45',2.2)+eye(38,58,5)+eye(62,58,5)],
+['kinniun','kìnnìún','lion','animals','#bfe6ff',[0,30,60,90,120,150,180,210,240,270,300,330].map(a=>`<circle cx="50" cy="20" r="13" fill="#b5541a" transform="rotate(${a} 50 52)"/>`).join('')+O(50,52,34,34,'#b5541a')+O(29,31,8,8,'#f3b13f')+O(71,31,8,8,'#f3b13f')+O(50,54,27,26,'#f8c255')+O(50,66,15,11,'#fff0d0')+P('M43 57h14l-7 8Z','#5b2f17')+L('M50 65v4M42 70Q46 75 50 70Q54 75 58 70','#5b2f17',2.6)+eye(39,48,4.6)+eye(61,48,4.6)],
+['ijapa','ìjàpá','tortoise','animals','#ffc9a3',P('M80 74L95 78L80 82Z','#7fb04a')+`<rect x="30" y="72" width="13" height="18" rx="6" fill="#7fb04a"/><rect x="62" y="72" width="13" height="18" rx="6" fill="#7fb04a"/>`+P('M28 74Q18 78 12 72Q4 62 10 50Q18 40 27 48Q32 56 32 66Z','#97c95c')+P('M24 76Q24 28 56 28Q88 28 88 76Q56 84 24 76Z','#8a5a2b')+P('M56 34L70 44L66 60H46L42 44Z','#c98d46')+P('M38 47L42 63L30 70Q30 56 38 47ZM74 47L70 63L82 70Q82 56 74 47ZM46 65H66L70 76Q56 79 42 76Z','#b0763a')+L('M10 65Q14 69 19 66','#171b45',2.4)+eye(17,55,3.8)],
+['obo','ọ̀bọ','monkey','animals','#d6c8ff',O(16,50,12,13,'#7a4a28')+O(84,50,12,13,'#7a4a28')+O(17,50,7,8,'#f0c79a')+O(83,50,7,8,'#f0c79a')+O(50,50,35,36,'#7a4a28')+P('M44 16Q46 6 54 8Q52 12 58 15Z','#7a4a28')+P('M50 34Q58 24 70 32Q80 44 68 56Q80 82 50 82Q20 82 32 56Q20 44 30 32Q42 24 50 34Z','#f0c79a')+O(46,60,1.8,2.4,'#7a4a28')+O(54,60,1.8,2.4,'#7a4a28')+P('M36 67Q50 72 64 67Q60 79 50 79T36 67Z','#a3283a')+eye(39,46,5)+eye(61,46,5)],
 ['omi','omi','water','food','#c4ecff',P('M22 14H78L70 90H30Z','#fff')+P('M25 36Q38 28 50 36T75 36L69 86H31Z','#2aa5e8')+O(42,58,4,4,'#a9e0fb')+O(58,68,5,5,'#a9e0fb')+O(56,50,3,3,'#a9e0fb')+L('M22 14H78L70 90H30Z','#17489c',4)],
 ['eyin','ẹyin','egg','food','#b7e3b0',P('M50 10C72 10 82 44 82 60A32 32 0 0 1 18 60C18 44 28 10 50 10Z','#fff4e0')+P('M50 92A32 32 0 0 1 18 60Q24 80 50 81T82 60A32 32 0 0 1 50 92Z','#ecd3ae')+P('M36 28Q28 38 27 50Q33 52 35 46Q37 36 42 30Z','#fff')],
 ['ogede','ọ̀gẹ̀dẹ̀','banana','food','#d8c9ff',P('M70 10L80 8L82 22Q92 62 60 82Q36 94 12 80L12 72Q46 72 60 50Q70 34 70 10Z','#ffcf24')+L('M76 24Q80 60 52 76Q36 83 18 78','#d99a00',3.5)+P('M70 10L80 8L82 20L71 20ZM12 72L20 72L20 82L12 80Z','#6b4714')],
@@ -96,10 +108,20 @@ const W=[
 const ask=q=>new Promise((ok,no)=>{q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
 let opened;const store=async m=>{opened=opened||(()=>{const q=indexedDB.open('so-yoruba',1);q.onupgradeneeded=()=>q.result.createObjectStore('clips');return ask(q)})();return (await opened).transaction('clips',m).objectStore('clips')};
 const put=async(id,wav)=>{navigator.storage?.persist?.().catch(()=>{});await ask((await store('readwrite')).put(wav,id))};
+// Watch shows the whole animal; the other modes keep the big face
+const head=(id,t)=>`<g transform="${t}">${W.find(w=>w.id==id).art}</g>`,leg=(x,y,c,f)=>`<rect x="${x}" y="${y}" width="9" height="${93-y}" rx="4.5" fill="${c}"/><rect x="${x-1}" y="88" width="12" height="6" rx="3" fill="${f}"/>`;
+const beast=(id,c,d,f,tail,t,mark='')=>`<g class="tail">${tail}</g>`+leg(45,66,d,f)+leg(70,66,d,f)+P('M32 58Q34 45 52 46H76Q91 47 90 63Q89 79 74 79H48Q32 78 32 58Z',c)+mark+leg(35,66,c,f)+leg(78,66,c,f)+head(id,t);
+const FULL={
+maluu:beast('maluu','#fff','#e6e0d8','#4a2f20',L('M88 54Q97 62 93 78','#fff',4)+O(93,80,4,6,'#6b4228'),'translate(0 2) scale(.64)',P('M58 47Q72 44 78 52Q76 66 64 62Q56 56 58 47ZM74 68Q86 64 88 70Q84 78 76 78Q70 74 74 68Z','#6b4228')),
+erin:`<g class="tail">${L('M88 50Q97 60 92 72','#8d9bb0',4)}</g><rect x="46" y="62" width="14" height="32" rx="6" fill="#8d9bb0"/><rect x="68" y="62" width="14" height="32" rx="6" fill="#8d9bb0"/>`+P('M30 54Q34 32 58 32H70Q92 34 92 58Q90 80 74 80H46Q30 78 30 54Z','#a7b4c7')+`<rect x="34" y="62" width="15" height="33" rx="6" fill="#a7b4c7"/><rect x="77" y="62" width="15" height="33" rx="6" fill="#a7b4c7"/>`+head('erin','translate(0 6) scale(.66)'),
+kinniun:beast('kinniun','#f3b13f','#dc9a2b','#fff0d0',L('M88 56Q99 48 94 32','#f3b13f',4.5)+O(94,29,5,7,'#b5541a'),'translate(-1 2) scale(.7)'),
+aja:`<g class="tail">${L('M82 58Q96 50 94 32','#c97f3e',7)}</g>`+leg(43,66,'#a9652c','#fbe6c8')+leg(70,66,'#a9652c','#fbe6c8')+P('M32 58Q34 46 52 47H74Q90 48 89 64Q88 79 74 79H48Q32 78 32 58Z','#c97f3e')+P('M46 79Q60 72 76 79Z','#fbe6c8')+leg(35,66,'#c97f3e','#fbe6c8')+leg(78,66,'#c97f3e','#fbe6c8')+L('M28 63Q38 68 48 62','#d3222a',5)+O(38,69,3.5,3.5,'#ffc93c')+head('aja','translate(2 2) scale(.68)'),
+ologbo:`<g class="tail">${L('M82 66Q98 60 91 42Q87 30 94 22','#f08a2c',7)}</g>`+leg(45,68,'#d9731a','#fff3e2')+leg(70,68,'#d9731a','#fff3e2')+P('M34 60Q36 49 54 50H72Q89 51 88 67Q87 81 74 81H48Q34 80 34 60Z','#f08a2c')+L('M58 51l1 10M66 50v11M74 51l-1 10','#b85a10',4)+leg(37,68,'#f08a2c','#fff3e2')+leg(78,68,'#f08a2c','#fff3e2')+head('ologbo','translate(1 4) scale(.68)'),
+ewure:`<g class="tail">${P('M84 50Q96 40 95 52Q92 60 84 59Z','#f4ead9')}</g>`+leg(45,66,'#dccfb6','#5a4a36')+leg(70,66,'#dccfb6','#5a4a36')+P('M32 58Q34 45 52 46H76Q91 47 90 63Q89 78 74 78H48Q32 78 32 58Z','#f4ead9')+P('M58 46Q74 42 84 48Q80 62 66 60Q56 56 58 46Z','#c9b79c')+leg(35,66,'#f4ead9','#5a4a36')+leg(78,66,'#f4ead9','#5a4a36')+head('ewure','translate(1 2) scale(.66)')};
 const S=[['animals','Ẹranko'],['food','Oúnjẹ'],['body','Ara']],M=[['watch','Watch'],['listen','Listen'],['find','Find it'],['pop','Pop!']];
 const esc=s=>s.replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 // an everyday sentence for each word, recorded separately
-const T={aja:'Ajá ń gbó',ologbo:'Ológbò ń sùn',adiye:'Adìyẹ ń jẹun',ewure:'Ewúrẹ́ ń jẹ koríko',eja:'Ẹja wà nínú omi',eye:'Ẹyẹ ń fò',omi:'Mo fẹ́ mu omi',eyin:'Mo fẹ́ jẹ ẹyin',ogede:'Mo fẹ́ jẹ ọ̀gẹ̀dẹ̀',osan:'Mo fẹ́ jẹ ọsàn',oju:'Fọwọ́ kan ojú rẹ',eti:'Fọwọ́ kan etí rẹ',enu:'Fọwọ́ kan ẹnu rẹ',owo:'Pàtẹ́wọ́!'};
+const T={aja:'Ajá ń gbó',ologbo:'Ológbò ń sùn',adiye:'Adìyẹ ń jẹun',ewure:'Ewúrẹ́ ń jẹ koríko',eja:'Ẹja wà nínú omi',eye:'Ẹyẹ ń fò',maluu:'Màlúù ń jẹ koríko',erin:'Erin tóbi gan an',ehoro:'Ehoro ń sáré',kinniun:'Kìnnìún ń bú ramúramù',ijapa:'Ìjàpá ń rìn díẹ̀díẹ̀',obo:'Ọ̀bọ ń jẹ ọ̀gẹ̀dẹ̀',omi:'Mo fẹ́ mu omi',eyin:'Mo fẹ́ jẹ ẹyin',ogede:'Mo fẹ́ jẹ ọ̀gẹ̀dẹ̀',osan:'Mo fẹ́ jẹ ọsàn',oju:'Fọwọ́ kan ojú rẹ',eti:'Fọwọ́ kan etí rẹ',enu:'Fọwọ́ kan ẹnu rẹ',owo:'Pàtẹ́wọ́!'};
 let set='animals',mode='listen',n=2,ans,busy=false,clips={},audio=new Audio(),ac,last,rec=null;
 try{n=+localStorage.getItem('choices')||2}catch{}
 const say=t=>$('msg').textContent=t;
@@ -118,7 +140,7 @@ const one=k=>new Promise(r=>{k=pick(k);if(!k)return r();const x=setTimeout(r,600
 async function teach(w){const t=++tok;audio.pause();await one(w.id);await wait(1600);if(t!=tok)return false;await one(clips[w.id+'_s']||clips[w.id+'_s_m']?w.id+'_s':w.id);return t==tok}
 async function show(){const ws=W.filter(w=>w.set==set);for(const w of ws){$('grid').innerHTML=card(w);const b=$('grid').firstChild;move(b,'pop');const t=tok+1;await teach(w);if(t!=tok)return;await wait(clips[w.id]||clips[w.id+'_m']?1300:2600);if(t!=tok)return}mode='listen';draw()}
 function speak(w,exact){tok++;audio.onended=audio.onerror=null;const k=exact?w.id:pick(w.id);if(!clips[k])return false;audio.pause();audio.src=clips[k];audio.play().catch(()=>{});return true}
-const card=w=>`<button class="card" data-id="${w.id}" style="background:${w.bg}" aria-label="${w.en}"><svg viewBox="0 0 100 100" aria-hidden="true">${w.art}</svg>${mode!='find'?`<b lang="yo">${esc(w.yo)}</b>`:''}${mode=='watch'?`<i lang="yo">${esc(T[w.id])}</i>`:''}</button>`;
+const card=w=>`<button class="card" data-id="${w.id}" style="background:${w.bg}" aria-label="${w.en}"><svg viewBox="0 0 100 100" aria-hidden="true">${mode=='watch'&&FULL[w.id]||w.art}</svg>${mode!='find'?`<b lang="yo">${esc(w.yo)}</b>`:''}${mode=='watch'?`<i lang="yo">${esc(T[w.id])}</i>`:''}</button>`;
 const mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 // Pop: ten bubbles make a round. Missed ones simply float by again, so nobody loses.
 let run=0,wins=0;const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -162,6 +184,52 @@ function rows(){document.querySelectorAll('[data-n]').forEach(b=>b.setAttribute(
   if(editing==k0)return `<div class="row ed" data-id="${k}"><input id="ed" maxlength="40" lang="yo" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Yoruba for ${en}" value="${esc(yo)}"><div>${['ẹ','ọ','ṣ','\u0301','\u0300'].map(c=>`<button data-c="${c}">${c=='\u0301'?'High tone ´':c=='\u0300'?'Low tone `':c}</button>`).join('')}</div><div><button data-a="ok" class="main">Save</button><button data-a="no">Cancel</button><button data-a="orig">Use original</button></div></div>`;
   return `<div class="row" data-id="${k}"><span><b lang="yo">${esc(yo)}</b><small>${en}${who?', '+who:''}</small></span><button data-a="edit">Edit</button>${clips[k]?'<button data-a="play">Play</button>':''}<button data-a="rec">Record</button><label class="file">Add file<input type="file" id="f_${k}" accept="audio/*,video/mp4,video/webm,.m4a,.mp3,.wav,.ogg"></label></div>`};
  $('rows').innerHTML='<h3>Words</h3>'+W.map(w=>row(w.id,w.yo,w.en)).join('')+'<h3>Everyday sentences</h3>'+W.map(w=>row(w.id+'_s',T[w.id],w.en+' sentence')).join('')}
+// Family voices: recordings are locked with the family code on this device before they leave it.
+// The locked files sit in a separate repository, so the key that writes them can never change the game.
+const OWNER=location.hostname.endsWith('.github.io')?location.hostname.split('.')[0]:'test',VR='so-yoruba-voices',API='https://api.github.com/repos/'+OWNER+'/'+VR,PUB='../'+VR+'/';
+const ls={get:k=>{try{return localStorage.getItem('sy_'+k)}catch{return null}},set:(k,v)=>{try{v==null?localStorage.removeItem('sy_'+k):localStorage.setItem('sy_'+k,v)}catch{}}},js=(k,d)=>{try{return JSON.parse(ls.get(k))||d}catch{return d}};
+const enc=new TextEncoder(),dec=new TextDecoder(),b64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s)},un64=s=>Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0));
+const clean=s=>{s=s.toUpperCase().replace(/[^A-Z0-9]/g,'');return s.length==16?s.match(/.{4}/g).join('-'):''},rnd=n=>crypto.getRandomValues(new Uint8Array(n)),hex=n=>[...rnd(n)].map(x=>x.toString(16).padStart(2,'0')).join('');
+const newCode=()=>clean([...rnd(16)].map(x=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x&31]).join(''));
+const mkKey=async(code,salt)=>crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:un64(salt),iterations:300000},await crypto.subtle.importKey('raw',enc.encode(code),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+const lock=async(k,s)=>{const iv=rnd(12),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,enc.encode(s))),o=new Uint8Array(12+c.length);o.set(iv);o.set(c,12);return o};
+const unlock=async(k,u)=>dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},k,u.slice(12)));
+let key=null,keySalt='',busySync=false,pushT=0;
+const stat=t=>$('state').textContent=t;
+const getKey=async l=>{if(!key||keySalt!=l.salt){const k=await mkKey(ls.get('code'),l.salt);if(await unlock(k,un64(l.check)).catch(()=>'')!='so-yoruba')throw Error('code');key=k;keySalt=l.salt}return key};
+const gh=async(p,o={})=>{const x=await fetch(API+p,{...o,cache:'no-store',headers:{Authorization:'Bearer '+ls.get('token'),Accept:'application/vnd.github+json'}});if(!x.ok){const e=Error('github');e.status=x.status;throw e}return x.json()};
+const valid=(k,v)=>k.startsWith('t_')?k.slice(2) in ORIG&&v.length<=40:base(k) in ORIG&&/^data:audio\/wav;base64,[A-Za-z0-9+/=]+$/.test(v);
+const apply=async(k,v)=>{if(!valid(k,v))return;if(k.startsWith('t_')){setText(k.slice(2),v);await keep(k,{text:v})}else{clips[k]=v;await keep(k,{wav:v})}};
+async function pull(){const x=await fetch(PUB+'list.json?t='+Date.now(),{cache:'no-store'});if(!x.ok)throw Error('none');const l=await x.json(),k=await getKey(l),seen=js('seen',{}),dirty=js('dirty',{});let n=0;
+ for(const [id,f] of Object.entries(l.items)){if(seen[id]==f||dirty[id]||!/^[a-f0-9]{24}$/.test(f))continue;const y=await fetch(PUB+'v/'+f);if(!y.ok)continue;await apply(id,await unlock(k,new Uint8Array(await y.arrayBuffer())));seen[id]=f;ls.set('seen',JSON.stringify(seen));n++}
+ if(n&&!$('panel').hidden&&!rec&&!editing)rows();return n}
+async function push(){const sent=js('dirty',{}),ids=Object.keys(sent);if(!ids.length)return 0;
+ for(let go=0;go<3;go++){const ref=await gh('/git/ref/heads/main'),top=ref.object.sha,com=await gh('/git/commits/'+top);let l;
+  try{l=JSON.parse(dec.decode(un64((await gh('/contents/list.json?ref='+top)).content)))}catch(e){if(e.status!=404)throw e;const salt=b64(rnd(16));l={v:1,salt,check:b64(await lock(await mkKey(ls.get('code'),salt),'so-yoruba')),items:{}}}
+  const k=await getKey(l),tree=[],seen=js('seen',{});
+  for(const id of ids){const v=id.startsWith('t_')?(label(id.slice(2))==ORIG[id.slice(2)]?'':label(id.slice(2))):clips[id];if(v==null)continue;const f=hex(12),bl=await gh('/git/blobs',{method:'POST',body:JSON.stringify({content:b64(await lock(k,v)),encoding:'base64'})});tree.push({path:'v/'+f,mode:'100644',type:'blob',sha:bl.sha});l.items[id]=f;seen[id]=f}
+  tree.push({path:'list.json',mode:'100644',type:'blob',content:JSON.stringify(l)},{path:'.nojekyll',mode:'100644',type:'blob',content:''});
+  const t=await gh('/git/trees',{method:'POST',body:JSON.stringify({base_tree:com.tree.sha,tree})}),c=await gh('/git/commits',{method:'POST',body:JSON.stringify({message:'Update family voices',tree:t.sha,parents:[top]})});
+  try{await gh('/git/refs/heads/main',{method:'PATCH',body:JSON.stringify({sha:c.sha})})}catch(e){if(e.status==422||e.status==409)continue;throw e}
+  const now=js('dirty',{});for(const id of ids)if(now[id]==sent[id])delete now[id];ls.set('dirty',JSON.stringify(now));ls.set('seen',JSON.stringify(seen));return ids.length}
+ throw Error('busy')}
+async function sync(){if(!ls.get('code')||busySync)return;busySync=true;try{
+  let got=0;try{got=await pull()}catch(e){if(e.message=='code')throw e;if(!ls.get('token'))throw e}
+  if(ls.get('token')){stat('Sending…');const n=await push();stat(n?'Sent. The other devices get them in about 2 minutes.':'Up to date. New recordings send by themselves.')}
+  else stat(got?got+' new recordings arrived.':'Up to date.')
+ }catch(e){stat(e.message=='code'?'That family code does not match. Turn off and enter it again.':e.status==401?'The GitHub key has expired or is wrong. Turn off, then set it up again.':e.status==403||e.status==404?'The GitHub key cannot open so-yoruba-voices. Check the setup.':'Not connected right now. It will try again.')}finally{busySync=false}}
+const changed=id=>{if(!ls.get('token'))return;const d=js('dirty',{});d[id]=Date.now();ls.set('dirty',JSON.stringify(d));stat('Waiting to send…');clearTimeout(pushT);pushT=setTimeout(sync,document.hidden?0:15000)};
+const syncUI=()=>{const c=ls.get('code');$('off').hidden=!!c;$('on').hidden=!c;$('mycode').textContent=c||''};
+const joinCode=c=>{ls.set('code',c);ls.set('seen',null);key=null;syncUI();stat('Getting the voices…');return sync()};
+$('join').onclick=()=>{const c=clean($('code').value);if(!c)return stat('A family code has 16 letters and numbers.');joinCode(c)};
+$('sender').onclick=()=>{const t=$('gkey').value.trim();if(!t)return stat('Paste the GitHub key first.');const typed=$('code').value.trim(),c=typed?clean(typed):newCode();if(!c)return stat('A family code has 16 letters and numbers.');$('gkey').value='';ls.set('token',t);
+ const d={};for(const k in clips)d[k]=1;for(const k in ORIG)if(label(k)!=ORIG[k])d['t_'+k]=1;ls.set('dirty',JSON.stringify(d));joinCode(c)};
+$('leave').onclick=()=>{for(const k of ['code','token','seen','dirty'])ls.set(k,null);key=null;syncUI();stat('Turned off here. The voices already on this device stay.')};
+const GAME=location.origin+location.pathname.replace(/index\.html$/,'');
+const shareLink=async(url,text)=>{try{if(navigator.share)return await navigator.share({title:'Sọ Yorùbá',text,url})}catch(e){if(e.name=='AbortError')return}try{await navigator.clipboard.writeText(url);stat('Link copied. Paste it in a message.')}catch{stat(url)}};
+$('shareG').onclick=()=>shareLink(GAME,'A game for learning first Yoruba words. Record your own voices in it.');
+$('shareV').onclick=()=>shareLink(GAME+'#family='+ls.get('code'),'Our Yoruba game, with our voices in it.');
+addEventListener('visibilitychange',()=>{clearTimeout(pushT);sync()});addEventListener('online',sync);setInterval(()=>document.hidden||rec||sync(),120000);
 // move voices and spelling fixes between a family's own devices as one file; nothing is uploaded
 $('send').onclick=async()=>{const items={};for(const k in clips)items[k]=clips[k];for(const k in ORIG){const v=label(k);if(v!=ORIG[k])items['t_'+k]=v}
  if(!Object.keys(items).length)return say('There is nothing to send yet. Record a word first.');
@@ -189,7 +257,7 @@ async function toWav(blob){ac=ac||new AudioContext();const b=await ac.decodeAudi
 async function save(id,blob){const w={id,yo:label(id)};say('Saving '+w.yo+'…');let wav;
  try{wav=await toWav(blob)}catch(e){say(e.message=='silent'?'That recording was silent. Please try again.':'That file could not be read as sound. Try an MP3, M4A or WAV.');return}
  clips[id]=wav;rows();speak(w,1);
- try{await keep(id,{wav});say(w.yo+' is saved.')}catch{say(w.yo+' plays now but could not be saved. It will be gone when you close this page.')}}
+ try{await keep(id,{wav});changed(id);say(w.yo+' is saved.')}catch{say(w.yo+' plays now but could not be saved. It will be gone when you close this page.')}}
 $('rows').onchange=e=>{const f=e.target.files?.[0];if(f)save(e.target.closest('.row').dataset.id,f)};
 $('rows').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const id=b.closest('.row').dataset.id;
  const k0=base(id),a=b.dataset.a,ed=$('ed');
@@ -197,7 +265,7 @@ $('rows').onclick=async e=>{const b=e.target.closest('button');if(!b)return;cons
  if(rec&&a!='rec')return;
  if(a=='edit'){editing=k0;rows();$('ed').focus();return}
  if(a=='no'){editing=null;rows();return}
- if(a=='ok'||a=='orig'){const text=a=='orig'?'':ed.value.normalize('NFC').trim();setText(k0,text);editing=null;rows();try{await keep('t_'+k0,{text});say(label(k0)+' is saved.')}catch{say(label(k0)+' is changed for now but could not be saved.')}return}
+ if(a=='ok'||a=='orig'){const text=a=='orig'?'':ed.value.normalize('NFC').trim();setText(k0,text);editing=null;rows();try{await keep('t_'+k0,{text});changed('t_'+k0);say(label(k0)+' is saved.')}catch{say(label(k0)+' is changed for now but could not be saved.')}return}
  if(a=='play')return speak({id},1);
  if(rec){rec.stop();return}
  let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch{say('The microphone is not available here. Allow the microphone for this app in Settings, or record in your voice recorder app and tap Add file.');return}
@@ -206,7 +274,7 @@ $('rows').onclick=async e=>{const b=e.target.closest('button');if(!b)return;cons
  rec.start();b.className='live';b.textContent='Stop';say('Recording. Say the word now.')};
 const start=d=>{if(S.some(s=>s[0]==d?.set))set=d.set;if(d?.mode=='find'||d?.mode=='pop')mode=d.mode;draw()};
 start({});
-(async()=>{try{const s=(await store('readonly'));const k=await ask(s.getAllKeys()),v=await ask(s.getAll());k.forEach((id,i)=>{take(id,v[i])});if(!$('panel').hidden){if(!rec&&!editing)rows()}else if(mode=='listen'||mode=='find')draw()}catch{say('Saved recordings could not load. Close the app and open it again.')}})();
+(async()=>{try{const s=(await store('readonly'));const k=await ask(s.getAllKeys()),v=await ask(s.getAll());k.forEach((id,i)=>{take(id,v[i])});if(!$('panel').hidden){if(!rec&&!editing)rows()}else if(mode=='listen'||mode=='find')draw();syncUI();const f=clean((location.hash.match(/^#family=(.+)$/)||[])[1]||'');if(f){history.replaceState(null,'',location.pathname);if(!ls.get('code'))ls.set('code',f);syncUI()}sync()}catch{say('Saved recordings could not load. Close the app and open it again.')}})();
 navigator.serviceWorker?.register('sw.js').catch(()=>{});
 }
 </script></body></html>

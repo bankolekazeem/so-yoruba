@@ -1,5 +1,11 @@
 # Sọ Yorùbá
 
+## 0.02 (December 31, 2026)
+- Family voices: record on one phone and the voices appear on the other devices by themselves, locked with a family code
+- Share the game only, or share it with your voices
+- Six new animals: cow, elephant, rabbit, lion, tortoise and monkey
+- Watch shows the whole dog, cat and goat, with a wagging tail
+
 ## 0.01 (December 31, 2026)
 - Record on a phone and move the voices to the iPad: Send voices and Get voices in parents mode
 
