@@ -1,5 +1,10 @@
 # Sọ Yorùbá
 
+## 0.07 (December 31, 2026)
+- Fixed: Find it asked about words with no recording, so a child who cannot read had to guess. It now asks only about recorded words
+- When a set has no recordings yet, Find it shows the picture to match
+- New: the parents page lists which recordings are missing
+
 ## 0.06 (December 31, 2026)
 - Record "Káre!" and the questions, so praise and Find it are heard, not only read
 - Picture buttons for every set and mode, so a child who cannot read can choose
