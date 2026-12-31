@@ -98,7 +98,11 @@ with sync_playwright() as p:
 
   # 2. a link with a different code asks first
   o=dev();join(o,c1);until(o,'does not match');o.goto('about:blank');o.goto(U+'#family='+c2);o.wait_for_selector('#useNew',state='visible');assert code(o)==c1
-  o.click('#useNew');until(o,'arrived');assert code(o)==c2
+  # an older sync is still checking the old code when the new one is chosen; it must not win
+  SLOW="(()=>{const o=SubtleCrypto.prototype.deriveKey;let n=0;SubtleCrypto.prototype.deriveKey=async function(...a){if(!n++)await new Promise(r=>setTimeout(r,1500));return o.apply(this,a)}})()"
+  until(o,'does not match');o.evaluate(SLOW);sync(o);o.wait_for_timeout(300)
+  o.click('#useNew');until(o,'arrived');assert code(o)==c2;o.wait_for_timeout(1500);assert 'does not match' not in state(o)
+  o.reload();o.wait_for_timeout(200);panel(o);until(o,'Up to date');o.reload();o.evaluate(SLOW);sync(o);o.wait_for_timeout(300);panel(o);o.click('#leave');join(o,c1);until(o,'does not match')
   print('new link ok')
 
   # 3. trouble on the way loses nothing
