@@ -1,5 +1,11 @@
 # Sọ Yorùbá
 
+## 0.06 (December 31, 2026)
+- Record "Káre!" and the questions, so praise and Find it are heard, not only read
+- Picture buttons for every set and mode, so a child who cannot read can choose
+- New: ẹ má bínú for apologizing; ẹ pẹ̀lẹ́ is now for comforting
+- Clearer message while waiting for the first family recording
+
 ## 0.05 (December 31, 2026)
 - Watch now waits for the child: tap to hear again, big arrows or a swipe to move
 - Play all runs the slideshow once and stops

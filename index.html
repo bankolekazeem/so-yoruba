@@ -26,7 +26,7 @@ h1{font-size:34px;line-height:1.2;margin:0}
 nav{display:flex;flex-wrap:wrap;gap:10px;padding-top:12px}
 nav div{display:flex;gap:6px;background:var(--deep);padding:6px;border-radius:20px;flex:1 1 auto}
 nav button{flex:1;background:none;color:#fff;padding:8px 12px}
-nav button[aria-pressed=true]{background:var(--sun);color:var(--dark)}
+nav button svg{display:block;width:46px;height:46px;margin:0 auto 3px;pointer-events:none}nav button[aria-pressed=true]{background:var(--sun);color:var(--dark)}
 </style>
 <header><h1>Sọ Yorùbá</h1><button id="parent">Hold for parents</button></header>
 <div id="game"><nav><div id="sets"></div><div id="modes"></div></nav>
@@ -39,7 +39,7 @@ nav button[aria-pressed=true]{background:var(--sun);color:var(--dark)}
 .card svg{display:block;width:100%;max-height:30vh}
 .card b{display:block;font-size:clamp(24px,7vw,34px);line-height:1.4}
 .card i{display:block;font-style:normal;font-size:clamp(19px,5vw,26px)}#grid.solo{grid-template-columns:minmax(0,520px);justify-content:center}.solo .card svg{max-height:44vh}
-.sky{position:relative;display:block!important;height:max(380px,calc(100vh - 330px));overflow:hidden;border-radius:30px;background:#5cc3f2;padding:0!important;margin-block:18px 8px;touch-action:none}
+.sky{position:relative;display:block!important;height:max(380px,calc(100vh - 380px));overflow:hidden;border-radius:30px;background:#5cc3f2;padding:0!important;margin-block:18px 8px;touch-action:none}
 .bub{position:absolute;border-radius:50%;padding:0;border:5px solid #fff;box-shadow:inset -10px -12px 0 #0001,inset 10px 12px 0 #fff6}.bub svg{width:72%;display:block;margin:auto;pointer-events:none}
 .dance svg{animation:dance .55s infinite alternate ease-in-out;transform-origin:50% 90%}.dance .card:nth-child(even) svg{animation-delay:-.55s}
 @keyframes dance{from{transform:rotate(-12deg) translateY(0)}50%{transform:translateY(-10px)}to{transform:rotate(12deg)}}
@@ -79,7 +79,7 @@ nav button[aria-pressed=true]{background:var(--sun);color:var(--dark)}
 <details id="move" class="box"><summary>Move voices with a file instead</summary><small>Tap Send voices on one device, then Get voices on the other.</small><button id="send">Send voices</button><label class="file">Get voices<input type="file" id="get" accept=".txt,text/plain"></label></details>
 <div id="who"><b>Recording now:</b><button data-voice="d">Dad</button><button data-voice="m">Mom</button></div>
 <div id="rows"></div>
-<p id="ver">Sọ Yorùbá, version 0.05</p></section>
+<p id="ver">Sọ Yorùbá, version 0.06</p></section>
 <script>
 {
 const $=i=>document.getElementById(i),eye=(x,y,r=4)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#171b45"/><circle cx="${x+1.3}" cy="${y-1.3}" r="${r/3}" fill="#fff"/>`;
@@ -112,7 +112,8 @@ const W=[
 ['ejoo','ẹ jọ̀ọ́','please','manners','#b9ecd9',kid('translate(2 -6) scale(.96)','happy','#f2617a')+L('M24 96Q30 88 40 86M76 96Q70 88 60 86','#f2617a',11)+P('M34 78H66Q64 94 50 94T34 78Z','#2aa5e8')+O(50,78,16,3.5,'#a9e0fb')+O(35,88,8,6,'#9a5c36')+O(65,88,8,6,'#9a5c36')],
 ['ekaaro','ẹ káàárọ̀','good morning','manners','#bfe6ff',[0,30,60,90,120,150,180,210,240,270,300,330].map(a=>`<rect x="75.5" y="2" width="5" height="9" rx="2.5" fill="#ffc93c" transform="rotate(${a} 78 26)"/>`).join('')+O(78,26,13,13,'#ffc93c')+kid('translate(-4 16) scale(.84)','happy','#ff8c1a')+L('M66 96Q82 92 84 76','#ff8c1a',9)+hand(85,66,8)],
 ['ekaale','ẹ káalẹ́','good evening','manners','#a9b2f7',P('M82 6Q66 12 70 28Q76 42 92 36Q84 46 72 42Q56 36 60 20Q66 4 82 6Z','#ffe680')+[[14,16,3],[36,8,2.2],[92,58,2.6],[8,40,2.2],[50,14,1.8]].map(s=>O(s[0],s[1],s[2],s[2],'#fff')).join('')+kid('translate(2 18) scale(.84)','sleepy','#8f7be8')],
-['epele','ẹ pẹ̀lẹ́','sorry','manners','#d8c9ff',kid('translate(2 -4) scale(.96)','sad','#2f9a44')+P('M50 98Q30 84 36 75Q43 69 50 78Q57 69 64 75Q70 84 50 98Z','#f2617a')+O(36,88,8,6.5,'#9a5c36')+O(64,88,8,6.5,'#9a5c36')],
+['epele','ẹ pẹ̀lẹ́','sorry, to comfort someone','manners','#d8c9ff',kid('translate(2 -4) scale(.96)','sleepy','#2f9a44')+P('M50 98Q30 84 36 75Q43 69 50 78Q57 69 64 75Q70 84 50 98Z','#f2617a')+O(36,88,8,6.5,'#9a5c36')+O(64,88,8,6.5,'#9a5c36')],
+['mabinu','ẹ má bínú','sorry, my fault','manners','#ffd9b8',kid('translate(2 -4) scale(.96)','sad','#2aa5e8')+L('M27 97Q34 90 44 86M75 97Q68 90 58 86','#2aa5e8',11)+P('M44 92Q42 78 50 72Q58 78 58 92Q51 96 44 92Z','#9a5c36')+L('M51 76V93','#7a4526',1.8)],
 ['odabo','ó dàbọ̀','goodbye','manners','#ffc9d6',kid('translate(-6 4) scale(.94)','happy','#17489c')+L('M66 96Q84 88 84 66','#17489c',10)+hand(85,54,14)+L('M68 38Q70 32 75 30M97 36Q100 42 99 49','#17489c',2.6)]
 ].map(([id,yo,en,set,bg,art])=>({id,yo,en,set,bg,art}));
 // recordings stay on this device, in the browser's own storage
@@ -132,14 +133,17 @@ ewure:`<g class="tail">${P('M84 50Q96 40 95 52Q92 60 84 59Z','#f4ead9')}</g>`+le
 const S=[['animals','Ẹranko'],['food','Oúnjẹ'],['body','Ara'],['manners','Ìwà']],M=[['watch','Watch'],['listen','Listen'],['find','Find it'],['pop','Pop!']];
 const esc=s=>s.replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 // an everyday sentence for each word, recorded separately
-const T={aja:'Ajá ń gbó',ologbo:'Ológbò ń sùn',adiye:'Adìyẹ ń jẹun',ewure:'Ewúrẹ́ ń jẹ koríko',eja:'Ẹja wà nínú omi',eye:'Ẹyẹ ń fò',maluu:'Màlúù ń jẹ koríko',erin:'Erin tóbi gan an',ehoro:'Ehoro ń sáré',kinniun:'Kìnnìún ń bú ramúramù',ijapa:'Ìjàpá ń rìn díẹ̀díẹ̀',obo:'Ọ̀bọ ń jẹ ọ̀gẹ̀dẹ̀',omi:'Mo fẹ́ mu omi',eyin:'Mo fẹ́ jẹ ẹyin',ogede:'Mo fẹ́ jẹ ọ̀gẹ̀dẹ̀',osan:'Mo fẹ́ jẹ ọsàn',oju:'Fọwọ́ kan ojú rẹ',eti:'Fọwọ́ kan etí rẹ',enu:'Fọwọ́ kan ẹnu rẹ',owo:'Pàtẹ́wọ́!',ese:'Ẹ ṣé, Mọ́mì',ejoo:'Ẹ jọ̀ọ́, mo fẹ́ omi',ekaaro:'Ẹ káàárọ̀, Dádì',ekaale:'Ẹ káalẹ́, Mọ́mì',epele:'Ẹ pẹ̀lẹ́, Dádì',odabo:'Ó dàbọ̀, Dádì'};
+const T={aja:'Ajá ń gbó',ologbo:'Ológbò ń sùn',adiye:'Adìyẹ ń jẹun',ewure:'Ewúrẹ́ ń jẹ koríko',eja:'Ẹja wà nínú omi',eye:'Ẹyẹ ń fò',maluu:'Màlúù ń jẹ koríko',erin:'Erin tóbi gan an',ehoro:'Ehoro ń sáré',kinniun:'Kìnnìún ń bú ramúramù',ijapa:'Ìjàpá ń rìn díẹ̀díẹ̀',obo:'Ọ̀bọ ń jẹ ọ̀gẹ̀dẹ̀',omi:'Mo fẹ́ mu omi',eyin:'Mo fẹ́ jẹ ẹyin',ogede:'Mo fẹ́ jẹ ọ̀gẹ̀dẹ̀',osan:'Mo fẹ́ jẹ ọsàn',oju:'Fọwọ́ kan ojú rẹ',eti:'Fọwọ́ kan etí rẹ',enu:'Fọwọ́ kan ẹnu rẹ',owo:'Pàtẹ́wọ́!',ese:'Ẹ ṣé, Mọ́mì',ejoo:'Ẹ jọ̀ọ́, mo fẹ́ omi',ekaaro:'Ẹ káàárọ̀, Dádì',ekaale:'Ẹ káalẹ́, Mọ́mì',epele:'Ẹ pẹ̀lẹ́, Dádì',mabinu:'Ẹ má bínú, Mọ́mì',odabo:'Ó dàbọ̀, Dádì'};
 let set='animals',mode='listen',n=2,ans,busy=false,clips={},audio=new Audio(),ac,last,rec=null;
 try{n=+localStorage.getItem('choices')||2}catch{}
 const say=t=>$('msg').textContent=t;
 function chime(f){try{ac=ac||new AudioContext();ac.resume();f.forEach((h,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.11;o.frequency.value=h;g.gain.setValueAtTime(.14,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.26)})}catch{}}
-const base=k=>k.replace(/_m$/,''),label=k=>{k=base(k);return k.endsWith('_s')?T[k.slice(0,-2)]:W.find(w=>w.id==k).yo};
+// phrases used in every set: the cheer and the two questions
+const X={xkare:['Káre!','well done'],xnibo:['Níbo ló wà?','where is it?'],xtalo:['Ta ló ń sọ ọ́?','who is saying it?']};
+const base=k=>k.replace(/_m$/,''),label=k=>{k=base(k);if(X[k])return X[k][0];return k.endsWith('_s')?T[k.slice(0,-2)]:W.find(w=>w.id==k).yo};
 const ORIG={};for(const w of W){ORIG[w.id]=w.yo;ORIG[w.id+'_s']=T[w.id]}
-const setText=(k,v)=>{if(!(k in ORIG))return;v=v||ORIG[k];k.endsWith('_s')?T[k.slice(0,-2)]=v:W.find(w=>w.id==k).yo=v};
+for(const k in X)ORIG[k]=X[k][0];
+const setText=(k,v)=>{if(!(k in ORIG))return;v=v||ORIG[k];if(X[k]){X[k][0]=v;return}k.endsWith('_s')?T[k.slice(0,-2)]=v:W.find(w=>w.id==k).yo=v};
 // saved items: t_<word> holds corrected spelling, <word> is Dad's voice, <word>_m is Mom's
 const take=(k,v)=>{if(typeof v!='string')return;if(k.startsWith('t_'))setText(k.slice(2),v);else if(!clips[k]&&v.startsWith('data:audio/wav'))clips[k]=v};
 let asking=false,voice='d',editing=null,lastVoice='',starter='m';
@@ -157,6 +161,10 @@ function step(d){auto=false;const n=at+d;if(n<0||n>=deck().length)return;at=n;sh
 async function playAll(){if(auto){auto=false;tok++;audio.pause();$('play').textContent='Play all';$('play').setAttribute('aria-pressed',false);return}
  auto=true;if(at==deck().length-1)at=0;for(;;){const t=tok+1,w=deck()[at];if(!await show()||t!=tok)return;await wait(clips[w.id]||clips[w.id+'_m']?1300:2600);if(t!=tok||!auto)return;if(at==deck().length-1)break;at++}
  auto=false;$('play').textContent='Play all';$('play').setAttribute('aria-pressed',false)}
+const quiz=()=>set=='manners'?'xtalo':'xnibo',same=()=>{lastVoice=lastVoice=='d'?'m':'d'};
+// the word, then the question, both from the same parent
+async function askFor(w){const t=++tok;audio.pause();await one(w.id);if(t!=tok)return;await wait(250);if(t!=tok)return;same();await one(quiz())}
+async function cheer(w){const t=++tok;audio.pause();await wait(450);if(t!=tok)return false;await one('xkare');if(t!=tok)return false;same();await one(w.id);await wait(clips[w.id]||clips[w.id+'_m']?700:1400);return t==tok}
 function speak(w,exact){tok++;audio.onended=audio.onerror=null;const k=exact?w.id:pick(w.id);if(!clips[k])return false;audio.pause();audio.src=clips[k];audio.play().catch(()=>{});return true}
 const card=w=>`<button class="card" data-id="${w.id}" style="background:${w.bg}" aria-label="${w.en}"><svg viewBox="0 0 100 100" aria-hidden="true">${mode=='watch'&&FULL[w.id]||w.art}</svg>${mode!='find'?`<b lang="yo">${esc(w.yo)}</b>`:''}${mode=='watch'?`<i lang="yo">${esc(T[w.id])}</i>`:''}</button>`;
 const mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -175,25 +183,27 @@ async function pop(){const me=++run,sky=$('grid'),ws=W.filter(w=>w.set==set);let
   await wait(950)}
  if(me==run){await wait(900);if(me==run)dance()}}
 function dance(){const me=++run;wins=0;$('ask').hidden=true;$('grid').className='dance';$('grid').innerHTML=mix(W.filter(w=>w.set==set)).slice(0,4).map(w=>`<div class="card" style="background:${w.bg}"><svg viewBox="0 0 100 100">${w.art}</svg></div>`).join('');
- $('praise').textContent='Káre!';$('again').hidden=false;const ti=REAL[set];$('real').innerHTML=mix(ti)[0].replace(/\{(\w+)\}/g,(_,k)=>'<b lang="yo">'+esc(label(k))+'</b>');$('real').hidden=false;chime([523,659,784,659,784,1047]);document.querySelectorAll('.dance .card').forEach((c,i)=>setTimeout(()=>me==run&&party(c),i*350))}
+ $('praise').textContent=label('xkare');$('again').hidden=false;const ti=REAL[set];$('real').innerHTML=mix(ti)[0].replace(/\{(\w+)\}/g,(_,k)=>'<b lang="yo">'+esc(label(k))+'</b>');$('real').hidden=false;chime([523,659,784,659,784,1047]);const dt=++tok;setTimeout(()=>dt==tok&&one('xkare'),900);document.querySelectorAll('.dance .card').forEach((c,i)=>setTimeout(()=>me==run&&party(c),i*350))}
 $('again').onclick=()=>draw();$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('play').onclick=playAll;
 // swipe the picture as well
 let sx=null;$('grid').addEventListener('touchstart',e=>{sx=mode=='watch'?e.touches[0].clientX:null},{passive:true});$('grid').addEventListener('touchend',e=>{if(sx==null)return;const d=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(d)>60){e.preventDefault();step(d<0?1:-1)}});
+const ICON={watch:'<rect x="8" y="18" width="84" height="60" rx="12" fill="none" stroke="currentColor" stroke-width="9"/><path d="M42 34L64 48L42 62Z" fill="currentColor"/>',listen:'<path d="M12 38H30L52 18V82L30 62H12Z" fill="currentColor"/><path d="M66 34Q78 50 66 66M78 22Q98 50 78 78" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round"/>',find:'<circle cx="42" cy="42" r="28" fill="none" stroke="currentColor" stroke-width="10"/><path d="M63 63L88 88" stroke="currentColor" stroke-width="13" stroke-linecap="round"/>',pop:'<circle cx="38" cy="56" r="28" fill="none" stroke="currentColor" stroke-width="9"/><circle cx="76" cy="28" r="15" fill="none" stroke="currentColor" stroke-width="8"/><path d="M26 52Q28 42 37 40" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>'};
+for(const [k,id] of [['animals','aja'],['food','ogede'],['body','owo'],['manners','ekaaro']])ICON[k]=W.find(w=>w.id==id).art;
 function draw(){run++;$('again').hidden=$('real').hidden=true;tok++;audio.pause();
- for(const [id,a,c] of [['sets',S,set],['modes',M,mode]])$(id).innerHTML=a.map(x=>`<button data-v="${x[0]}" aria-pressed="${x[0]==c}">${x[1]}</button>`).join('');
+ for(const [id,a,c] of [['sets',S,set],['modes',M,mode]])$(id).innerHTML=a.map(x=>`<button data-v="${x[0]}" aria-pressed="${x[0]==c}"><svg viewBox="0 0 100 100" aria-hidden="true">${ICON[x[0]]}</svg>${x[1]}</button>`).join('');
  let ws=W.filter(w=>w.set==set);busy=false;$('praise').textContent='';$('ask').hidden=mode!='find';
- if(mode=='find'){ans=mix(ws.filter(w=>w.id!=last))[0];last=ans.id;ws=mix([ans,...mix(ws.filter(w=>w!=ans)).slice(0,n-1)]);$('q').textContent=set=='manners'?`Ta ló ń sọ pé “${ans.yo}”?`:`Níbo ni ${ans.yo} wà?`;speak(ans)}
+ if(mode=='find'){ans=mix(ws.filter(w=>w.id!=last))[0];last=ans.id;ws=mix([ans,...mix(ws.filter(w=>w!=ans)).slice(0,n-1)]);$('q').textContent=(set=='manners'?'“'+ans.yo+'” ':ans.yo+', ')+(set=='manners'?label(quiz()):label(quiz()).replace(/^./u,c=>c.toLowerCase()));askFor(ans)}
  $('ctl').hidden=mode!='watch';if(mode=='watch'){auto=false;at=Math.min(at,deck().length-1);$('grid').className='solo';show()}else if(mode=='pop')pop();else{$('grid').className=mode=='listen'&&(set=='animals'||set=='manners')?'many':'';$('grid').innerHTML=ws.map(card).join('')}
 }
 function move(el,c){el.classList.remove('pop','no');void el.offsetWidth;el.classList.add(c)}
 function party(el){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const r=el.getBoundingClientRect();for(let i=0;i<22;i++){const d=document.createElement('i');d.className='dot';d.style.cssText=`left:${r.x+r.width/2}px;top:${r.y+r.height/2}px;background:${['#ffc93c','#ff7a45','#fff','#5fe0b0'][i%4]}`;document.body.append(d);const a=i/22*6.28,k=90+Math.random()*90;d.animate([{transform:'none'},{transform:`translate(${Math.cos(a)*k}px,${Math.sin(a)*k}px) scale(0)`}],{duration:900,easing:'ease-out'}).onfinish=()=>d.remove()}}
 $('grid').onclick=e=>{const b=e.target.closest('.card');if(!b||busy||!b.dataset.id)return;const w=W.find(x=>x.id==b.dataset.id);if(mode=='watch'){auto=false;show();return}
  if(mode=='listen'){move(b,'pop');[w.id,w.id+'_m',w.id+'_s',w.id+'_s_m'].some(k=>clips[k])?teach(w):chime([523,659]);return}
- if(w==ans){busy=true;move(b,'pop');party(b);chime([523,659,784]);$('praise').textContent='Káre! '+w.yo;setTimeout(()=>speak(w),450);const q=ans;setTimeout(()=>{if(busy&&ans==q&&mode=='find'&&!$('game').hidden)++wins>=5?dance():draw()},2600)}
- else{move(b,'no');speak(ans)}};
-$('q').onclick=()=>speak(ans);
-$('sets').onclick=e=>{const v=e.target.dataset.v;if(v){set=v;at=0;draw()}};
-$('modes').onclick=e=>{const v=e.target.dataset.v;if(v){wins=0;at=0;mode=v;draw()}};
+ if(w==ans){busy=true;move(b,'pop');party(b);chime([523,659,784]);$('praise').textContent=label('xkare')+' '+w.yo;cheer(w).then(ok=>{if(ok&&busy&&mode=='find'&&!$('game').hidden)++wins>=5?dance():draw()})}
+ else{move(b,'no');askFor(ans)}};
+$('q').onclick=()=>busy||askFor(ans);
+$('sets').onclick=e=>{const v=e.target.closest('[data-v]')?.dataset.v;if(v){set=v;at=0;draw()}};
+$('modes').onclick=e=>{const v=e.target.closest('[data-v]')?.dataset.v;if(v){wins=0;at=0;mode=v;draw()}};
 // parent area: press and hold for one second, or use the keyboard
 let hold;const open=()=>{$('game').hidden=true;$('parent').hidden=true;$('panel').hidden=false;tok++;run++;audio.pause();rows();scrollTo(0,0)};
 $('parent').onpointerdown=()=>{$('parent').textContent='Keep holding';hold=setTimeout(open,1000)};
@@ -205,7 +215,7 @@ function rows(){document.querySelectorAll('[data-n]').forEach(b=>b.setAttribute(
  const row=(k0,yo,en)=>{const k=k0+(voice=='m'?'_m':''),who=[clips[k0]&&'Dad',clips[k0+'_m']&&'Mom'].filter(Boolean).join(' and ');
   if(editing==k0)return `<div class="row ed" data-id="${k}"><input id="ed" maxlength="40" lang="yo" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Yoruba for ${en}" value="${esc(yo)}"><div>${['ẹ','ọ','ṣ','\u0301','\u0300'].map(c=>`<button data-c="${c}">${c=='\u0301'?'High tone ´':c=='\u0300'?'Low tone `':c}</button>`).join('')}</div><div><button data-a="ok" class="main">Save</button><button data-a="no">Cancel</button><button data-a="orig">Use original</button></div></div>`;
   return `<div class="row" data-id="${k}"><span><b lang="yo">${esc(yo)}</b><small>${en}${who?', '+who:''}</small></span><button data-a="edit">Edit</button>${clips[k]?'<button data-a="play">Play</button>':''}<button data-a="rec">Record</button><label class="file">Add file<input type="file" id="f_${k}" accept="audio/*,video/mp4,video/webm,.m4a,.mp3,.wav,.ogg"></label></div>`};
- $('rows').innerHTML='<h3>Words</h3>'+W.map(w=>row(w.id,w.yo,w.en)).join('')+'<h3>Everyday sentences</h3>'+W.map(w=>row(w.id+'_s',T[w.id],w.en+' sentence')).join('')}
+ $('rows').innerHTML='<h3>Cheer and questions</h3>'+Object.keys(X).map(k=>row(k,X[k][0],X[k][1])).join('')+'<h3>Words</h3>'+W.map(w=>row(w.id,w.yo,w.en)).join('')+'<h3>Everyday sentences</h3>'+W.map(w=>row(w.id+'_s',T[w.id],w.en+' sentence')).join('')}
 // Family voices: recordings are locked with the family code on this device before they leave it.
 // The locked files sit in a separate repository, so the key that writes them can never change the game.
 const OWNER=location.hostname.endsWith('.github.io')?location.hostname.split('.')[0]:'test',VR='so-yoruba-voices',API='https://api.github.com/repos/'+OWNER+'/'+VR,PUB='../'+VR+'/';
@@ -222,8 +232,8 @@ const getKey=async l=>{if(!key||keySalt!=l.salt){const k=await mkKey(ls.get('cod
 const gh=async(p,o={})=>{const x=await fetch(API+p,{...o,cache:'no-store',headers:{Authorization:'Bearer '+ls.get('token'),Accept:'application/vnd.github+json'}});if(!x.ok){const e=Error('github');e.status=x.status;throw e}return x.json()};
 const valid=(k,v)=>k.startsWith('t_')?k.slice(2) in ORIG&&v.length<=40:base(k) in ORIG&&/^data:audio\/wav;base64,[A-Za-z0-9+/=]+$/.test(v);
 const apply=async(k,v)=>{if(!valid(k,v))return;if(k.startsWith('t_')){setText(k.slice(2),v);await keep(k,{text:v})}else{clips[k]=v;await keep(k,{wav:v})}};
-async function pull(){const x=await fetch(PUB+'list.json?t='+Date.now(),{cache:'no-store'});if(!x.ok)throw Error('none');const l=await x.json(),k=await getKey(l),seen=js('seen',{}),dirty=js('dirty',{});let n=0;
- for(const [id,f] of Object.entries(l.items)){if(seen[id]==f||dirty[id]||!/^[a-f0-9]{24}$/.test(f))continue;const y=await fetch(PUB+'v/'+f);if(!y.ok)continue;try{await apply(id,await unlock(k,new Uint8Array(await y.arrayBuffer())))}catch{continue}seen[id]=f;ls.set('seen',JSON.stringify(seen));n++}
+async function pull(){const x=await fetch(PUB+'list.json?t='+Date.now(),{cache:'no-store'});if(!x.ok)throw Error(x.status==404?'empty':'none');const l=await x.json(),k=await getKey(l),seen=js('seen',{}),dirty=js('dirty',{});let n=0;
+ for(const [id,f] of Object.entries(l.items)){if(seen[id]==f&&(id.startsWith('t_')||clips[id])||dirty[id]||!/^[a-f0-9]{24}$/.test(f))continue;const y=await fetch(PUB+'v/'+f);if(!y.ok)continue;try{await apply(id,await unlock(k,new Uint8Array(await y.arrayBuffer())))}catch{continue}seen[id]=f;ls.set('seen',JSON.stringify(seen));n++}
  if(n&&!$('panel').hidden&&!rec&&!editing)rows();return n}
 async function push(){const sent=js('dirty',{}),ids=Object.keys(sent);if(!ids.length)return 0;
  for(let go=0;go<3;go++){const ref=await gh('/git/ref/heads/main'),top=ref.object.sha,com=await gh('/git/commits/'+top);let l;
@@ -239,7 +249,7 @@ async function sync(){if(!ls.get('code')||busySync)return;busySync=true;try{
   let got=0;try{got=await pull()}catch(e){if(e.message=='code')throw e;if(!ls.get('token'))throw e}
   if(ls.get('token')){stat('Sending…');const n=await push();stat(n?'Sent. The other devices get them in about 2 minutes.':'Up to date. New recordings send by themselves.')}
   else stat(got?got+' new recordings arrived.':'Up to date.')
- }catch(e){stat(e.message=='code'?'That family code does not match. Turn off and enter it again.':e.status==401?'The GitHub key has expired or is wrong. Turn off, then set it up again.':e.status==403||e.status==404?'The GitHub key cannot open so-yoruba-voices. Check the setup.':'Not connected right now. It will try again.')}finally{busySync=false}}
+ }catch(e){stat(e.message=='empty'?'Waiting for the first recording.':e.message=='code'?'That family code does not match. Turn off and enter it again.':e.status==401?'The GitHub key has expired or is wrong. Turn off, then set it up again.':e.status==403||e.status==404?'The GitHub key cannot open so-yoruba-voices. Check the setup.':'Not connected right now. It will try again.')}finally{busySync=false}}
 const changed=id=>{if(!ls.get('token'))return;const d=js('dirty',{});d[id]=Date.now();ls.set('dirty',JSON.stringify(d));stat('Waiting to send…');clearTimeout(pushT);pushT=setTimeout(sync,document.hidden?0:15000)};
 const syncUI=()=>{const c=ls.get('code');$('off').hidden=!!c;$('on').hidden=!c;$('mycode').textContent=c||''};
 const joinCode=c=>{ls.set('code',c);ls.set('seen',null);key=null;syncUI();stat('Getting the voices…');return sync()};
