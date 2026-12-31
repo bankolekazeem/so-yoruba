@@ -3,6 +3,7 @@
 ## 0.09 (December 31, 2026)
 - New: "Delete our voices online" on the recording phone. Start a new family code, or empty the family page. Recordings on your devices always stay
 - Other devices now say when the family code changed or the online voices were deleted
+- Fixed: entering a new family code while voices were still syncing could wrongly say the code does not match
 - Fixed: a shared link with a new family code was ignored on a device that already had one. It now asks
 
 ## 0.08 (December 31, 2026)
