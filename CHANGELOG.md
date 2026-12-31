@@ -1,5 +1,8 @@
 # Sọ Yorùbá
 
+## 0.01 (December 31, 2026)
+- Record on a phone and move the voices to the iPad: Send voices and Get voices in parents mode
+
 ## 0.00 (December 31, 2026)
 First version.
 - 14 words: animals, food and body parts
