@@ -1,5 +1,11 @@
 # Sọ Yorùbá
 
+## 0.10 (December 31, 2026)
+- New way to play the courtesy set, Say it: a small scene plays, a parent asks "What do we say?", and the child picks the phrase that fits
+- Seven scenes, one for each courtesy phrase; a round is five scenes, then the dance party
+- Say it uses only recorded phrases, and shows once a few of them are recorded
+- One new line to record: the question, "Kí la máa ń sọ?"
+
 ## 0.09 (December 31, 2026)
 - New: "Delete our voices online" on the recording phone. Start a new family code, or empty the family page. Recordings on your devices always stay
 - Other devices now say when the family code changed or the online voices were deleted
