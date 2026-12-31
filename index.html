@@ -77,11 +77,14 @@ nav button[aria-pressed=true]{background:var(--sun);color:var(--dark)}
 <details id="move" class="box"><summary>Move voices with a file instead</summary><small>Tap Send voices on one device, then Get voices on the other.</small><button id="send">Send voices</button><label class="file">Get voices<input type="file" id="get" accept=".txt,text/plain"></label></details>
 <div id="who"><b>Recording now:</b><button data-voice="d">Dad</button><button data-voice="m">Mom</button></div>
 <div id="rows"></div>
-<p id="ver">Sọ Yorùbá, version 0.02</p></section>
+<p id="ver">Sọ Yorùbá, version 0.03</p></section>
 <script>
 {
 const $=i=>document.getElementById(i),eye=(x,y,r=4)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#171b45"/><circle cx="${x+1.3}" cy="${y-1.3}" r="${r/3}" fill="#fff"/>`;
 const P=(d,f,s='')=>`<path d="${d}" fill="${f}" ${s}/>`,L=(d,c,w)=>P(d,'none',`stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`),O=(x,y,a,b,f,s='')=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${s}/>`;
+// one child for all the courtesy pictures: mood changes the eyes and mouth
+const kid=(t,mood,shirt)=>{const e={happy:eye(40,46,4.5)+eye(60,46,4.5),sleepy:L('M35 47Q40 51 45 47M55 47Q60 51 65 47','#171b45',2.8),sad:eye(40,47,4.5)+eye(60,47,4.5)+L('M34 38L44 35M66 38L56 35','#2a1710',2.6)}[mood],m={happy:P('M38 57Q50 61 62 57Q60 70 50 70T38 57Z','#7d1f2e')+P('M41 59Q50 62 59 59L58 62Q50 64 42 62Z','#fff'),sleepy:L('M43 61Q50 66 57 61','#7d1f2e',3),sad:L('M42 65Q50 58 58 65','#7d1f2e',3)}[mood];
+return `<g transform="${t}">${P('M24 104Q24 80 50 80T76 104Z',shirt)}<rect x="43" y="70" width="14" height="14" rx="5" fill="#7a4526"/>${O(22,50,5,7,'#8d5230')+O(78,50,5,7,'#8d5230')+O(50,48,28,28,'#9a5c36')+P('M22 44Q20 16 50 16Q80 16 78 44Q74 32 62 31Q50 27 38 31Q26 32 22 44Z','#2a1710')+O(33,57,5,3.5,'#c1714a')+O(67,57,5,3.5,'#c1714a')+e+m}</g>`},hand=(x,y,a=0)=>`<g transform="translate(${x} ${y}) rotate(${a})">${L('M-6 -2V-13M0 -3V-16M6 -2V-13','#9a5c36',5)+L('M-7 5L-14 -2','#9a5c36',5)+O(0,3,9.5,9,'#9a5c36')}</g>`;
 const W=[
 ['aja','ajá','dog','animals','#ffd98a',O(50,52,29,31,'#c97f3e')+P('M27 27Q8 28 12 58Q18 72 29 56Z','#7a4420')+P('M73 27Q92 28 88 58Q82 72 71 56Z','#7a4420')+O(50,66,18,15,'#fbe6c8')+O(50,58,7,5,'#171b45')+P('M45 73h10v6a5 5 0 0 1-10 0Z','#f2617a')+L('M50 62v6M41 69Q46 75 50 69Q54 75 59 69','#171b45',2.5)+eye(38,45)+eye(62,45)],
 ['ologbo','ológbò','cat','animals','#b9ecd9',P('M22 48L24 14L46 30Z','#f08a2c')+P('M78 48L76 14L54 30Z','#f08a2c')+P('M28 32L29 22L38 29ZM72 32L71 22L62 29Z','#ffc4b0')+O(50,55,31,28,'#f08a2c')+L('M50 28v10M41 29l2 8M59 29l-2 8','#b85a10',4)+O(50,67,13,9,'#fff3e2')+P('M45 60h10l-5 6Z','#e2506b')+L('M50 66Q46 73 42 69M50 66Q54 73 58 69M33 64L12 60M33 69L13 73M67 64L88 60M67 69L87 73','#171b45',2.2)+eye(38,50,5)+eye(62,50,5)],
@@ -102,7 +105,13 @@ const W=[
 ['oju','ojú','eye','body','#ffd0de',P('M6 54Q50 10 94 54Q50 94 6 54Z','#fff','stroke="#4a2614" stroke-width="5" stroke-linejoin="round"')+O(50,53,20,20,'#7a4420')+O(50,53,10,10,'#171b45')+O(57,46,5,5,'#fff')+L('M22 34L14 23M38 25L34 13M62 25L66 13M78 34L86 23','#4a2614',4.5)],
 ['eti','etí','ear','body','#bdeee6',P('M32 58Q18 12 52 10Q86 12 78 46Q74 62 64 68Q62 92 46 90Q34 88 32 58Z','#8d5230')+L('M42 44Q40 24 54 23Q70 25 66 44Q62 54 54 58Q56 70 47 75','#5b2f17',5)+O(48,83,3.5,3.5,'#ffc93c')],
 ['enu','ẹnu','mouth','body','#ffe0a3',P('M8 44Q28 26 42 32Q50 37 58 32Q72 26 92 44Q76 82 50 82T8 44Z','#c23a4b')+P('M18 46Q50 40 82 46Q70 70 50 70T18 46Z','#5a1020')+P('M22 46Q50 41 78 46Q74 55 50 55T22 46Z','#fff')+O(50,65,14,5,'#f2788a')],
-['owo','ọwọ́','hand','body','#c9f0a8',L('M36 52V22M49 50V13M62 52V18M74 56V30','#8d5230',12)+L('M36 72L15 52','#8d5230',13)+P('M30 46H80V68Q78 92 56 92Q38 92 30 72Z','#8d5230')+L('M42 66Q56 58 70 66M44 76Q54 72 62 78','#5b2f17',3)]
+['owo','ọwọ́','hand','body','#c9f0a8',L('M36 52V22M49 50V13M62 52V18M74 56V30','#8d5230',12)+L('M36 72L15 52','#8d5230',13)+P('M30 46H80V68Q78 92 56 92Q38 92 30 72Z','#8d5230')+L('M42 66Q56 58 70 66M44 76Q54 72 62 78','#5b2f17',3)],
+['ese','ẹ ṣé','thank you','manners','#ffd98a',kid('translate(2 -6) scale(.96)','happy','#2f7be0')+`<g transform="translate(0 10)"><rect x="27" y="70" width="46" height="28" rx="4" fill="#e8452f"/><rect x="24" y="64" width="52" height="11" rx="4" fill="#ff7a45"/><rect x="45" y="64" width="10" height="34" fill="#ffe680"/>`+P('M50 64Q34 62 36 53Q44 50 50 64Q56 50 64 53Q66 62 50 64Z','#ffc93c')+'</g>'+O(25,88,7,7,'#9a5c36')+O(75,88,7,7,'#9a5c36')],
+['ejoo','ẹ jọ̀ọ́','please','manners','#b9ecd9',kid('translate(2 -6) scale(.96)','happy','#f2617a')+L('M24 96Q30 88 40 86M76 96Q70 88 60 86','#f2617a',11)+P('M34 78H66Q64 94 50 94T34 78Z','#2aa5e8')+O(50,78,16,3.5,'#a9e0fb')+O(35,88,8,6,'#9a5c36')+O(65,88,8,6,'#9a5c36')],
+['ekaaro','ẹ káàárọ̀','good morning','manners','#bfe6ff',[0,30,60,90,120,150,180,210,240,270,300,330].map(a=>`<rect x="75.5" y="2" width="5" height="9" rx="2.5" fill="#ffc93c" transform="rotate(${a} 78 26)"/>`).join('')+O(78,26,13,13,'#ffc93c')+kid('translate(-4 16) scale(.84)','happy','#ff8c1a')+L('M66 96Q82 92 84 76','#ff8c1a',9)+hand(85,66,8)],
+['ekaale','ẹ káalẹ́','good evening','manners','#a9b2f7',P('M82 6Q66 12 70 28Q76 42 92 36Q84 46 72 42Q56 36 60 20Q66 4 82 6Z','#ffe680')+[[14,16,3],[36,8,2.2],[92,58,2.6],[8,40,2.2],[50,14,1.8]].map(s=>O(s[0],s[1],s[2],s[2],'#fff')).join('')+kid('translate(2 18) scale(.84)','sleepy','#8f7be8')],
+['epele','ẹ pẹ̀lẹ́','sorry','manners','#d8c9ff',kid('translate(2 -4) scale(.96)','sad','#2f9a44')+P('M50 98Q30 84 36 75Q43 69 50 78Q57 69 64 75Q70 84 50 98Z','#f2617a')+O(36,88,8,6.5,'#9a5c36')+O(64,88,8,6.5,'#9a5c36')],
+['odabo','ó dàbọ̀','goodbye','manners','#ffc9d6',kid('translate(-6 4) scale(.94)','happy','#17489c')+L('M66 96Q84 88 84 66','#17489c',10)+hand(85,54,14)+L('M68 38Q70 32 75 30M97 36Q100 42 99 49','#17489c',2.6)]
 ].map(([id,yo,en,set,bg,art])=>({id,yo,en,set,bg,art}));
 // recordings stay on this device, in the browser's own storage
 const ask=q=>new Promise((ok,no)=>{q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
@@ -118,10 +127,10 @@ kinniun:beast('kinniun','#f3b13f','#dc9a2b','#fff0d0',L('M88 56Q99 48 94 32','#f
 aja:`<g class="tail">${L('M82 58Q96 50 94 32','#c97f3e',7)}</g>`+leg(43,66,'#a9652c','#fbe6c8')+leg(70,66,'#a9652c','#fbe6c8')+P('M32 58Q34 46 52 47H74Q90 48 89 64Q88 79 74 79H48Q32 78 32 58Z','#c97f3e')+P('M46 79Q60 72 76 79Z','#fbe6c8')+leg(35,66,'#c97f3e','#fbe6c8')+leg(78,66,'#c97f3e','#fbe6c8')+L('M28 63Q38 68 48 62','#d3222a',5)+O(38,69,3.5,3.5,'#ffc93c')+head('aja','translate(2 2) scale(.68)'),
 ologbo:`<g class="tail">${L('M82 66Q98 60 91 42Q87 30 94 22','#f08a2c',7)}</g>`+leg(45,68,'#d9731a','#fff3e2')+leg(70,68,'#d9731a','#fff3e2')+P('M34 60Q36 49 54 50H72Q89 51 88 67Q87 81 74 81H48Q34 80 34 60Z','#f08a2c')+L('M58 51l1 10M66 50v11M74 51l-1 10','#b85a10',4)+leg(37,68,'#f08a2c','#fff3e2')+leg(78,68,'#f08a2c','#fff3e2')+head('ologbo','translate(1 4) scale(.68)'),
 ewure:`<g class="tail">${P('M84 50Q96 40 95 52Q92 60 84 59Z','#f4ead9')}</g>`+leg(45,66,'#dccfb6','#5a4a36')+leg(70,66,'#dccfb6','#5a4a36')+P('M32 58Q34 45 52 46H76Q91 47 90 63Q89 78 74 78H48Q32 78 32 58Z','#f4ead9')+P('M58 46Q74 42 84 48Q80 62 66 60Q56 56 58 46Z','#c9b79c')+leg(35,66,'#f4ead9','#5a4a36')+leg(78,66,'#f4ead9','#5a4a36')+head('ewure','translate(1 2) scale(.66)')};
-const S=[['animals','Ẹranko'],['food','Oúnjẹ'],['body','Ara']],M=[['watch','Watch'],['listen','Listen'],['find','Find it'],['pop','Pop!']];
+const S=[['animals','Ẹranko'],['food','Oúnjẹ'],['body','Ara'],['manners','Ìwà']],M=[['watch','Watch'],['listen','Listen'],['find','Find it'],['pop','Pop!']];
 const esc=s=>s.replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 // an everyday sentence for each word, recorded separately
-const T={aja:'Ajá ń gbó',ologbo:'Ológbò ń sùn',adiye:'Adìyẹ ń jẹun',ewure:'Ewúrẹ́ ń jẹ koríko',eja:'Ẹja wà nínú omi',eye:'Ẹyẹ ń fò',maluu:'Màlúù ń jẹ koríko',erin:'Erin tóbi gan an',ehoro:'Ehoro ń sáré',kinniun:'Kìnnìún ń bú ramúramù',ijapa:'Ìjàpá ń rìn díẹ̀díẹ̀',obo:'Ọ̀bọ ń jẹ ọ̀gẹ̀dẹ̀',omi:'Mo fẹ́ mu omi',eyin:'Mo fẹ́ jẹ ẹyin',ogede:'Mo fẹ́ jẹ ọ̀gẹ̀dẹ̀',osan:'Mo fẹ́ jẹ ọsàn',oju:'Fọwọ́ kan ojú rẹ',eti:'Fọwọ́ kan etí rẹ',enu:'Fọwọ́ kan ẹnu rẹ',owo:'Pàtẹ́wọ́!'};
+const T={aja:'Ajá ń gbó',ologbo:'Ológbò ń sùn',adiye:'Adìyẹ ń jẹun',ewure:'Ewúrẹ́ ń jẹ koríko',eja:'Ẹja wà nínú omi',eye:'Ẹyẹ ń fò',maluu:'Màlúù ń jẹ koríko',erin:'Erin tóbi gan an',ehoro:'Ehoro ń sáré',kinniun:'Kìnnìún ń bú ramúramù',ijapa:'Ìjàpá ń rìn díẹ̀díẹ̀',obo:'Ọ̀bọ ń jẹ ọ̀gẹ̀dẹ̀',omi:'Mo fẹ́ mu omi',eyin:'Mo fẹ́ jẹ ẹyin',ogede:'Mo fẹ́ jẹ ọ̀gẹ̀dẹ̀',osan:'Mo fẹ́ jẹ ọsàn',oju:'Fọwọ́ kan ojú rẹ',eti:'Fọwọ́ kan etí rẹ',enu:'Fọwọ́ kan ẹnu rẹ',owo:'Pàtẹ́wọ́!',ese:'Ẹ ṣé, Mọ́mì',ejoo:'Ẹ jọ̀ọ́, mo fẹ́ omi',ekaaro:'Ẹ káàárọ̀, Dádì',ekaale:'Ẹ káalẹ́, Mọ́mì',epele:'Ẹ pẹ̀lẹ́, Dádì',odabo:'Ó dàbọ̀, Dádì'};
 let set='animals',mode='listen',n=2,ans,busy=false,clips={},audio=new Audio(),ac,last,rec=null;
 try{n=+localStorage.getItem('choices')||2}catch{}
 const say=t=>$('msg').textContent=t;
@@ -131,13 +140,13 @@ const ORIG={};for(const w of W){ORIG[w.id]=w.yo;ORIG[w.id+'_s']=T[w.id]}
 const setText=(k,v)=>{if(!(k in ORIG))return;v=v||ORIG[k];k.endsWith('_s')?T[k.slice(0,-2)]=v:W.find(w=>w.id==k).yo=v};
 // saved items: t_<word> holds corrected spelling, <word> is Dad's voice, <word>_m is Mom's
 const take=(k,v)=>{if(typeof v!='string')return;if(k.startsWith('t_'))setText(k.slice(2),v);else if(!clips[k]&&v.startsWith('data:audio/wav'))clips[k]=v};
-let voice='d',editing=null,lastVoice='';
+let voice='d',editing=null,lastVoice='',starter='m';
 // with two voices recorded, take turns so the child hears both parents
 const pick=k=>{const a=[k,k+'_m'].filter(x=>clips[x]);const c=a.find(x=>(x.endsWith('_m')?'m':'d')!=lastVoice)||a[0];if(c)lastVoice=c.endsWith('_m')?'m':'d';return c};
 let tok=0;const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const one=k=>new Promise(r=>{k=pick(k);if(!k)return r();const x=setTimeout(r,6000),d=()=>{clearTimeout(x);r()};audio.onended=audio.onerror=d;audio.src=clips[k];audio.play().catch(d)});
 // word, a pause so the child can say it, then the sentence (or the word again)
-async function teach(w){const t=++tok;audio.pause();await one(w.id);await wait(1600);if(t!=tok)return false;await one(clips[w.id+'_s']||clips[w.id+'_s_m']?w.id+'_s':w.id);return t==tok}
+async function teach(w){const t=++tok;lastVoice=starter;starter=starter=='d'?'m':'d';audio.pause();await one(w.id);await wait(1600);if(t!=tok)return false;await one(clips[w.id+'_s']||clips[w.id+'_s_m']?w.id+'_s':w.id);return t==tok}
 async function show(){const ws=W.filter(w=>w.set==set);for(const w of ws){$('grid').innerHTML=card(w);const b=$('grid').firstChild;move(b,'pop');const t=tok+1;await teach(w);if(t!=tok)return;await wait(clips[w.id]||clips[w.id+'_m']?1300:2600);if(t!=tok)return}mode='listen';draw()}
 function speak(w,exact){tok++;audio.onended=audio.onerror=null;const k=exact?w.id:pick(w.id);if(!clips[k])return false;audio.pause();audio.src=clips[k];audio.play().catch(()=>{});return true}
 const card=w=>`<button class="card" data-id="${w.id}" style="background:${w.bg}" aria-label="${w.en}"><svg viewBox="0 0 100 100" aria-hidden="true">${mode=='watch'&&FULL[w.id]||w.art}</svg>${mode!='find'?`<b lang="yo">${esc(w.yo)}</b>`:''}${mode=='watch'?`<i lang="yo">${esc(T[w.id])}</i>`:''}</button>`;
@@ -160,8 +169,8 @@ $('again').onclick=()=>draw();
 function draw(){run++;$('again').hidden=true;tok++;audio.pause();
  for(const [id,a,c] of [['sets',S,set],['modes',M,mode]])$(id).innerHTML=a.map(x=>`<button data-v="${x[0]}" aria-pressed="${x[0]==c}">${x[1]}</button>`).join('');
  let ws=W.filter(w=>w.set==set);busy=false;$('praise').textContent='';$('ask').hidden=mode!='find';
- if(mode=='find'){ans=mix(ws.filter(w=>w.id!=last))[0];last=ans.id;ws=mix([ans,...mix(ws.filter(w=>w!=ans)).slice(0,n-1)]);$('q').textContent=`Níbo ni ${ans.yo} wà?`;speak(ans)}
- if(mode=='watch'){$('grid').className='solo';show()}else if(mode=='pop')pop();else{$('grid').className=mode=='listen'&&set=='animals'?'many':'';$('grid').innerHTML=ws.map(card).join('')}
+ if(mode=='find'){ans=mix(ws.filter(w=>w.id!=last))[0];last=ans.id;ws=mix([ans,...mix(ws.filter(w=>w!=ans)).slice(0,n-1)]);$('q').textContent=set=='manners'?`Ta ló ń sọ pé “${ans.yo}”?`:`Níbo ni ${ans.yo} wà?`;speak(ans)}
+ if(mode=='watch'){$('grid').className='solo';show()}else if(mode=='pop')pop();else{$('grid').className=mode=='listen'&&(set=='animals'||set=='manners')?'many':'';$('grid').innerHTML=ws.map(card).join('')}
 }
 function move(el,c){el.classList.remove('pop','no');void el.offsetWidth;el.classList.add(c)}
 function party(el){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const r=el.getBoundingClientRect();for(let i=0;i<22;i++){const d=document.createElement('i');d.className='dot';d.style.cssText=`left:${r.x+r.width/2}px;top:${r.y+r.height/2}px;background:${['#ffc93c','#ff7a45','#fff','#5fe0b0'][i%4]}`;document.body.append(d);const a=i/22*6.28,k=90+Math.random()*90;d.animate([{transform:'none'},{transform:`translate(${Math.cos(a)*k}px,${Math.sin(a)*k}px) scale(0)`}],{duration:900,easing:'ease-out'}).onfinish=()=>d.remove()}}

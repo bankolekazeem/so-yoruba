@@ -1,5 +1,9 @@
 # Sọ Yorùbá
 
+## 0.03 (December 31, 2026)
+- New courtesy set, Ìwà: thank you, please, good morning, good evening, sorry and goodbye
+- When Dad and Mom both recorded a word, they take turns going first
+
 ## 0.02 (December 31, 2026)
 - Family voices: record on one phone and the voices appear on the other devices by themselves, locked with a family code
 - Share the game only, or share it with your voices
