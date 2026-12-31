@@ -1,5 +1,9 @@
 # Sọ Yorùbá
 
+## 0.11 (December 31, 2026)
+- Fixed three Yoruba texts after Kazeem's check: "Erin tóbi gan" (was "gan an"), "Mo fẹ́ mu ọsàn" (was "jẹ ọsàn"), and the set name "Ìwà rere" (was "Ìwà")
+- Recordings stay where they are. If the elephant or orange sentence was recorded with the old words, record it again
+
 ## 0.10 (December 31, 2026)
 - New way to play the courtesy set, Say it: a small scene plays, a parent asks "What do we say?", and the child picks the phrase that fits
 - Seven scenes, one for each courtesy phrase; a round is five scenes, then the dance party

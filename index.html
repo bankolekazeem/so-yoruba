@@ -87,7 +87,7 @@ nav button svg{display:block;width:46px;height:46px;margin:0 auto 3px;pointer-ev
 <div id="missing" class="box"></div>
 <div id="who"><b>Recording now:</b><button data-voice="d">Dad</button><button data-voice="m">Mom</button></div>
 <div id="rows"></div>
-<p id="ver">Sọ Yorùbá, version 0.10</p></section>
+<p id="ver">Sọ Yorùbá, version 0.11</p></section>
 <script>
 {
 const $=i=>document.getElementById(i),eye=(x,y,r=4)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#171b45"/><circle cx="${x+1.3}" cy="${y-1.3}" r="${r/3}" fill="#fff"/>`;
@@ -138,7 +138,7 @@ kinniun:beast('kinniun','#f3b13f','#dc9a2b','#fff0d0',L('M88 56Q99 48 94 32','#f
 aja:`<g class="tail">${L('M82 58Q96 50 94 32','#c97f3e',7)}</g>`+leg(43,66,'#a9652c','#fbe6c8')+leg(70,66,'#a9652c','#fbe6c8')+P('M32 58Q34 46 52 47H74Q90 48 89 64Q88 79 74 79H48Q32 78 32 58Z','#c97f3e')+P('M46 79Q60 72 76 79Z','#fbe6c8')+leg(35,66,'#c97f3e','#fbe6c8')+leg(78,66,'#c97f3e','#fbe6c8')+L('M28 63Q38 68 48 62','#d3222a',5)+O(38,69,3.5,3.5,'#ffc93c')+head('aja','translate(2 2) scale(.68)'),
 ologbo:`<g class="tail">${L('M82 66Q98 60 91 42Q87 30 94 22','#f08a2c',7)}</g>`+leg(45,68,'#d9731a','#fff3e2')+leg(70,68,'#d9731a','#fff3e2')+P('M34 60Q36 49 54 50H72Q89 51 88 67Q87 81 74 81H48Q34 80 34 60Z','#f08a2c')+L('M58 51l1 10M66 50v11M74 51l-1 10','#b85a10',4)+leg(37,68,'#f08a2c','#fff3e2')+leg(78,68,'#f08a2c','#fff3e2')+head('ologbo','translate(1 4) scale(.68)'),
 ewure:`<g class="tail">${P('M84 50Q96 40 95 52Q92 60 84 59Z','#f4ead9')}</g>`+leg(45,66,'#dccfb6','#5a4a36')+leg(70,66,'#dccfb6','#5a4a36')+P('M32 58Q34 45 52 46H76Q91 47 90 63Q89 78 74 78H48Q32 78 32 58Z','#f4ead9')+P('M58 46Q74 42 84 48Q80 62 66 60Q56 56 58 46Z','#c9b79c')+leg(35,66,'#f4ead9','#5a4a36')+leg(78,66,'#f4ead9','#5a4a36')+head('ewure','translate(1 2) scale(.66)')};
-const S=[['animals','Ẹranko'],['food','Oúnjẹ'],['body','Ara'],['manners','Ìwà']],M=[['watch','Watch'],['listen','Listen'],['find','Find it'],['pop','Pop!'],['say','Say it']];
+const S=[['animals','Ẹranko'],['food','Oúnjẹ'],['body','Ara'],['manners','Ìwà rere']],M=[['watch','Watch'],['listen','Listen'],['find','Find it'],['pop','Pop!'],['say','Say it']];
 // Say it (courtesy set only): a small scene, then the child picks the phrase that fits. a is the moment, b is how it ends.
 // not: phrases that could also fit the moment are left out of it, so there is only ever one right card. The first one recorded is used.
 const you=(m,x=0)=>kid(`translate(${8+x} 54) scale(.72)`,m,'#2f7be0'),skin='#9a5c36',arm=(d,x,y,c)=>L(d,c,11)+O(x,y,6,5.5,skin),heart=(x,y,z=1)=>`<path transform="translate(${x} ${y}) scale(${z})" d="M0 8Q-13 -1 -8 -8Q-3 -11 0 -4Q3 -11 8 -8Q13 -1 0 8Z" fill="#f2617a"/>`,
@@ -174,7 +174,7 @@ odabo:{en:'Dad is leaving for work',not:'epele ekaaro ekaale',use:'ejoo ese mabi
 other=id=>SC[id].use.split(' ').find(heard),scenes=()=>W.filter(w=>SC[w.id]&&heard(w.id)&&other(w.id)),canSay=()=>set=='manners'&&scenes().length>1;
 const esc=s=>s.replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 // an everyday sentence for each word, recorded separately
-const T={aja:'Ajá ń gbó',ologbo:'Ológbò ń sùn',adiye:'Adìyẹ ń jẹun',ewure:'Ewúrẹ́ ń jẹ koríko',eja:'Ẹja wà nínú omi',eye:'Ẹyẹ ń fò',maluu:'Màlúù ń jẹ koríko',erin:'Erin tóbi gan an',ehoro:'Ehoro ń sáré',kinniun:'Kìnnìún ń bú ramúramù',ijapa:'Ìjàpá ń rìn díẹ̀díẹ̀',obo:'Ọ̀bọ ń jẹ ọ̀gẹ̀dẹ̀',omi:'Mo fẹ́ mu omi',eyin:'Mo fẹ́ jẹ ẹyin',ogede:'Mo fẹ́ jẹ ọ̀gẹ̀dẹ̀',osan:'Mo fẹ́ jẹ ọsàn',oju:'Fọwọ́ kan ojú rẹ',eti:'Fọwọ́ kan etí rẹ',enu:'Fọwọ́ kan ẹnu rẹ',owo:'Pàtẹ́wọ́!',ese:'Ẹ ṣé, Mọ́mì',ejoo:'Ẹ jọ̀ọ́, mo fẹ́ omi',ekaaro:'Ẹ káàárọ̀, Dádì',ekaale:'Ẹ káalẹ́, Mọ́mì',epele:'Ẹ pẹ̀lẹ́, Dádì',mabinu:'Ẹ má bínú, Mọ́mì',odabo:'Ó dàbọ̀, Dádì'};
+const T={aja:'Ajá ń gbó',ologbo:'Ológbò ń sùn',adiye:'Adìyẹ ń jẹun',ewure:'Ewúrẹ́ ń jẹ koríko',eja:'Ẹja wà nínú omi',eye:'Ẹyẹ ń fò',maluu:'Màlúù ń jẹ koríko',erin:'Erin tóbi gan',ehoro:'Ehoro ń sáré',kinniun:'Kìnnìún ń bú ramúramù',ijapa:'Ìjàpá ń rìn díẹ̀díẹ̀',obo:'Ọ̀bọ ń jẹ ọ̀gẹ̀dẹ̀',omi:'Mo fẹ́ mu omi',eyin:'Mo fẹ́ jẹ ẹyin',ogede:'Mo fẹ́ jẹ ọ̀gẹ̀dẹ̀',osan:'Mo fẹ́ mu ọsàn',oju:'Fọwọ́ kan ojú rẹ',eti:'Fọwọ́ kan etí rẹ',enu:'Fọwọ́ kan ẹnu rẹ',owo:'Pàtẹ́wọ́!',ese:'Ẹ ṣé, Mọ́mì',ejoo:'Ẹ jọ̀ọ́, mo fẹ́ omi',ekaaro:'Ẹ káàárọ̀, Dádì',ekaale:'Ẹ káalẹ́, Mọ́mì',epele:'Ẹ pẹ̀lẹ́, Dádì',mabinu:'Ẹ má bínú, Mọ́mì',odabo:'Ó dàbọ̀, Dádì'};
 let set='animals',mode='listen',n=2,ans,busy=false,clips={},audio=new Audio(),ac,last,rec=null;
 try{n=+localStorage.getItem('choices')||2}catch{}
 const say=t=>$('msg').textContent=t;
