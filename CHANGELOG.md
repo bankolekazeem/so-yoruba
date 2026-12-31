@@ -1,5 +1,9 @@
 # Sọ Yorùbá
 
+## 0.08 (December 31, 2026)
+- Fixed: the README said recordings are never uploaded. Since 0.02, Family voices uploads locked copies to a public place on GitHub when a parent turns it on
+- New: a full privacy note in the README, and "Where do our recordings go?" on the parents page. How Family voices works has not changed
+
 ## 0.07 (December 31, 2026)
 - Fixed: Find it asked about words with no recording, so a child who cannot read had to guess. It now asks only about recorded words
 - When a set has no recordings yet, Find it shows the picture to match
