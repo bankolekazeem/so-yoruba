@@ -1,5 +1,11 @@
 # Sọ Yorùbá
 
+## 0.10 (December 31, 2026)
+- New way to play the courtesy set, Say it: a small scene plays, a parent asks "What do we say?", and the child picks the phrase that fits
+- Seven scenes, one for each courtesy phrase; a round is five scenes, then the dance party
+- Say it uses only recorded phrases, and shows once a few of them are recorded
+- One new line to record: the question, "Kí la máa ń sọ?"
+
 ## 0.08 (December 31, 2026)
 - Fixed: the README said recordings are never uploaded. Since 0.02, Family voices uploads locked copies to a public place on GitHub when a parent turns it on
 - New: a full privacy note in the README, and "Where do our recordings go?" on the parents page. How Family voices works has not changed
