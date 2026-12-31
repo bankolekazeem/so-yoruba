@@ -1,5 +1,9 @@
 # Sọ Yorùbá
 
+## 0.05 (December 31, 2026)
+- Watch now waits for the child: tap to hear again, big arrows or a swipe to move
+- Play all runs the slideshow once and stops
+
 ## 0.04 (December 31, 2026)
 - Fixed: sound and games kept going after leaving the app
 - Fixed: the app could hang on slow internet; it now opens the saved copy after 2.5 seconds

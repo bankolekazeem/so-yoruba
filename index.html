@@ -44,6 +44,7 @@ nav button[aria-pressed=true]{background:var(--sun);color:var(--dark)}
 .dance svg{animation:dance .55s infinite alternate ease-in-out;transform-origin:50% 90%}.dance .card:nth-child(even) svg{animation-delay:-.55s}
 @keyframes dance{from{transform:rotate(-12deg) translateY(0)}50%{transform:translateY(-10px)}to{transform:rotate(12deg)}}
 .tail{animation:wag .45s infinite alternate ease-in-out;transform-origin:83% 60%}@keyframes wag{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+#ctl{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:18px;margin:-14px auto 24px;max-width:520px}#steps{width:100%;display:flex;justify-content:center;gap:8px}#steps i{width:11px;height:11px;border-radius:50%;background:#fff5}#steps .here{background:var(--sun);transform:scale(1.35)}#prev,#next{width:88px;height:72px;border-radius:26px;background:var(--sun);display:grid;place-items:center}#prev svg,#next svg{width:40px}#ctl button:disabled{opacity:.3;cursor:default}#play{background:var(--deep);color:#fff}
 #real{text-align:center;font-size:19px;margin:0 auto 16px;max-width:34ch}
 #again{display:block;margin:0 auto 32px;background:var(--sun);font-size:22px;padding:14px 28px}
 @media(max-width:480px){nav button{padding:8px 4px;font-size:16px}}
@@ -53,7 +54,7 @@ nav button[aria-pressed=true]{background:var(--sun);color:var(--dark)}
 .dot{position:fixed;width:16px;height:16px;border-radius:50%;pointer-events:none;z-index:9}
 #praise{text-align:center;font-size:36px;font-weight:700;color:var(--sun);min-height:54px;margin:0}
 </style>
-<main><div id="ask" hidden><button id="q"></button></div><div id="grid"></div><p id="praise" aria-live="polite"></p><p id="real" hidden></p><button id="again" hidden>Play again</button></main></div>
+<main><div id="ask" hidden><button id="q"></button></div><div id="grid"></div><div id="ctl" hidden><div id="steps" aria-hidden="true"></div><button id="prev" aria-label="Previous"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M25 8L12 20L25 32" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="play" aria-pressed="false">Play all</button><button id="next" aria-label="Next"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M15 8L28 20L15 32" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><p id="praise" aria-live="polite"></p><p id="real" hidden></p><button id="again" hidden>Play again</button></main></div>
 <style>
 #panel{background:#fff;color:var(--dark);border-radius:26px;margin:16px auto 32px;padding:20px 16px;max-width:828px;width:calc(100% - 32px)}
 .box{background:#e9f7ff;border-radius:18px;padding:12px 14px;margin-bottom:12px}.box>b,.box small{display:block;font-size:15px;margin-bottom:8px}.box>b{font-size:19px;margin:0}.box button,.box .file{margin:0 6px 8px 0}#panel .box button,.box .file{background:#fff;border:2px solid var(--bg)}.box input:not([type=file]){display:block;width:100%;max-width:360px;font:700 18px/1.4 Andika,Verdana,sans-serif;padding:9px 12px;margin-bottom:8px;border:2px solid var(--bg);border-radius:12px;background:#fff;color:var(--dark)}.box summary{cursor:pointer;font-weight:700;font-size:15px;padding:8px 0}#mycode{font-size:20px;letter-spacing:.04em}#state{font-weight:700}
@@ -78,7 +79,7 @@ nav button[aria-pressed=true]{background:var(--sun);color:var(--dark)}
 <details id="move" class="box"><summary>Move voices with a file instead</summary><small>Tap Send voices on one device, then Get voices on the other.</small><button id="send">Send voices</button><label class="file">Get voices<input type="file" id="get" accept=".txt,text/plain"></label></details>
 <div id="who"><b>Recording now:</b><button data-voice="d">Dad</button><button data-voice="m">Mom</button></div>
 <div id="rows"></div>
-<p id="ver">Sọ Yorùbá, version 0.04</p></section>
+<p id="ver">Sọ Yorùbá, version 0.05</p></section>
 <script>
 {
 const $=i=>document.getElementById(i),eye=(x,y,r=4)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#171b45"/><circle cx="${x+1.3}" cy="${y-1.3}" r="${r/3}" fill="#fff"/>`;
@@ -148,7 +149,14 @@ let tok=0;const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const one=k=>new Promise(r=>{k=pick(k);if(!k)return r();const x=setTimeout(r,6000),d=()=>{clearTimeout(x);r()};audio.onended=audio.onerror=d;audio.src=clips[k];audio.play().catch(d)});
 // word, a pause so the child can say it, then the sentence (or the word again)
 async function teach(w){const t=++tok;lastVoice=starter;starter=starter=='d'?'m':'d';audio.pause();await one(w.id);await wait(1600);if(t!=tok)return false;await one(clips[w.id+'_s']||clips[w.id+'_s_m']?w.id+'_s':w.id);return t==tok}
-async function show(){const ws=W.filter(w=>w.set==set);for(const w of ws){$('grid').innerHTML=card(w);const b=$('grid').firstChild;move(b,'pop');const t=tok+1;await teach(w);if(t!=tok)return;await wait(clips[w.id]||clips[w.id+'_m']?1300:2600);if(t!=tok)return}mode='listen';draw()}
+// Watch: the child sets the pace. Tap the picture to hear it again, arrows to move, Play for a slideshow that ends by itself.
+let at=0,auto=false;
+const deck=()=>W.filter(w=>w.set==set);
+function show(){const ws=deck(),w=ws[at];$('grid').innerHTML=card(w);$('steps').innerHTML=ws.map((_,i)=>`<i class="${i==at?'here':''}"></i>`).join('');$('prev').disabled=at==0;$('next').disabled=at==ws.length-1;$('play').textContent=auto?'Stop':'Play all';$('play').setAttribute('aria-pressed',auto);move($('grid').firstChild,'pop');return teach(w)}
+function step(d){auto=false;const n=at+d;if(n<0||n>=deck().length)return;at=n;show()}
+async function playAll(){if(auto){auto=false;tok++;audio.pause();$('play').textContent='Play all';$('play').setAttribute('aria-pressed',false);return}
+ auto=true;if(at==deck().length-1)at=0;for(;;){const t=tok+1,w=deck()[at];if(!await show()||t!=tok)return;await wait(clips[w.id]||clips[w.id+'_m']?1300:2600);if(t!=tok||!auto)return;if(at==deck().length-1)break;at++}
+ auto=false;$('play').textContent='Play all';$('play').setAttribute('aria-pressed',false)}
 function speak(w,exact){tok++;audio.onended=audio.onerror=null;const k=exact?w.id:pick(w.id);if(!clips[k])return false;audio.pause();audio.src=clips[k];audio.play().catch(()=>{});return true}
 const card=w=>`<button class="card" data-id="${w.id}" style="background:${w.bg}" aria-label="${w.en}"><svg viewBox="0 0 100 100" aria-hidden="true">${mode=='watch'&&FULL[w.id]||w.art}</svg>${mode!='find'?`<b lang="yo">${esc(w.yo)}</b>`:''}${mode=='watch'?`<i lang="yo">${esc(T[w.id])}</i>`:''}</button>`;
 const mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -168,22 +176,24 @@ async function pop(){const me=++run,sky=$('grid'),ws=W.filter(w=>w.set==set);let
  if(me==run){await wait(900);if(me==run)dance()}}
 function dance(){const me=++run;wins=0;$('ask').hidden=true;$('grid').className='dance';$('grid').innerHTML=mix(W.filter(w=>w.set==set)).slice(0,4).map(w=>`<div class="card" style="background:${w.bg}"><svg viewBox="0 0 100 100">${w.art}</svg></div>`).join('');
  $('praise').textContent='Káre!';$('again').hidden=false;const ti=REAL[set];$('real').innerHTML=mix(ti)[0].replace(/\{(\w+)\}/g,(_,k)=>'<b lang="yo">'+esc(label(k))+'</b>');$('real').hidden=false;chime([523,659,784,659,784,1047]);document.querySelectorAll('.dance .card').forEach((c,i)=>setTimeout(()=>me==run&&party(c),i*350))}
-$('again').onclick=()=>draw();
+$('again').onclick=()=>draw();$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('play').onclick=playAll;
+// swipe the picture as well
+let sx=null;$('grid').addEventListener('touchstart',e=>{sx=mode=='watch'?e.touches[0].clientX:null},{passive:true});$('grid').addEventListener('touchend',e=>{if(sx==null)return;const d=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(d)>60){e.preventDefault();step(d<0?1:-1)}});
 function draw(){run++;$('again').hidden=$('real').hidden=true;tok++;audio.pause();
  for(const [id,a,c] of [['sets',S,set],['modes',M,mode]])$(id).innerHTML=a.map(x=>`<button data-v="${x[0]}" aria-pressed="${x[0]==c}">${x[1]}</button>`).join('');
  let ws=W.filter(w=>w.set==set);busy=false;$('praise').textContent='';$('ask').hidden=mode!='find';
  if(mode=='find'){ans=mix(ws.filter(w=>w.id!=last))[0];last=ans.id;ws=mix([ans,...mix(ws.filter(w=>w!=ans)).slice(0,n-1)]);$('q').textContent=set=='manners'?`Ta ló ń sọ pé “${ans.yo}”?`:`Níbo ni ${ans.yo} wà?`;speak(ans)}
- if(mode=='watch'){$('grid').className='solo';show()}else if(mode=='pop')pop();else{$('grid').className=mode=='listen'&&(set=='animals'||set=='manners')?'many':'';$('grid').innerHTML=ws.map(card).join('')}
+ $('ctl').hidden=mode!='watch';if(mode=='watch'){auto=false;at=Math.min(at,deck().length-1);$('grid').className='solo';show()}else if(mode=='pop')pop();else{$('grid').className=mode=='listen'&&(set=='animals'||set=='manners')?'many':'';$('grid').innerHTML=ws.map(card).join('')}
 }
 function move(el,c){el.classList.remove('pop','no');void el.offsetWidth;el.classList.add(c)}
 function party(el){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const r=el.getBoundingClientRect();for(let i=0;i<22;i++){const d=document.createElement('i');d.className='dot';d.style.cssText=`left:${r.x+r.width/2}px;top:${r.y+r.height/2}px;background:${['#ffc93c','#ff7a45','#fff','#5fe0b0'][i%4]}`;document.body.append(d);const a=i/22*6.28,k=90+Math.random()*90;d.animate([{transform:'none'},{transform:`translate(${Math.cos(a)*k}px,${Math.sin(a)*k}px) scale(0)`}],{duration:900,easing:'ease-out'}).onfinish=()=>d.remove()}}
-$('grid').onclick=e=>{const b=e.target.closest('.card');if(!b||busy||!b.dataset.id)return;const w=W.find(x=>x.id==b.dataset.id);if(mode=='watch')return;
+$('grid').onclick=e=>{const b=e.target.closest('.card');if(!b||busy||!b.dataset.id)return;const w=W.find(x=>x.id==b.dataset.id);if(mode=='watch'){auto=false;show();return}
  if(mode=='listen'){move(b,'pop');[w.id,w.id+'_m',w.id+'_s',w.id+'_s_m'].some(k=>clips[k])?teach(w):chime([523,659]);return}
  if(w==ans){busy=true;move(b,'pop');party(b);chime([523,659,784]);$('praise').textContent='Káre! '+w.yo;setTimeout(()=>speak(w),450);const q=ans;setTimeout(()=>{if(busy&&ans==q&&mode=='find'&&!$('game').hidden)++wins>=5?dance():draw()},2600)}
  else{move(b,'no');speak(ans)}};
 $('q').onclick=()=>speak(ans);
-$('sets').onclick=e=>{const v=e.target.dataset.v;if(v){set=v;draw()}};
-$('modes').onclick=e=>{const v=e.target.dataset.v;if(v){wins=0;mode=v;draw()}};
+$('sets').onclick=e=>{const v=e.target.dataset.v;if(v){set=v;at=0;draw()}};
+$('modes').onclick=e=>{const v=e.target.dataset.v;if(v){wins=0;at=0;mode=v;draw()}};
 // parent area: press and hold for one second, or use the keyboard
 let hold;const open=()=>{$('game').hidden=true;$('parent').hidden=true;$('panel').hidden=false;tok++;run++;audio.pause();rows();scrollTo(0,0)};
 $('parent').onpointerdown=()=>{$('parent').textContent='Keep holding';hold=setTimeout(open,1000)};
