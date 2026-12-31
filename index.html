@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sọ Yorùbá</title>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Sọ Yorùbá"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#232c7a">
+<style>
+@font-face{font-family:Andika;font-weight:400;src:url(andika-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF}
+@font-face{font-family:Andika;font-weight:700;src:url(andika-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF}
+@font-face{font-family:Andika;font-weight:400;src:url(andika-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02FF,U+1E00-1E9F}
+@font-face{font-family:Andika;font-weight:700;src:url(andika-latin-ext-700-normal.woff2) format('woff2');unicode-range:U+0100-02FF,U+1E00-1E9F}
+@font-face{font-family:Andika;font-weight:400;src:url(andika-vietnamese-400-normal.woff2) format('woff2');unicode-range:U+0300-0301,U+0323,U+1EA0-1EF9}
+@font-face{font-family:Andika;font-weight:700;src:url(andika-vietnamese-700-normal.woff2) format('woff2');unicode-range:U+0300-0301,U+0323,U+1EA0-1EF9}
+:root{color-scheme:light;--bg:#232c7a;--deep:#182060;--ink:#fff;--sun:#ffc93c;--dark:#171b45}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' fill='none' stroke='%23fff' stroke-opacity='.1' stroke-width='3'%3E%3Ccircle cx='45' cy='45' r='30' stroke-dasharray='2 6'/%3E%3Ccircle cx='45' cy='45' r='18'/%3E%3Ccircle cx='45' cy='45' r='6'/%3E%3Cpath d='M0 0l12 12M90 0L78 12M0 90l12-12M90 90L78 78'/%3E%3C/svg%3E");color:var(--ink);font:17px/1.5 Andika,Verdana,sans-serif;overflow-x:clip;min-height:100vh;touch-action:manipulation}
+main,header,nav{max-width:860px;margin:auto;padding:0 16px}
+button,.file{font:700 17px/1.2 Andika,Verdana,sans-serif;min-height:48px;border:0;border-radius:16px;padding:8px 16px;cursor:pointer;color:var(--dark);background:#fff;-webkit-user-select:none;user-select:none}
+button:focus-visible,.file:focus-within{outline:4px solid var(--sun);outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:14px}
+h1{font-size:34px;line-height:1.2;margin:0}
+#parent{background:var(--deep);color:#fff;font-size:15px}
+nav{display:flex;flex-wrap:wrap;gap:10px;padding-top:12px}
+nav div{display:flex;gap:6px;background:var(--deep);padding:6px;border-radius:20px;flex:1 1 auto}
+nav button{flex:1;background:none;color:#fff;padding:8px 12px}
+nav button[aria-pressed=true]{background:var(--sun);color:var(--dark)}
+</style>
+<header><h1>Sọ Yorùbá</h1><button id="parent">Hold for parents</button></header>
+<div id="game"><nav><div id="sets"></div><div id="modes"></div></nav>
+<style>
+#ask{text-align:center;padding-top:18px}
+#ask button{font-size:clamp(24px,7vw,36px);background:#fff;padding:12px 24px;border-radius:24px}
+#grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding-block:18px 32px}
+@media(min-width:640px){#grid.many{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.card{border-radius:30px;padding:10px 8px 12px;display:block;width:100%}
+.card svg{display:block;width:100%;max-height:30vh}
+.card b{display:block;font-size:clamp(24px,7vw,34px);line-height:1.4}
+.card i{display:block;font-style:normal;font-size:clamp(19px,5vw,26px)}#grid.solo{grid-template-columns:minmax(0,520px);justify-content:center}.solo .card svg{max-height:44vh}
+.sky{position:relative;display:block!important;height:max(380px,calc(100vh - 330px));overflow:hidden;border-radius:30px;background:#5cc3f2;padding:0!important;margin-block:18px 8px;touch-action:none}
+.bub{position:absolute;border-radius:50%;padding:0;border:5px solid #fff;box-shadow:inset -10px -12px 0 #0001,inset 10px 12px 0 #fff6}.bub svg{width:72%;display:block;margin:auto;pointer-events:none}
+.dance svg{animation:dance .55s infinite alternate ease-in-out;transform-origin:50% 90%}.dance .card:nth-child(even) svg{animation-delay:-.55s}
+@keyframes dance{from{transform:rotate(-12deg) translateY(0)}50%{transform:translateY(-10px)}to{transform:rotate(12deg)}}
+#again{display:block;margin:0 auto 32px;background:var(--sun);font-size:22px;padding:14px 28px}
+@media(max-width:480px){nav button{padding:8px 4px;font-size:16px}}
+.pop{animation:pop .6s}.no{animation:no .4s}
+@keyframes pop{30%{transform:scale(1.1) rotate(-3deg)}60%{transform:scale(1.04) rotate(3deg)}}
+@keyframes no{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.dot{position:fixed;width:16px;height:16px;border-radius:50%;pointer-events:none;z-index:9}
+#praise{text-align:center;font-size:36px;font-weight:700;color:var(--sun);min-height:54px;margin:0}
+</style>
+<main><div id="ask" hidden><button id="q"></button></div><div id="grid"></div><p id="praise" aria-live="polite"></p><button id="again" hidden>Play again</button></main></div>
+<style>
+#panel{background:#fff;color:var(--dark);border-radius:26px;margin:16px auto 32px;padding:20px 16px;max-width:828px;width:calc(100% - 32px)}
+#who{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#fff3cf;border-radius:18px;padding:10px 14px}.ed div{display:flex;gap:8px;flex-wrap:wrap;width:100%}#ed{width:100%;font:700 22px/1.4 Andika,Verdana,sans-serif;padding:10px 12px;border:3px solid var(--bg);border-radius:14px;color:var(--dark);background:#fff}#panel #ver{margin:18px 0 0;font-size:15px;text-align:center}h3{margin:18px 0 6px;font-size:20px}h2{margin:0 0 6px;font-size:26px;line-height:1.2}#panel p{margin:0 0 12px;max-width:65ch}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:2px solid #e3e5f5;padding:10px 0}
+.row span{flex:1 1 130px}.row span b{font-size:21px}.row small{display:block;font-size:14px}
+#panel button,.file{background:#e3e5f5;font-size:15px;padding:8px 12px;display:inline-flex;align-items:center}
+#panel .live{background:#d3222a;color:#fff}#panel button.main{background:var(--sun)}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+#msg{font-weight:700;color:#a3151c;position:sticky;top:0;background:#fff}#lvl{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+#panel [aria-pressed=true]{background:var(--bg);color:#fff}
+</style>
+<section id="panel" hidden><h2>Your voice, your Yorùbá</h2>
+<p>Tap Edit to fix any spelling. Choose Dad or Mom before recording; the game takes turns between your voices. Record the words first, then the sentences. Speak slowly and clearly, with every tone. Anything left empty stays quiet so you can say it yourself.</p>
+<p id="msg" role="status"></p>
+<div id="lvl"><button data-n="2">Find it with 2 pictures</button><button data-n="4">Find it with 4 pictures</button><button id="done" class="main">Back to the game</button></div>
+<div id="who"><b>Recording now:</b><button data-voice="d">Dad</button><button data-voice="m">Mom</button></div>
+<div id="rows"></div>
+<p id="ver">Sọ Yorùbá, version 0.00</p></section>
+<script>
+{
+const $=i=>document.getElementById(i),eye=(x,y,r=4)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#171b45"/><circle cx="${x+1.3}" cy="${y-1.3}" r="${r/3}" fill="#fff"/>`;
+const P=(d,f,s='')=>`<path d="${d}" fill="${f}" ${s}/>`,L=(d,c,w)=>P(d,'none',`stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`),O=(x,y,a,b,f,s='')=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${s}/>`;
+const W=[
+['aja','ajá','dog','animals','#ffd98a',O(50,52,29,31,'#c97f3e')+P('M27 27Q8 28 12 58Q18 72 29 56Z','#7a4420')+P('M73 27Q92 28 88 58Q82 72 71 56Z','#7a4420')+O(50,66,18,15,'#fbe6c8')+O(50,58,7,5,'#171b45')+P('M45 73h10v6a5 5 0 0 1-10 0Z','#f2617a')+L('M50 62v6M41 69Q46 75 50 69Q54 75 59 69','#171b45',2.5)+eye(38,45)+eye(62,45)],
+['ologbo','ológbò','cat','animals','#b9ecd9',P('M22 48L24 14L46 30Z','#f08a2c')+P('M78 48L76 14L54 30Z','#f08a2c')+P('M28 32L29 22L38 29ZM72 32L71 22L62 29Z','#ffc4b0')+O(50,55,31,28,'#f08a2c')+L('M50 28v10M41 29l2 8M59 29l-2 8','#b85a10',4)+O(50,67,13,9,'#fff3e2')+P('M45 60h10l-5 6Z','#e2506b')+L('M50 66Q46 73 42 69M50 66Q54 73 58 69M33 64L12 60M33 69L13 73M67 64L88 60M67 69L87 73','#171b45',2.2)+eye(38,50,5)+eye(62,50,5)],
+['adiye','adìyẹ','chicken','animals','#ffb9a8',L('M44 78v14M58 78v14M38 93h11M52 93h11','#ef8a17',4)+P('M14 34Q22 52 38 46Q52 42 57 26Q62 14 73 18Q84 24 80 42Q84 82 50 82Q14 80 14 34Z','#fff')+P('M62 19Q58 8 66 11Q68 3 74 10Q83 8 79 21Q70 14 62 19Z','#d3222a')+P('M81 28L94 34L81 38Z','#ef8a17')+O(81,43,4,7,'#d3222a')+P('M28 56Q42 50 56 56Q52 72 38 70Q30 66 28 56Z','#e3dccf')+eye(73,28,3.5)],
+['ewure','ewúrẹ́','goat','animals','#cfe3ff',P('M36 30Q20 24 22 6Q34 12 44 26ZM64 30Q80 24 78 6Q66 12 56 26Z','#8a7a63')+P('M30 38Q8 34 6 48Q18 58 32 48ZM70 38Q92 34 94 48Q82 58 68 48Z','#c9b79c')+P('M30 36Q50 14 70 36Q70 62 62 76Q50 86 38 76Q30 62 30 36Z','#f4ead9')+P('M42 81h16L50 97Z','#8a7a63')+O(50,71,11,8,'#e5bfae')+O(46,69,1.8,2.4,'#171b45')+O(54,69,1.8,2.4,'#171b45')+L('M45 75Q50 79 55 75','#171b45',2)+eye(39,47)+eye(61,47)],
+['eja','ẹja','fish','animals','#9fe0f5',P('M66 52L94 30Q88 52 94 74Z','#e8452f')+P('M34 32Q50 10 62 34ZM42 70Q50 86 58 68Z','#e8452f')+O(44,52,34,23,'#ff7a45')+L('M46 40Q54 52 46 64M58 42Q65 52 58 62','#ffd0a8',4)+L('M13 59Q19 62 23 58','#171b45',2.5)+eye(26,47,4.5)],
+['eye','ẹyẹ','bird','animals','#ffe680',L('M46 76v14M56 76v14M41 91h9M52 91h9','#c4570b',3.5)+P('M70 58L96 46L90 70Z','#17489c')+P('M18 40Q20 18 42 20Q60 22 68 42Q82 52 78 66Q66 82 46 78Q18 72 18 40Z','#2f7be0')+P('M28 58Q30 76 52 77Q56 60 40 52Z','#ffd9c2')+P('M46 48Q68 44 74 62Q56 70 46 48Z','#17489c')+P('M19 34L4 41L19 46Z','#ef8a17')+eye(33,35)],
+['omi','omi','water','food','#c4ecff',P('M22 14H78L70 90H30Z','#fff')+P('M25 36Q38 28 50 36T75 36L69 86H31Z','#2aa5e8')+O(42,58,4,4,'#a9e0fb')+O(58,68,5,5,'#a9e0fb')+O(56,50,3,3,'#a9e0fb')+L('M22 14H78L70 90H30Z','#17489c',4)],
+['eyin','ẹyin','egg','food','#b7e3b0',P('M50 10C72 10 82 44 82 60A32 32 0 0 1 18 60C18 44 28 10 50 10Z','#fff4e0')+P('M50 92A32 32 0 0 1 18 60Q24 80 50 81T82 60A32 32 0 0 1 50 92Z','#ecd3ae')+P('M36 28Q28 38 27 50Q33 52 35 46Q37 36 42 30Z','#fff')],
+['ogede','ọ̀gẹ̀dẹ̀','banana','food','#d8c9ff',P('M70 10L80 8L82 22Q92 62 60 82Q36 94 12 80L12 72Q46 72 60 50Q70 34 70 10Z','#ffcf24')+L('M76 24Q80 60 52 76Q36 83 18 78','#d99a00',3.5)+P('M70 10L80 8L82 20L71 20ZM12 72L20 72L20 82L12 80Z','#6b4714')],
+['osan','ọsàn','orange','food','#fff0a8',O(50,57,34,33,'#ff8c1a')+P('M50 90A34 33 0 0 0 84 57Q74 80 50 80T18 66Q26 90 50 90Z','#e06c00')+L('M50 28V14','#6b4714',5)+P('M52 20Q66 2 86 14Q74 30 52 20Z','#2f9a44')+O(38,45,2,2,'#ffc480')+O(48,54,2,2,'#ffc480')+O(60,46,2,2,'#ffc480')],
+['oju','ojú','eye','body','#ffd0de',P('M6 54Q50 10 94 54Q50 94 6 54Z','#fff','stroke="#4a2614" stroke-width="5" stroke-linejoin="round"')+O(50,53,20,20,'#7a4420')+O(50,53,10,10,'#171b45')+O(57,46,5,5,'#fff')+L('M22 34L14 23M38 25L34 13M62 25L66 13M78 34L86 23','#4a2614',4.5)],
+['eti','etí','ear','body','#bdeee6',P('M32 58Q18 12 52 10Q86 12 78 46Q74 62 64 68Q62 92 46 90Q34 88 32 58Z','#8d5230')+L('M42 44Q40 24 54 23Q70 25 66 44Q62 54 54 58Q56 70 47 75','#5b2f17',5)+O(48,83,3.5,3.5,'#ffc93c')],
+['enu','ẹnu','mouth','body','#ffe0a3',P('M8 44Q28 26 42 32Q50 37 58 32Q72 26 92 44Q76 82 50 82T8 44Z','#c23a4b')+P('M18 46Q50 40 82 46Q70 70 50 70T18 46Z','#5a1020')+P('M22 46Q50 41 78 46Q74 55 50 55T22 46Z','#fff')+O(50,65,14,5,'#f2788a')],
+['owo','ọwọ́','hand','body','#c9f0a8',L('M36 52V22M49 50V13M62 52V18M74 56V30','#8d5230',12)+L('M36 72L15 52','#8d5230',13)+P('M30 46H80V68Q78 92 56 92Q38 92 30 72Z','#8d5230')+L('M42 66Q56 58 70 66M44 76Q54 72 62 78','#5b2f17',3)]
+].map(([id,yo,en,set,bg,art])=>({id,yo,en,set,bg,art}));
+// recordings stay on this device, in the browser's own storage
+const ask=q=>new Promise((ok,no)=>{q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+let opened;const store=async m=>{opened=opened||(()=>{const q=indexedDB.open('so-yoruba',1);q.onupgradeneeded=()=>q.result.createObjectStore('clips');return ask(q)})();return (await opened).transaction('clips',m).objectStore('clips')};
+const put=async(id,wav)=>{navigator.storage?.persist?.().catch(()=>{});await ask((await store('readwrite')).put(wav,id))};
+const S=[['animals','Ẹranko'],['food','Oúnjẹ'],['body','Ara']],M=[['watch','Watch'],['listen','Listen'],['find','Find it'],['pop','Pop!']];
+const esc=s=>s.replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+// an everyday sentence for each word, recorded separately
+const T={aja:'Ajá ń gbó',ologbo:'Ológbò ń sùn',adiye:'Adìyẹ ń jẹun',ewure:'Ewúrẹ́ ń jẹ koríko',eja:'Ẹja wà nínú omi',eye:'Ẹyẹ ń fò',omi:'Mo fẹ́ mu omi',eyin:'Mo fẹ́ jẹ ẹyin',ogede:'Mo fẹ́ jẹ ọ̀gẹ̀dẹ̀',osan:'Mo fẹ́ jẹ ọsàn',oju:'Fọwọ́ kan ojú rẹ',eti:'Fọwọ́ kan etí rẹ',enu:'Fọwọ́ kan ẹnu rẹ',owo:'Pàtẹ́wọ́!'};
+let set='animals',mode='listen',n=2,ans,busy=false,clips={},audio=new Audio(),ac,last,rec=null;
+try{n=+localStorage.getItem('choices')||2}catch{}
+const say=t=>$('msg').textContent=t;
+function chime(f){try{ac=ac||new AudioContext();ac.resume();f.forEach((h,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.11;o.frequency.value=h;g.gain.setValueAtTime(.14,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.26)})}catch{}}
+const base=k=>k.replace(/_m$/,''),label=k=>{k=base(k);return k.endsWith('_s')?T[k.slice(0,-2)]:W.find(w=>w.id==k).yo};
+const ORIG={};for(const w of W){ORIG[w.id]=w.yo;ORIG[w.id+'_s']=T[w.id]}
+const setText=(k,v)=>{if(!(k in ORIG))return;v=v||ORIG[k];k.endsWith('_s')?T[k.slice(0,-2)]=v:W.find(w=>w.id==k).yo=v};
+// saved items: t_<word> holds corrected spelling, <word> is Dad's voice, <word>_m is Mom's
+const take=(k,v)=>{if(typeof v!='string')return;if(k.startsWith('t_'))setText(k.slice(2),v);else if(!clips[k]&&v.startsWith('data:audio/wav'))clips[k]=v};
+let voice='d',editing=null,lastVoice='';
+// with two voices recorded, take turns so the child hears both parents
+const pick=k=>{const a=[k,k+'_m'].filter(x=>clips[x]);const c=a.find(x=>(x.endsWith('_m')?'m':'d')!=lastVoice)||a[0];if(c)lastVoice=c.endsWith('_m')?'m':'d';return c};
+let tok=0;const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const one=k=>new Promise(r=>{k=pick(k);if(!k)return r();const x=setTimeout(r,6000),d=()=>{clearTimeout(x);r()};audio.onended=audio.onerror=d;audio.src=clips[k];audio.play().catch(d)});
+// word, a pause so the child can say it, then the sentence (or the word again)
+async function teach(w){const t=++tok;audio.pause();await one(w.id);await wait(1600);if(t!=tok)return false;await one(clips[w.id+'_s']||clips[w.id+'_s_m']?w.id+'_s':w.id);return t==tok}
+async function show(){const ws=W.filter(w=>w.set==set);for(const w of ws){$('grid').innerHTML=card(w);const b=$('grid').firstChild;move(b,'pop');const t=tok+1;await teach(w);if(t!=tok)return;await wait(clips[w.id]||clips[w.id+'_m']?1300:2600);if(t!=tok)return}mode='listen';draw()}
+function speak(w,exact){tok++;audio.onended=audio.onerror=null;const k=exact?w.id:pick(w.id);if(!clips[k])return false;audio.pause();audio.src=clips[k];audio.play().catch(()=>{});return true}
+const card=w=>`<button class="card" data-id="${w.id}" style="background:${w.bg}" aria-label="${w.en}"><svg viewBox="0 0 100 100" aria-hidden="true">${w.art}</svg>${mode!='find'?`<b lang="yo">${esc(w.yo)}</b>`:''}${mode=='watch'?`<i lang="yo">${esc(T[w.id])}</i>`:''}</button>`;
+const mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+// Pop: ten bubbles make a round. Missed ones simply float by again, so nobody loses.
+let run=0,wins=0;const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+async function pop(){const me=++run,sky=$('grid'),ws=W.filter(w=>w.set==set);let hits=0,bag=[],lane=0;sky.className='sky';sky.innerHTML='';
+ while(me==run&&hits<10){if(sky.childElementCount<5){if(!bag.length)bag=mix(ws);const w=bag.pop(),b=document.createElement('button'),D=sky.clientWidth,z=Math.min(170,Math.max(104,D*.24)),H=sky.clientHeight;
+  lane=(lane+1+(Math.random()*2|0))%3;b.className='bub';b.setAttribute('aria-label',w.en);b.innerHTML=`<svg viewBox="0 0 100 100">${w.art}</svg>`;
+  b.style.cssText=`width:${z}px;height:${z}px;background:${w.bg};left:${(D-z)*lane/2*.94+D*.02}px;top:${calm?Math.random()*(H-z):H}px`;sky.append(b);
+  const s=(Math.random()-.5)*D*.1,an=calm?b.animate([{opacity:0},{opacity:1,offset:.1},{opacity:1,offset:.9},{opacity:0}],7000):b.animate([{transform:'none'},{transform:`translate(${s}px,${-(H+z)/2}px) rotate(8deg)`},{transform:`translate(0,${-H-z}px) rotate(-8deg)`}],7500+Math.random()*1500);
+  an.onfinish=()=>b.remove();
+  const hit=()=>{if(b.dataset.hit)return;b.dataset.hit=1;hits++;party(b);$('praise').textContent=w.yo;if(!speak(w))chime([500+hits*45,750+hits*45]);b.remove()};
+  b.onpointerdown=hit;b.onclick=e=>{if(e.detail==0)hit()}}
+  await wait(950)}
+ if(me==run){await wait(900);if(me==run)dance()}}
+function dance(){const me=++run;wins=0;$('ask').hidden=true;$('grid').className='dance';$('grid').innerHTML=mix(W.filter(w=>w.set==set)).slice(0,4).map(w=>`<div class="card" style="background:${w.bg}"><svg viewBox="0 0 100 100">${w.art}</svg></div>`).join('');
+ $('praise').textContent='Káre!';$('again').hidden=false;chime([523,659,784,659,784,1047]);document.querySelectorAll('.dance .card').forEach((c,i)=>setTimeout(()=>me==run&&party(c),i*350))}
+$('again').onclick=()=>draw();
+function draw(){run++;$('again').hidden=true;tok++;audio.pause();
+ for(const [id,a,c] of [['sets',S,set],['modes',M,mode]])$(id).innerHTML=a.map(x=>`<button data-v="${x[0]}" aria-pressed="${x[0]==c}">${x[1]}</button>`).join('');
+ let ws=W.filter(w=>w.set==set);busy=false;$('praise').textContent='';$('ask').hidden=mode!='find';
+ if(mode=='find'){ans=mix(ws.filter(w=>w.id!=last))[0];last=ans.id;ws=mix([ans,...mix(ws.filter(w=>w!=ans)).slice(0,n-1)]);$('q').textContent=`Níbo ni ${ans.yo} wà?`;speak(ans)}
+ if(mode=='watch'){$('grid').className='solo';show()}else if(mode=='pop')pop();else{$('grid').className=mode=='listen'&&set=='animals'?'many':'';$('grid').innerHTML=ws.map(card).join('')}
+}
+function move(el,c){el.classList.remove('pop','no');void el.offsetWidth;el.classList.add(c)}
+function party(el){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const r=el.getBoundingClientRect();for(let i=0;i<22;i++){const d=document.createElement('i');d.className='dot';d.style.cssText=`left:${r.x+r.width/2}px;top:${r.y+r.height/2}px;background:${['#ffc93c','#ff7a45','#fff','#5fe0b0'][i%4]}`;document.body.append(d);const a=i/22*6.28,k=90+Math.random()*90;d.animate([{transform:'none'},{transform:`translate(${Math.cos(a)*k}px,${Math.sin(a)*k}px) scale(0)`}],{duration:900,easing:'ease-out'}).onfinish=()=>d.remove()}}
+$('grid').onclick=e=>{const b=e.target.closest('.card');if(!b||busy||!b.dataset.id)return;const w=W.find(x=>x.id==b.dataset.id);if(mode=='watch')return;
+ if(mode=='listen'){move(b,'pop');[w.id,w.id+'_m',w.id+'_s',w.id+'_s_m'].some(k=>clips[k])?teach(w):chime([523,659]);return}
+ if(w==ans){busy=true;move(b,'pop');party(b);chime([523,659,784]);$('praise').textContent='Káre! '+w.yo;setTimeout(()=>speak(w),450);const q=ans;setTimeout(()=>{if(busy&&ans==q&&mode=='find'&&!$('game').hidden)++wins>=5?dance():draw()},2600)}
+ else{move(b,'no');speak(ans)}};
+$('q').onclick=()=>speak(ans);
+$('sets').onclick=e=>{const v=e.target.dataset.v;if(v){set=v;draw()}};
+$('modes').onclick=e=>{const v=e.target.dataset.v;if(v){wins=0;mode=v;draw()}};
+// parent area: press and hold for one second, or use the keyboard
+let hold;const open=()=>{$('game').hidden=true;$('parent').hidden=true;$('panel').hidden=false;tok++;run++;audio.pause();rows();scrollTo(0,0)};
+$('parent').onpointerdown=()=>{$('parent').textContent='Keep holding';hold=setTimeout(open,1000)};
+for(const x of ['pointerup','pointerleave','pointercancel'])$('parent').addEventListener(x,()=>{clearTimeout(hold);$('parent').textContent='Hold for parents'});
+$('parent').onclick=e=>{if(e.detail==0)open()};$('parent').oncontextmenu=e=>e.preventDefault();
+$('done').onclick=()=>{rec?.stop();$('panel').hidden=true;$('game').hidden=false;$('parent').hidden=false;$('parent').textContent='Hold for parents';draw()};
+function rows(){document.querySelectorAll('[data-n]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.n==n));
+ document.querySelectorAll('[data-voice]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.voice==voice));
+ const row=(k0,yo,en)=>{const k=k0+(voice=='m'?'_m':''),who=[clips[k0]&&'Dad',clips[k0+'_m']&&'Mom'].filter(Boolean).join(' and ');
+  if(editing==k0)return `<div class="row ed" data-id="${k}"><input id="ed" maxlength="40" lang="yo" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Yoruba for ${en}" value="${esc(yo)}"><div>${['ẹ','ọ','ṣ','\u0301','\u0300'].map(c=>`<button data-c="${c}">${c=='\u0301'?'High tone ´':c=='\u0300'?'Low tone `':c}</button>`).join('')}</div><div><button data-a="ok" class="main">Save</button><button data-a="no">Cancel</button><button data-a="orig">Use original</button></div></div>`;
+  return `<div class="row" data-id="${k}"><span><b lang="yo">${esc(yo)}</b><small>${en}${who?', '+who:''}</small></span><button data-a="edit">Edit</button>${clips[k]?'<button data-a="play">Play</button>':''}<button data-a="rec">Record</button><label class="file">Add file<input type="file" id="f_${k}" accept="audio/*,video/mp4,video/webm,.m4a,.mp3,.wav,.ogg"></label></div>`};
+ $('rows').innerHTML='<h3>Words</h3>'+W.map(w=>row(w.id,w.yo,w.en)).join('')+'<h3>Everyday sentences</h3>'+W.map(w=>row(w.id+'_s',T[w.id],w.en+' sentence')).join('')}
+$('who').onclick=e=>{const v=e.target.dataset.voice;if(v&&!rec){voice=v;rows()}};
+$('rows').onpointerdown=e=>{if(e.target.dataset.c)e.preventDefault()};
+$('lvl').onclick=e=>{if(e.target.dataset.n){n=+e.target.dataset.n;try{localStorage.setItem('choices',n)}catch{}rows()}};
+const keep=async(k,o)=>{await put(k,o.wav??o.text)};
+// every clip becomes a short trimmed WAV, so it plays on iPhone and Android alike
+async function toWav(blob){ac=ac||new AudioContext();const b=await ac.decodeAudioData(await blob.arrayBuffer()),R=16000,off=new OfflineAudioContext(1,Math.ceil(Math.min(b.duration,20)*R),R),s=off.createBufferSource();s.buffer=b;s.connect(off.destination);s.start();
+ const d=(await off.startRendering()).getChannelData(0);let pk=0;for(const v of d)pk=Math.max(pk,Math.abs(v));if(pk<.005)throw Error('silent');
+ let a=0,z=d.length-1;while(Math.abs(d[a])<pk*.06)a++;while(Math.abs(d[z])<pk*.06)z--;a=Math.max(0,a-1200);z=Math.min(d.length,z+2400,a+4*R);
+ const u=new DataView(new ArrayBuffer(44+(z-a)*2)),t=(o,x)=>[...x].forEach((c,i)=>u.setUint8(o+i,c.charCodeAt(0)));
+ t(0,'RIFF');u.setUint32(4,36+(z-a)*2,true);t(8,'WAVEfmt ');u.setUint32(16,16,true);u.setUint16(20,1,true);u.setUint16(22,1,true);u.setUint32(24,R,true);u.setUint32(28,R*2,true);u.setUint16(32,2,true);u.setUint16(34,16,true);t(36,'data');u.setUint32(40,(z-a)*2,true);
+ for(let i=a;i<z;i++)u.setInt16(44+(i-a)*2,Math.max(-1,Math.min(1,d[i]*.9/pk))*32767,true);
+ return new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(new Blob([u.buffer],{type:'audio/wav'}))})}
+async function save(id,blob){const w={id,yo:label(id)};say('Saving '+w.yo+'…');let wav;
+ try{wav=await toWav(blob)}catch(e){say(e.message=='silent'?'That recording was silent. Please try again.':'That file could not be read as sound. Try an MP3, M4A or WAV.');return}
+ clips[id]=wav;rows();speak(w,1);
+ try{await keep(id,{wav});say(w.yo+' is saved.')}catch{say(w.yo+' plays now but could not be saved. It will be gone when you close this page.')}}
+$('rows').onchange=e=>{const f=e.target.files?.[0];if(f)save(e.target.closest('.row').dataset.id,f)};
+$('rows').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const id=b.closest('.row').dataset.id;
+ const k0=base(id),a=b.dataset.a,ed=$('ed');
+ if(b.dataset.c){ed.setRangeText(b.dataset.c,ed.selectionStart,ed.selectionEnd,'end');ed.focus();return}
+ if(rec&&a!='rec')return;
+ if(a=='edit'){editing=k0;rows();$('ed').focus();return}
+ if(a=='no'){editing=null;rows();return}
+ if(a=='ok'||a=='orig'){const text=a=='orig'?'':ed.value.normalize('NFC').trim();setText(k0,text);editing=null;rows();try{await keep('t_'+k0,{text});say(label(k0)+' is saved.')}catch{say(label(k0)+' is changed for now but could not be saved.')}return}
+ if(a=='play')return speak({id},1);
+ if(rec){rec.stop();return}
+ let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch{say('The microphone is not available here. Allow the microphone for this app in Settings, or record in your voice recorder app and tap Add file.');return}
+ const parts=[];rec=new MediaRecorder(st);rec.ondataavailable=x=>parts.push(x.data);const lim=setTimeout(()=>rec?.stop(),4000);
+ rec.onstop=()=>{clearTimeout(lim);st.getTracks().forEach(t=>t.stop());const type=rec.mimeType;rec=null;b.className='';b.textContent='Record';save(id,new Blob(parts,{type}))};
+ rec.start();b.className='live';b.textContent='Stop';say('Recording. Say the word now.')};
+const start=d=>{if(S.some(s=>s[0]==d?.set))set=d.set;if(d?.mode=='find'||d?.mode=='pop')mode=d.mode;draw()};
+start({});
+(async()=>{try{const s=(await store('readonly'));const k=await ask(s.getAllKeys()),v=await ask(s.getAll());k.forEach((id,i)=>{take(id,v[i])});if(!$('panel').hidden){if(!rec&&!editing)rows()}else if(mode=='listen'||mode=='find')draw()}catch{say('Saved recordings could not load. Close the app and open it again.')}})();
+navigator.serviceWorker?.register('sw.js').catch(()=>{});
+}
+</script></body></html>
