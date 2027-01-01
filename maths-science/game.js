@@ -99,7 +99,9 @@ function basket(){
   if(n>N){inside.splice(N).forEach((f,i)=>{f.done=false;f.x=B.hx+40+i*44;later(i*200,()=>{el('loose').append(el(f.id));ground(f)})});bubble();badge()}
   home();later(500,()=>{bubble(1);say('o'+N)});later(1100,()=>{busy=false;hint(guide,2500)})};
  // the right number: count them all again, one by one, then say how many there are
- const thanks=async()=>{busy=true;hintF=null;unhint();drags=[];home();el('badge').innerHTML='';pos('want',fx,fy-92,0);const t=tick,y=VH*.5,gap=Math.min(78,VW*.8/N),row=[...inside];await wait(650);
+ const thanks=async()=>{busy=true;hintF=null;unhint();drags=[];home();el('badge').innerHTML='';pos('want',fx,fy-92,0);const t=tick,y=VH*.5,gap=Math.min(78,VW*.8/N),row=[...inside];
+  fruit.forEach(f=>{if(!f.in)el(f.id).style.opacity=0}); // only the oranges being counted stay in sight
+  await wait(650);
   for(let i=0;i<N;i++){if(t!=tick)return;const f=row[i],e=el(f.id);el('loose').append(e);e.classList.remove('mv');e.classList.add('quick');f.x=cx+(i-(N-1)/2)*gap;f.y=y;pos(f.id,f.x,y,1.5);FX.count(i+1);const b=bit(numeral(i+1,54,'#fff'),'loose');b.id='num'+i;b.firstChild.setAttribute('stroke','#14243d');b.firstChild.setAttribute('stroke-width','9');b.firstChild.setAttribute('paint-order','stroke');pos(b.id,f.x,y-66);await say('n'+(i+1),850);await wait(120)}
   if(t!=tick)return;row.forEach((f,i)=>pos(f.id,f.x,y-14,1.75));chime([523,659,784]);nudge('pal','hop1');puff(cx,y,star(),7,120);await say('o'+N,1600);await wait(300);if(t!=tick)return;
   row.forEach((f,i)=>{el('num'+i)?.remove();const e=el(f.id);e.classList.add('mv');pos(f.id,fx,fy+10,.2);later(620+i*90,()=>e.remove())});later(600,()=>{FX.munch();nudge('pal','hop1')});const end=score();

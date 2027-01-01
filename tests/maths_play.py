@@ -35,7 +35,8 @@ class Kid:
     for i in range(n):s.pick(tap=i%2)
    if r==2:s.snap('full')
    s.give()
-   if r==2:s.g.wait_for_timeout(700+n*1000+300);s.snap('count')
+   if r==2:
+    s.g.wait_for_timeout(700+n*1000+300);s.snap('count');left=s.g.evaluate("[...document.querySelectorAll('#art g[id^=f]')].filter(e=>e.style.opacity!=='0').length");assert left==n,f'{left} oranges in sight while counting {n}'
    s.until(f'document.querySelectorAll("#goal .on").length=={r+1}',14000)
    if r<2:s.until("!document.querySelector('#loads > g')&&new DOMMatrix(document.querySelector('#want').style.transform).a==0||!document.querySelector('#f0')");s.g.wait_for_timeout(2300)
   s.end();s.snap('end');return seen
