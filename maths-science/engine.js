@@ -78,7 +78,9 @@ const frame=now=>{raf=requestAnimationFrame(frame);let left=Math.min(.05,(now-wa
  if(iris<1){const R=Math.hypot(W,H)/2;c.beginPath();c.rect(0,0,W,H);c.arc(W/2,H/2,Math.max(0,R*iris),0,TAU,true);c.fillStyle='#1c2a5a';c.fill()}};
 const resume=()=>{cancelAnimationFrame(raf);was=performance.now();raf=requestAnimationFrame(frame)},rest=()=>{cancelAnimationFrame(raf);raf=0;ac?.suspend?.();voiceEl.pause()};
 // ---------- sound ----------
-let ac=null,out,fxBus,muBus,room,hiss,musicOn=true;try{navigator.audioSession.type='playback'}catch{} // so an iPhone on silent still plays
+let ac=null,out,fxBus,muBus,room,hiss,musicOn=true;
+// 'playback' lets an iPhone on silent still play. An iPhone or iPad may give no microphone sound in it, so recording switches to 'auto' for as long as it lasts
+const session=t=>{try{navigator.audioSession.type=t}catch{}};session('playback');
 const wake=()=>{try{if(!ac){ac=new AudioContext();const k=ac.createDynamicsCompressor();k.connect(ac.destination);out=ac.createGain();out.gain.value=.9;out.connect(k);fxBus=ac.createGain();fxBus.connect(out);muBus=ac.createGain();muBus.gain.value=.5;muBus.connect(out);
  const n=ac.sampleRate*1.1,b=ac.createBuffer(2,n,ac.sampleRate);for(const ch of[0,1]){const d=b.getChannelData(ch);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**3.2}room=ac.createConvolver();room.buffer=b;const w=ac.createGain();w.gain.value=.22;room.connect(w).connect(out);fxBus.connect(room);muBus.connect(room);
  hiss=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const c0=hiss.getChannelData(0);for(let i=0;i<c0.length;i++)c0[i]=Math.random()*2-1}if(ac.state!='running')ac.resume()}catch{}};

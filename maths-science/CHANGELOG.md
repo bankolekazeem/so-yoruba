@@ -10,6 +10,7 @@ The land is twice as big, with six new games.
 - Pizza: sauce, cheese, count the toppings, bake, cut in two or four, and share one each
 - Bedtime: everyone finds the bed that fits, gets a blanket, and the lamp goes out
 - 66 new words and lines in the American and British voices
+- Recording in parents mode no longer risks silence on an iPhone or iPad: the sound setting that could block the microphone is switched off while recording
 - Butterflies and garden plants stay in the land. Parents mode can start them again
 
 ## 0.02 (January 1, 2027)

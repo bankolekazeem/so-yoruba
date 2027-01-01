@@ -17,6 +17,8 @@ try:
         # a device that used 0.00: recordings in both languages, set to Yoruba
         g.evaluate(OLD, [['en_n1', 'yo_n1', 'yo_n1_m', 'yo_sink', 'yo_kare'], clip]); g.evaluate("localStorage.setItem('ms_lang','yo');localStorage.setItem('ms_top','5')")
         M = U + 'maths-science/'
+        # a stand-in for the audio session of an iPhone or iPad, which this browser does not have
+        g.add_init_script("window.AS=[];let ty='auto';Object.defineProperty(navigator,'audioSession',{configurable:true,value:{get type(){return ty},set type(v){ty=v}}});const gm=navigator.mediaDevices?.getUserMedia.bind(navigator.mediaDevices);if(gm)navigator.mediaDevices.getUserMedia=async a=>{AS.push(ty);if(window.noMic)throw Error('no');return gm(a)}")
         g.goto(M); g.wait_for_timeout(800)
         P = lambda: (g.focus('#parent'), g.keyboard.press('Enter'))
         assert set(g.evaluate('Object.keys(clips)')) == {'en_n1', 'yo_n1', 'yo_n1_m', 'yo_sink', 'yo_kare'}
@@ -26,6 +28,9 @@ try:
         assert 'Dad' in g.inner_text('[data-id=en_n1] small') and 'ready voice' in g.inner_text('[data-id=en_n2] small')
         # record, add a file as Mom, edit
         g.click('[data-id=en_n2] [data-a=rec]'); g.wait_for_timeout(1200); g.click('[data-id=en_n2] [data-a=rec]'); g.wait_for_timeout(900); assert 'saved' in g.inner_text('#msg'), g.inner_text('#msg')
+        # an iPhone or iPad may give no microphone sound in 'playback', so recording asks in 'auto', and the game is audible on silent again after it, also when the microphone is refused
+        assert g.evaluate("AS.join()+' '+navigator.audioSession.type") == 'auto playback'
+        g.evaluate("window.noMic=1"); g.click('[data-id=en_n3] [data-a=rec]'); g.wait_for_timeout(300); assert 'not available' in g.inner_text('#msg') and g.evaluate("AS.join()+' '+navigator.audioSession.type") == 'auto,auto playback'; g.evaluate("window.noMic=0")
         g.click('[data-voice=m]'); g.set_input_files('#f_en_n1_m', TMP + 't2.wav'); g.wait_for_timeout(500); assert 'Dad and Mom' in g.inner_text('[data-id=en_n1_m] small')
         g.click('[data-id=en_kare_m] [data-a=edit]'); g.fill('#ed', '<i>Great</i>'); g.click('[data-a=ok]'); g.wait_for_timeout(300); assert g.inner_text('[data-id=en_kare_m] b') == '<i>Great</i>'
         g.click('[data-id=en_kare_m] [data-a=edit]'); g.click('[data-a=orig]'); g.wait_for_timeout(200); assert g.inner_text('[data-id=en_kare_m] b') == 'Well done!'
