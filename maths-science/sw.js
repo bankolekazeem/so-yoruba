@@ -1,5 +1,5 @@
 // This game shares its web address with Sọ Yorùbá, so it only ever touches caches that start with its own name.
-const N='maths-science-',C=N+'1',F=['./','index.html','art.js','game.js','manifest.json','icon.png',...['latin','latin-ext','vietnamese'].flatMap(s=>[400,700].map(w=>`../andika-${s}-${w}-normal.woff2`))];
+const N='maths-science-',C=N+'2',F=['./','index.html','engine.js','draw.js','words.js','world.js','play1.js','play2.js','main.js','manifest.json','icon.png',...['latin','latin-ext','vietnamese'].flatMap(s=>[400,700].map(w=>`../andika-${s}-${w}-normal.woff2`))];
 const url=f=>new URL(f,self.registration.scope).href;
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith(N)&&x!=C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
