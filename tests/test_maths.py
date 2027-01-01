@@ -24,7 +24,7 @@ try:
         assert set(g.evaluate('Object.keys(clips)')) == {'en_n1', 'yo_n1', 'yo_n1_m', 'yo_sink', 'yo_kare'}
         # English only for now, though that device was set to Yoruba
         P(); t = g.inner_text('#panel'); assert 'ení' not in t and 'two oranges' in t and g.locator('[data-lang]').count() == 0
-        assert g.get_attribute('[data-top="5"]', 'aria-pressed') == 'true' and 'version 0.03' in t
+        assert g.get_attribute('[data-top="5"]', 'aria-pressed') == 'true' and 'version 0.04' in t
         assert 'Dad' in g.inner_text('[data-id=en_n1] small') and 'ready voice' in g.inner_text('[data-id=en_n2] small')
         # record, add a file as Mom, edit
         g.click('[data-id=en_n2] [data-a=rec]'); g.wait_for_timeout(1200); g.click('[data-id=en_n2] [data-a=rec]'); g.wait_for_timeout(900); assert 'saved' in g.inner_text('#msg'), g.inner_text('#msg')

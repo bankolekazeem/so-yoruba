@@ -7,6 +7,12 @@ PORT = 8196; s = serve(PORT); U = f'http://127.0.0.1:{PORT}/maths-science/'
 clip = 'data:audio/wav;base64,' + base64.b64encode(open(TMP + 't.wav', 'rb').read()).decode()
 try:
     with sync_playwright() as p:
+        # a phone or tablet only lets sound start when a finger lifts. One touch on the picture must be enough, with no button pressed
+        b = p.chromium.launch(); c = b.new_context(viewport={'width': 810, 'height': 1000}, has_touch=True); g = c.new_page()
+        # this browser is less strict, so its sound is made to follow the iPhone and iPad rule (https://webkit.org/blog/13862/the-user-activation-api/)
+        g.add_init_script("let ok=false,on=false;for(const k of['pointerup','touchend'])addEventListener(k,()=>{ok=true;setTimeout(()=>ok=false)},true);Object.defineProperty(AudioContext.prototype,'state',{get:()=>on?'running':'suspended'});AudioContext.prototype.resume=async()=>{if(ok)on=true}")
+        g.goto(U); g.wait_for_timeout(600)
+        g.touchscreen.tap(*px(g, g.evaluate('W*.5'), g.evaluate('H*.5'))); g.wait_for_timeout(500); assert g.evaluate('ac?.state') == 'running', g.evaluate('ac?.state'); b.close()
         b = p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required']); g = b.new_page(viewport={'width': 810, 'height': 1000})
         er = []; g.on('pageerror', lambda e: er.append(str(e))); g.goto(U); g.wait_for_function('window.SPOKEN?.us')
         # both accents have a clip for every word, every clip can be played, and none is empty, cut short or too long
