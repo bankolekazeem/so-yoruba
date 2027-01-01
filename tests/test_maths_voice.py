@@ -26,9 +26,17 @@ try:
         for k in ('tri', 'square', 'circle', 'star'):
             o = g.evaluate(f"(({{x,y}})=>[x,y])(S.tray.find(o=>o.k=='{k}'))"); tap(g, *o); assert said() == ['us' + k], k
             assert g.inner_text('#line') in ('triangle', 'square', 'circle', 'star', '')
-        # a quick second touch replaces the first name; two voices never talk at once
-        a, c = [g.evaluate(f"(({{x,y}})=>[x,y])(S.tray.find(o=>o.k=='{k}'))") for k in ('tri', 'square')]
-        tap(g, *a); g.wait_for_timeout(60); tap(g, *c); assert said() in (['ustri', 'ussquare'], ['ussquare'])
+        # tapped fast, a word is heard once and to its end, never started over; then a little fact, then notes, then the name again
+        o = [g.evaluate(f"(({{x,y}})=>[x,y])(S.tray.find(o=>o.k=='{k}'))") for k in ('tri', 'square', 'circle')]; g.wait_for_timeout(3100); said(0)
+        for _ in range(6): tap(g, *o[0]); g.wait_for_timeout(60)
+        assert said(1000) == ['ustri']; tap(g, *o[0]); assert said(300) == ['usf_tri'] and g.inner_text('#line') == 'A triangle has three sides.'; g.wait_for_function('!naming')
+        for _ in range(3): tap(g, *o[0]); assert said(250) == []
+        tap(g, *o[0]); assert said(1200) == ['ustri']
+        # a different thing waits for the word to end, and only the newest one waits. A fact gives way at once
+        g.wait_for_timeout(3100); tap(g, *o[0]); g.wait_for_timeout(60); tap(g, *o[1]); g.wait_for_timeout(60); tap(g, *o[2]); assert said(200) == ['ustri'] and said(1700) == ['uscircle']
+        tap(g, *o[2]); g.wait_for_timeout(150); tap(g, *o[1]); assert said(1000) == ['usf_circle', 'ussquare']
+        # the game's own line does not wait for a fact
+        tap(g, *o[1]); g.wait_for_timeout(100); g.evaluate("say('kare')"); assert said(200) == ['usf_square', 'uskare']; g.wait_for_timeout(1500)
         # the name is finished before the number that follows it
         g.evaluate("speed=1;start('fruit')"); g.wait_for_function("S.phase=='pick'"); f = g.evaluate('S.hint()'); g.evaluate('L.length=0'); tap(g, *f[0]); assert said(2200) == ['usorange', 'uso1']
         # a new place: its name is not cut off by the change of scene
