@@ -1,5 +1,6 @@
 # Count and splash: the land has two halves, what was grown stays there, and the six newer games treat a wrong try kindly
 from maths_play import *
+import time
 from playwright.sync_api import sync_playwright
 PORT = 8197; s = serve(PORT); U = f'http://127.0.0.1:{PORT}/maths-science/'
 try:
@@ -35,6 +36,15 @@ try:
         for top in (3, 5):
             J(f"most={top};start('pizza')"); J("window.mx=0")
             finish(g, 'pizza', 45, lambda g: g.evaluate("nowName=='pizza'&&(mx=Math.max(mx,...S.order.map(o=>o.got-o.n)),window.gs=S.guests.length)")); assert J('mx') == 0 and J('gs') == (4 if top == 5 else 2)
+        # paint pots, iPad held sideways: the bowl stays on the ground when the balloon goes up. Its rim colour is looked for in the picture
+        g.set_viewport_size({'width': 1080, 'height': 810}); g.wait_for_timeout(500); J("most=3;start('paint')"); g.wait_for_timeout(300)
+        rim = "(()=>{const d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data;let n=0;for(let i=0;i<d.length;i+=4)n+=d[i]==174&&d[i+1]==187&&d[i+2]==224;return n})()"; assert J(rim) > 50
+        end = time.time() + 30
+        while J('S.phase') != 'fly' and time.time() < end:
+            h = J('busy||!S.hint?null:S.hint()||null')
+            if h: drag(g, h[0], h[-1])
+            g.wait_for_timeout(20)
+        g.wait_for_function("S.bal.x>W*.45"); g.wait_for_timeout(300); assert J("S.phase=='fly'") and J(rim) == 0, J(rim)
         # starting again clears what grew, and only that
         J("start('home')"); g.focus('#parent'); g.keyboard.press('Enter'); g.click('[data-eggs]'); g.click('[data-eggs]'); assert J("!ls.get('garden')&&!ls.get('flies')&&born.length==0")
         assert not er, er
