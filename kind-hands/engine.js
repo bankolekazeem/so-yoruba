@@ -10,7 +10,11 @@ const nap=s=>new Promise(r=>jobs.push({o:0,to:{},d:s,w:0,t:0,r})),after=(s,f)=>{
 const runJobs=d=>{const end=[];for(const j of jobs){if(j.w>0){j.w-=d;continue}if(!j.from){j.from={};for(const k in j.to)j.from[k]=j.o[k]}j.t+=d;const k=clamp(j.t/j.d),e=j.e?j.e(k):k;for(const q in j.to)j.o[q]=mix(j.from[q],j.to[q],e);if(k>=1){j.done=1;end.push(j)}}jobs=jobs.filter(j=>!j.done);end.forEach(j=>j.r())};
 // say a phrase in a parent's voice and show it. With no recording the words stay up long enough for a parent to read them out
 let capT=0;const caption=(t,s=2.4)=>{$('line').textContent=t;capT=s};
-const say=(id,extra='')=>{const k=lang+'_'+id,q=pick(k),me=ticket;caption(text[k]+extra,q?6:2.4);return q?new Promise(r=>play(clips[q]).then(()=>{if(me==ticket){capT=Math.min(capT,.7);r()}})):nap(1.2)};
+let lineOn=0,named='',namedAt=-9;
+const say=(id,extra='')=>{const k=lang+'_'+id,q=spoken(k),me=ticket,n=++lineOn;caption(words(k)+extra,q?6:2.4);return q?new Promise(r=>play(q).then(()=>{if(n==lineOn)lineOn=0;if(me==ticket){capT=n==lineOn||!lineOn?Math.min(capT,.7):capT;r()}})):nap(1.2).then(()=>{if(n==lineOn)lineOn=0})};
+// name the thing that was touched. It never talks over a helping line, and the same word is not repeated straight away
+const nameIt=id=>{const k=lang+'_'+id,q=spoken(k);if(!q||lineOn||swap||named==id&&now-namedAt<1.6)return;named=id;namedAt=now;caption(words(k),1.6);play(q)};
+const NAMES={ada:'friend',tobi:'friend',me:'hello'},nameOf=a=>nameIt(NAMES[a.kind]||a.kind);
 // ---------- sparkles ----------
 const spark=(x,y,k,n=6,o={})=>{if(RM)n=Math.ceil(n/3);if(bits.length>260)n=Math.min(n,2);for(let i=0;i<n;i++){const a=o.dir??rnd(0,TAU),v=rnd(.4,1)*(o.v??170);bits.push({x:x+rnd(-1,1)*(o.sp||6),y:y+rnd(-1,1)*(o.sp||6),vx:cos(a)*v+(o.vx||0),vy:sin(a)*v+(o.vy??-70),g:o.g??(k=='heart'||k=='note'||k=='bub'||k=='z'?-30:420),k,s:rnd(.6,1.15)*(o.s||1),r:rnd(-.5,.5),vr:rnd(-4,4)*(k=='heart'||k=='note'?.15:1),f:o.f||(k=='heart'?any(['#ff4f7b','#ff7fa5','#ffb3c7','#e0325f']):any(COL)),t:0,d:rnd(.7,1.15)*(o.d||1)})}};
 const drawBits=()=>{for(const b of bits){const k=b.t/b.d;c.globalAlpha=clamp((1-k)*2.5);const s=b.s*Math.min(1,k*9);
@@ -33,7 +37,7 @@ const carry=p=>{const o=p.held;if(o){o.x+=p.dx;o.y+=p.dy;o.x=clamp(o.x,20,W-20);
 const drop=p=>{const o=p.held;if(o){o.by=null;o.up=0;p.held=null}return o},home1=o=>tw(o,{x:o.hx,y:o.hy},.35,'out');
 // ---------- moving between places through a closing circle ----------
 const go=(n,arg={},x=W/2,y=H/2)=>{if(swap)return;swap={n,arg,x,y,t:0,d:.38,in:0};FX.whoosh()};
-const enter=(n,arg)=>{letGo();hush();ticket++;jobs=[];bits=[];capT=0;$('line').textContent='';idle=0;hintOn=0;sceneName=n;scene=PLACES[n](arg);$('home').hidden=!scene.leave;$('parent').hidden=!scene.parents;$('real').textContent=scene.real||'';$('title').hidden=!scene.title;$('who').textContent=name;music(scene.song||'');scene.start?.()};
+const enter=(n,arg)=>{letGo();hush();ticket++;lineOn=0;jobs=[];bits=[];capT=0;$('line').textContent='';idle=0;hintOn=0;sceneName=n;scene=PLACES[n](arg);$('home').hidden=!scene.leave;$('parent').hidden=!scene.parents;$('real').textContent=scene.real||'';$('title').hidden=!scene.title;$('who').textContent=name;music(scene.song||'');scene.start?.()};
 const PLACES={};
 // an older iPad that cannot keep up gets slightly softer pictures, so play stays smooth
 let last=0,slow=0;function frame(t){requestAnimationFrame(frame);const raw=t-last;if(ready&&!document.hidden&&raw<400){slow=slow*.98+raw*.02;if(slow>25&&sharp>1.1&&now>4){sharp-=.3;slow=12;fit()}}const d=Math.min(.05,(t-last)/1000||0);last=t;if(!ready||!$('panel').hidden||document.hidden)return;tickOnce(d)}

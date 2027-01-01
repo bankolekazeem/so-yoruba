@@ -1,12 +1,17 @@
 // Kind hands, part 1: words, saved recordings and sound
 const $=i=>document.getElementById(i),esc=s=>s.replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
-// ---------- words: [English, Yoruba, note for parents, not used right now] ----------
+// ---------- words: [English, Yoruba, note for parents, group]. Group 1 is not used right now, 2 is what the voice says to help, 3 is the name of a thing ----------
 // words that are not used right now stay in the list, so recordings already made for them are never lost
 const X={
 stop:['Stop!','Dúró!','the drum party'],gentle:['Gently','Jẹ́jẹ́','washing and hugging'],in:['Breathe in','Mí sínú','the balloon ride'],out:['Breathe out','Mí síta','the balloon ride'],
 thanks:['Thank you','Ẹ ṣé','sharing food'],fault:["Sorry, that was me",'Ẹ má bínú','the fallen tower'],comfort:["Sorry you're hurt",'Ẹ pẹ̀lẹ́','helping someone who is hurt'],kare:['Well done!','Káre!','the cheer'],
 song:['','','played at the party, up to 25 seconds'],
 help:['Please help me','Ẹ jọ̀ọ́, ẹ ràn mí lọ́wọ́','',1],no:["No, I don't want that",'Rárá, mi ò fẹ́','',1],s_toy:['My friend took my toy!','','',1],s_wild:["I'm so excited!",'','',1],s_blocks:['Oh no, the blocks fell!','','',1]};
+const LINES={who:'Who needs help?',wash:"Let's wash off the mud",rinse:'Now rinse the bubbles',clean:'All clean!',play:'Play the drums!',dance:'Dance!',stars:'Touch the stars',cut:'Cut it so everyone gets some',share:'Share it with everyone',guest:'Look, another friend!',fell:'Oh no, it fell down!',sorry:"Let's say sorry",build:"Let's build it again",wipe:'Wipe it clean',pull:'Pull it out',ice:'Cold ice helps',bless:'Bless you!',tea:'Some warm tea',bandage:'Put on a bandage',hug:'A gentle hug',better:'All better!',party:"Let's go to the party!",open:'Open the present',sleepy:'Time for bed',blanket:'Pull up the blanket',lamp:'Turn off the light',night:'Good night',hello:'Hello!'};
+const THINGS={goat:'Goat',ijapa:'Tortoise',dog:'Dog',hen:'Hen',chick:'Chick',egg:'Egg',fish:'Fish',frog:'Frog',bird:'Bird',owl:'Owl',mama:'Grandma',friend:'Friend',tree:'Tree',mango:'Mango',flower:'Flowers',sun:'Sun',moon:'Moon',rain:'Rain',rainbow:'Rainbow',cloud:'Cloud',star:'Star',bus:'Bus',shirt:'Shirt',pants:'Pants',kite:'Kite',melon:'Watermelon',cake:'Cake',pie:'Pie',robot:'Robot',castle:'Castle',giraffe:'Giraffe',ball:'Ball',hat:'Hat',shades:'Sunglasses',glasses:'Glasses',phones:'Headphones',crown:'Crown',cape:'Cape',hair:'Hair',drum:'Drum'};
+for(const k in LINES)X[k]=[LINES[k],'','',2];for(const k in THINGS)X[k]=[THINGS[k],'','',3];
+// words that are different in British English
+const UK={bandage:'Put on a plaster',pants:'Trousers'};
 const LG=['en','yo'],ORIG={};for(const k in X)LG.forEach((l,i)=>ORIG[l+'_'+k]=X[k][i]);
 const text={...ORIG};
 // ---------- saved recordings, in this game's own storage. Never rename it. ----------
@@ -58,3 +63,10 @@ const duck=v=>{try{band.gain.setTargetAtTime(v,ac.currentTime,.1)}catch{}};
 let voiceOn=null,voiceN=0;const hush=()=>{voiceN++;const v=voiceOn;voiceOn=null;try{v?.stop()}catch{}};
 const play=(src,max=8000)=>new Promise(async r=>{hush();const me=voiceN;let x;const d=()=>{clearTimeout(x);if(me==voiceN){voiceOn=null;duck(.55)}r()};x=setTimeout(d,max);
  try{const A=AC(),b=atob(src.split(',')[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);const q=await A.decodeAudioData(u.buffer);if(me!=voiceN)return d();const s=A.createBufferSource();s.buffer=q;s.connect(A.destination);s.onended=d;voiceOn=s;duck(.12);s.start()}catch{d()}});
+// ---------- the spoken voice: clear English clips, American or British. A parent's own recording always comes first ----------
+let accent=['us','uk','off'].includes(ls.get('accent'))?ls.get('accent'):'us',talk={};
+const words=k=>accent=='uk'&&text[k]==ORIG[k]&&k.startsWith('en_')&&UK[k.slice(3)]||text[k];
+const loadVoice=async()=>{const a=accent;if(a=='off'||talk[a])return;try{const r=await fetch(`voice-${a}.json`);if(r.ok)talk[a]=await r.json()}catch{}};
+// the voice stays quiet for a phrase whose words a parent has changed, because it would say the old words
+const spoken=k=>{const q=pick(k);if(q)return clips[q];const v=text[k]==ORIG[k]&&talk[accent]?.[k.slice(3)];return v?'data:audio/mpeg;base64,'+v:null};
+loadVoice();

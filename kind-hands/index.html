@@ -30,7 +30,7 @@ button:focus-visible,.file:focus-within{outline:4px solid var(--sun);outline-off
 #panel input:not([type=file]){font:700 20px/1.4 Andika,Verdana,sans-serif;padding:9px 12px;border:2px solid var(--bg);border-radius:12px;color:var(--dark);background:#fff;width:100%;max-width:420px}
 .file{position:relative}.file input{position:absolute;opacity:0;width:1px;height:1px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:2px solid var(--soft);padding:10px 0}.row span{flex:1 1 190px}.row span b{font-size:20px}.row small{display:block;font-size:14px}
-.ed div{display:flex;gap:8px;flex-wrap:wrap;width:100%}
+summary{font-weight:700;font-size:20px;padding:12px 0;min-height:48px;cursor:pointer}.ed div{display:flex;gap:8px;flex-wrap:wrap;width:100%}
 @media(max-height:480px){#line{top:12px}#title{top:8px;font-size:58px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
@@ -38,14 +38,15 @@ button:focus-visible,.file:focus-within{outline:4px solid var(--sun);outline-off
 <button id="home" aria-label="Back to the village" hidden><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 20L20 6L35 20M10 17V34H30V17" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="parent">Hold for parents</button>
 <p id="line" aria-live="polite"></p><p id="real"></p></main>
 <section id="panel" hidden><h2>For parents</h2>
-<p>Sit together and talk about what you see. The day has a clear end: after three friends are helped there is a party, then bedtime. Say the phrases with your child, or record them in your own voices. Anything without a recording shows its words so you can read them out. Recordings stay on this device.</p>
+<p>Sit together and talk about what you see. The day has a clear end: after three friends are helped there is a party, then bedtime. Say the phrases with your child, or record them in your own voices. The words also appear on the screen so you can read them out. Recordings stay on this device.</p>
 <p id="msg" role="status"></p>
 <div class="box"><button id="done" class="main">Back to the game</button><b>Music:</b><button data-music="on">On</button><button data-music="off">Off</button></div>
 <div class="box"><b>Your child's name</b><small>Optional. It is shown in the game on this device only.</small><input id="name" maxlength="24" aria-label="Your child's name" autocomplete="off" autocorrect="off" spellcheck="false"><button id="saveName">Save name</button></div>
+<div class="box"><b>Spoken voice:</b><button data-accent="us">American</button><button data-accent="uk">British</button><button data-accent="off">Off</button><small>It says the helping lines and names what your child touches. Your own recording is used wherever you have made one.</small></div>
 <div class="box"><b>Recording now:</b><button data-voice="d">Dad</button><button data-voice="m">Mom</button></div>
 <div id="rows"></div>
 <div class="box"><b>Move voices to another device</b><small>Tap Send voices here, then Get voices on the other device. The file is not locked, so send it only to family.</small><button id="send">Send voices</button><label class="file">Get voices<input type="file" id="get" accept=".txt,text/plain"></label></div>
-<p id="ver">Kind hands, version 0.02</p></section>
+<p id="ver">Kind hands, version 0.03</p></section>
 <script src="base.js"></script>
 <script src="draw.js"></script>
 <script src="engine.js"></script>

@@ -6,12 +6,12 @@ for(const x of ['pointerup','pointerleave','pointercancel'])$('parent').addEvent
 $('parent').onclick=e=>{if(e.detail==0)openParents()};$('parent').oncontextmenu=e=>e.preventDefault();
 $('done').onclick=()=>{rec?.stop();editing=null;hush();$('panel').hidden=true;$('game').hidden=false;$('parent').textContent=label;AC();fit();enter(sceneName=='bed'?'bed':'title')};
 $('saveName').onclick=()=>{name=$('name').value.normalize('NFC').trim().slice(0,24);ls.set('name',name);msg(name?name+' is saved on this device.':'The name is removed.')};
-$('panel').addEventListener('click',e=>{const d=e.target.dataset;if(rec||asking)return;if(d.music){quiet=d.music=='off';ls.set('music',d.music);rows()}if(d.voice){voice=d.voice;rows()}});
-function rows(){for(const [a,v] of [['music',quiet?'off':'on'],['voice',voice]])document.querySelectorAll(`[data-${a}]`).forEach(b=>b.setAttribute('aria-pressed',b.dataset[a]==v));
- const row=id=>{const k0=lang+'_'+id,k=k0+(voice=='m'?'_m':''),t=text[k0],other=lang=='yo'?X[id][0]:'',who=[clips[k0]&&'Dad',clips[k0+'_m']&&'Mom'].filter(Boolean).join(' and ');
+$('panel').addEventListener('click',e=>{const d=e.target.dataset;if(rec||asking)return;if(d.music){quiet=d.music=='off';ls.set('music',d.music);rows()}if(d.accent){accent=d.accent;ls.set('accent',accent);rows();loadVoice().then(()=>{const v=talk[accent]?.hello;if(v)play('data:audio/mpeg;base64,'+v)})}if(d.voice){voice=d.voice;rows()}});
+function rows(){for(const [a,v] of [['music',quiet?'off':'on'],['accent',accent],['voice',voice]])document.querySelectorAll(`[data-${a}]`).forEach(b=>b.setAttribute('aria-pressed',b.dataset[a]==v));
+ const row=id=>{const k0=lang+'_'+id,k=k0+(voice=='m'?'_m':''),t=words(k0),other=lang=='yo'?X[id][0]:'',who=[clips[k0]&&'Dad',clips[k0+'_m']&&'Mom'].filter(Boolean).join(' and ');
   if(editing==k0)return `<div class="row ed" data-id="${k}"><input id="ed" maxlength="${id=='song'?200:60}" lang="${lang}" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Words for ${esc(X[id][0])}" value="${esc(t)}">${lang=='yo'?`<div>${['ẹ','ọ','ṣ','\u0301','\u0300'].map(c=>`<button data-c="${c}">${c=='\u0301'?'High tone ´':c=='\u0300'?'Low tone `':c}</button>`).join('')}</div>`:''}<div><button data-a="ok" class="main">Save</button><button data-a="no">Cancel</button><button data-a="orig">Use original</button></div></div>`;
   return `<div class="row" data-id="${k}"><span><b lang="${lang}">${t?esc(t):'Add your own words'}</b><small>${[other,X[id][2],who].filter(Boolean).map(esc).join(', ')}</small></span><button data-a="edit">Edit</button>${clips[k]?'<button data-a="play">Play</button>':''}<button data-a="rec">Record</button><label class="file">Add file<input type="file" id="f_${k}" accept="audio/*,video/mp4,video/webm,.m4a,.mp3,.wav,.ogg"></label></div>`},ids=Object.keys(X).filter(i=>!X[i][3]);
- $('rows').innerHTML='<h3>Phrases</h3>'+ids.filter(i=>i!='song').map(row).join('')+'<h3>Your song</h3>'+row('song')}
+ $('rows').innerHTML='<h3>Phrases</h3>'+ids.filter(i=>i!='song').map(row).join('')+'<h3>Your song</h3>'+row('song')+[[2,'Helping lines'],[3,'Names of things']].map(([g,h])=>{const o=$('g'+g)?.open;return `<details id="g${g}"${o?' open':''}><summary>${h}</summary>${Object.keys(X).filter(i=>X[i][3]==g).map(row).join('')}</details>`}).join('')}
 // every clip becomes a short trimmed WAV, so it plays on iPhone and Android alike
 async function toWav(blob,max=6){ac=ac||new AudioContext();const b=await ac.decodeAudioData(await blob.arrayBuffer()),R=16000,off=new OfflineAudioContext(1,Math.ceil(Math.min(b.duration,30)*R),R),s=off.createBufferSource();s.buffer=b;s.connect(off.destination);s.start();
  const d=(await off.startRendering()).getChannelData(0);let pk=0;for(const v of d)pk=Math.max(pk,Math.abs(v));if(pk<.005)throw Error('silent');
@@ -20,7 +20,7 @@ async function toWav(blob,max=6){ac=ac||new AudioContext();const b=await ac.deco
  t(0,'RIFF');u.setUint32(4,36+(z-a)*2,true);t(8,'WAVEfmt ');u.setUint32(16,16,true);u.setUint16(20,1,true);u.setUint16(22,1,true);u.setUint32(24,R,true);u.setUint32(28,R*2,true);u.setUint16(32,2,true);u.setUint16(34,16,true);t(36,'data');u.setUint32(40,(z-a)*2,true);
  for(let i=a;i<z;i++)u.setInt16(44+(i-a)*2,Math.max(-1,Math.min(1,d[i]*.9/pk))*32767,true);
  return new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(new Blob([u.buffer],{type:'audio/wav'}))})}
-const called=k=>text[base(k)]||X[base(k).slice(3)][0];
+const called=k=>words(base(k))||X[base(k).slice(3)][0];
 async function save(k,blob){msg('Saving…');let wav;try{wav=await toWav(blob,/_song/.test(k)?25:6)}catch(e){return msg(e.message=='silent'?'That recording was silent. Please try again.':'That file could not be read as sound. Try an MP3, M4A or WAV.')}
  clips[k]=wav;if(!$('panel').hidden){if(!editing)rows();play(wav)}try{await keep(k,wav);msg(called(k)+' is saved.')}catch{msg(called(k)+' plays now but could not be saved. It will be gone when you close this page.')}}
 $('rows').onchange=e=>{const f=e.target.files?.[0];if(f)save(e.target.closest('.row').dataset.id,f)};
