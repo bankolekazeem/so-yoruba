@@ -11,7 +11,7 @@ with sync_playwright() as p:
  g.click('[data-voice=m]')
  for k in('xkare_m','xnibo_m','oju_m','eti_m','enu_m','owo_m'):g.set_input_files('#f_'+k,TMP+'t2.wav');g.wait_for_timeout(350)
  g.click('.row[data-id=xnibo_m] [data-a=edit]');g.fill('#ed','Níbo ló wà o?');g.click('[data-a=ok]');g.wait_for_timeout(300);g.click('#done')
- g.evaluate("window.L=[];const o=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){L.push(this.src.length>30000?'Dad':'Mom');return o.call(this)};0")
+ g.evaluate("window.L=[];const o=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){L.push(this.src.length>60000?'Dad':'Mom');return o.call(this)};0")
  g.locator('[data-v=body] svg').dispatch_event('click') ;g.click('[data-v=find]');g.wait_for_timeout(2600);L=g.evaluate('L');assert len(L)==2 and L[0]==L[1],L;print(g.inner_text('#q'));assert 'wà o?' in g.inner_text('#q')
  g.evaluate('L.length=0');q=g.inner_text('#q').split(',')[0];i={'ojú':'oju','etí':'eti','ẹnu':'enu','ọwọ́':'owo'}[q];g.click(f'.card[data-id={i}]');g.wait_for_timeout(2600);L=g.evaluate('L');assert len(L)>=2 and L[0]==L[1],L
  g.click('[data-v=manners]');g.wait_for_timeout(300);print(g.inner_text('#q'))

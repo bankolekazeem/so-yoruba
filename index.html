@@ -71,13 +71,13 @@ nav button svg{display:block;width:46px;height:46px;margin:0 auto 3px;pointer-ev
 #panel [aria-pressed=true]{background:var(--bg);color:#fff}
 </style>
 <section id="panel" hidden><h2>Your voice, your Yorùbá</h2>
-<p>Tap Edit to fix any spelling. Choose Dad or Mom before recording; the game takes turns between your voices. Record the words first, then the sentences. Speak slowly and clearly, with every tone. Anything left empty stays quiet so you can say it yourself.</p>
+<p>Tap Edit to fix any spelling. Choose Dad or Mom before recording; the game takes turns between your voices. Record the words first, then the sentences. Speak slowly and clearly, with every tone. Each recording can be up to 10 seconds. Anything left empty stays quiet so you can say it yourself.</p>
 <p id="msg" role="status"></p>
 <div id="lvl"><button data-n="2">Find it with 2 pictures</button><button data-n="4">Find it with 4 pictures</button><button id="done" class="main">Back to the game</button></div>
 <div id="sync" class="box"><b>Family voices</b><small id="state" role="status"></small>
 <div id="off"><small>Record on one phone and the voices show up on the other devices by themselves. Enter the family code once on this device.</small><small>This works by putting locked copies of the recordings online, in a public place on GitHub. They need your family code to play.</small><input id="code" aria-label="Family code" placeholder="Family code" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="off"><button id="join">Join</button>
 <details><summary>Make this the recording phone</summary><small>Only for the parent who set up the voices page on GitHub. Paste the GitHub key here, never anywhere else. If you already have a family code, enter it above first.</small><input id="gkey" type="password" aria-label="GitHub key" placeholder="GitHub key" autocomplete="off"><button id="sender">Turn on</button></details></div>
-<div id="on" hidden><small>Family code: <strong id="mycode"></strong></small><button id="shareV">Share with our voices</button><button id="leave">Turn off here</button>
+<div id="on" hidden><small id="only" hidden><strong>This device only receives voices.</strong> Anything recorded here stays here. To share a recording, make it on the recording phone: Dad and Mom can both record there.</small><small>Family code: <strong id="mycode"></strong></small><button id="shareV">Share with our voices</button><button id="leave">Turn off here</button>
 <details id="wipe" hidden><summary>Delete our voices online</summary><small>This clears your family page on GitHub. Every recording stays on this phone and on your other devices.</small><small>Start a new code puts the voices back online, locked with a new code. The old code stops working for anything new.</small><small>It cannot remove copies someone already downloaded. GitHub can also keep old locked copies for a while. To remove those too, delete <a class="repo" target="_blank" rel="noopener">so-yoruba-voices on GitHub</a> yourself.</small><button id="fresh">Start a new code</button><button id="gone">Delete online voices</button>
 <div id="sure" hidden><small id="sureT" role="status"></small><button id="backup">Save a backup</button><button id="yes"></button><button id="no">Cancel</button></div></details></div>
 <div id="offer" hidden><small>This link has a different family code from the one on this device.</small><button id="useNew">Use the new code</button><button id="keepOld">Keep the old one</button></div>
@@ -87,7 +87,7 @@ nav button svg{display:block;width:46px;height:46px;margin:0 auto 3px;pointer-ev
 <div id="missing" class="box"></div>
 <div id="who"><b>Recording now:</b><button data-voice="d">Dad</button><button data-voice="m">Mom</button></div>
 <div id="rows"></div>
-<p id="ver">Sọ Yorùbá, version 0.11</p></section>
+<p id="ver">Sọ Yorùbá, version 0.12</p></section>
 <script>
 {
 const $=i=>document.getElementById(i),eye=(x,y,r=4)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#171b45"/><circle cx="${x+1.3}" cy="${y-1.3}" r="${r/3}" fill="#fff"/>`;
@@ -190,8 +190,9 @@ const take=(k,v)=>{if(typeof v!='string')return;if(k.startsWith('t_'))setText(k.
 let asking=false,voice='d',editing=null,lastVoice='',starter='m';
 // with two voices recorded, take turns so the child hears both parents
 const pick=k=>{const a=[k,k+'_m'].filter(x=>clips[x]);const c=a.find(x=>(x.endsWith('_m')?'m':'d')!=lastVoice)||a[0];if(c)lastVoice=c.endsWith('_m')?'m':'d';return c};
-let tok=0;const wait=ms=>new Promise(r=>setTimeout(r,ms));
-const one=k=>new Promise(r=>{k=pick(k);if(!k)return r();const x=setTimeout(r,6000),d=()=>{clearTimeout(x);r()};audio.onended=audio.onerror=d;audio.src=clips[k];audio.play().catch(d)});
+// the longest recording, in seconds. At 32000 samples a second a locked clip this long stays under GitHub's 1 MB reading limit
+const MAXS=10;let tok=0;const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const one=k=>new Promise(r=>{k=pick(k);if(!k)return r();const x=setTimeout(r,MAXS*1000+2000),d=()=>{clearTimeout(x);r()};audio.onended=audio.onerror=d;audio.src=clips[k];audio.play().catch(d)});
 // word, a pause so the child can say it, then the sentence (or the word again)
 async function teach(w){const t=++tok;lastVoice=starter;starter=starter=='d'?'m':'d';audio.pause();await one(w.id);await wait(1600);if(t!=tok)return false;await one(clips[w.id+'_s']||clips[w.id+'_s_m']?w.id+'_s':w.id);return t==tok}
 // Watch: the child sets the pace. Tap the picture to hear it again, arrows to move, Play for a slideshow that ends by itself.
@@ -273,11 +274,16 @@ $('done').onclick=()=>{rec?.stop();$('panel').hidden=true;$('game').hidden=false
 // one voice is enough: a word counts as missing only when neither parent has recorded it
 function missing(){const line=(name,ks,list)=>{const no=ks.filter(k=>!heard(k));return `<small><strong>${name}:</strong> ${!no.length?'all recorded':no.length+' of '+ks.length+' missing'+(list?': <span lang="yo">'+no.map(k=>esc(label(k))).join(', ')+'</span>':'')}</small>`};
  $('missing').innerHTML='<b>Missing recordings</b><small>Find it asks only about words that Dad or Mom has recorded. If a set has none, it shows the picture to match instead.</small><small>'+(scenes().length>1?`Say it is on in ${S[3][1]}, and uses `:`Say it is hidden until a few ${S[3][1]} phrases are recorded. It uses `)+'only recorded phrases.</small>'+S.map(([id,yo])=>line(`<span lang="yo">${yo}</span> (${id})`,W.filter(w=>w.set==id).map(w=>w.id),1)).join('')+line('Cheer and questions',Object.keys(X),1)+line('Everyday sentences',W.map(w=>w.id+'_s'),0)}
+// older: the clip each new recording replaced, kept until the game closes so Undo can swap it back. sure: the row asking before it records over a clip
+let older={},sure=null;
 function rows(){document.querySelectorAll('[data-n]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.n==n));
  document.querySelectorAll('[data-voice]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.voice==voice));
+ // redrawing the list now would take away the Stop button
+ if(rec)return;
  const row=(k0,yo,en)=>{const k=k0+(voice=='m'?'_m':''),who=[clips[k0]&&'Dad',clips[k0+'_m']&&'Mom'].filter(Boolean).join(' and ');
   if(editing==k0)return `<div class="row ed" data-id="${k}"><input id="ed" maxlength="40" lang="yo" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Yoruba for ${en}" value="${esc(yo)}"><div>${['ẹ','ọ','ṣ','\u0301','\u0300'].map(c=>`<button data-c="${c}">${c=='\u0301'?'High tone ´':c=='\u0300'?'Low tone `':c}</button>`).join('')}</div><div><button data-a="ok" class="main">Save</button><button data-a="no">Cancel</button><button data-a="orig">Use original</button></div></div>`;
-  return `<div class="row" data-id="${k}"><span><b lang="yo">${esc(yo)}</b><small>${en}, ${who||'not recorded yet'}</small></span><button data-a="edit">Edit</button>${clips[k]?'<button data-a="play">Play</button>':''}<button data-a="rec">Record</button><label class="file">Add file<input type="file" id="f_${k}" accept="audio/*,video/mp4,video/webm,.m4a,.mp3,.wav,.ogg"></label></div>`};
+  if(sure==k)return `<div class="row" data-id="${k}"><span><b lang="yo">${esc(yo)}</b><small>Record over ${voice=='m'?'Mom':'Dad'}’s voice?</small></span><button data-a="rec" data-sure="1" class="main">Yes, record again</button><button data-a="keep">Keep it</button></div>`;
+  return `<div class="row" data-id="${k}"><span><b lang="yo">${esc(yo)}</b><small>${en}, ${who||'not recorded yet'}</small></span><button data-a="edit">Edit</button>${clips[k]?'<button data-a="play">Play</button>':''}${older[k]?'<button data-a="undo">Undo</button>':''}<button data-a="rec">Record</button><label class="file">Add file<input type="file" id="f_${k}" accept="audio/*,video/mp4,video/webm,.m4a,.mp3,.wav,.ogg"></label></div>`};
  missing();
  $('rows').innerHTML='<h3>Cheer and questions</h3>'+Object.keys(X).map(k=>row(k,X[k][0],X[k][1])).join('')+'<h3>Words</h3>'+W.map(w=>row(w.id,w.yo,w.en)).join('')+'<h3>Everyday sentences</h3>'+W.map(w=>row(w.id+'_s',T[w.id],w.en+' sentence')).join('')}
 // Family voices: recordings are locked with the family code on this device before they leave it.
@@ -323,8 +329,9 @@ async function sync(){const c0=ls.get('code');if(!c0||busySync)return;busySync=t
   if(ls.get('token')){stat('Sending…');if(check)await openList(await readList(await topSha()));const n=await push();stat(n?'Sent. The other devices get them in about 2 minutes.':'Up to date. New recordings send by themselves.')}
   else stat(got?got+' new recordings arrived.':'Up to date.')
  }catch(e){stat(e.message=='empty'?'Waiting for the first recording.':e.message=='gone'?'The online voices were deleted. The voices on this device stay.':e.message=='code'?(Object.keys(js('seen',{})).length?'The family code changed. Tap Turn off here, then enter the new one.':'That family code does not match. If it was just changed, wait 10 minutes. If not, turn off and enter it again.'):e.status==401?'The GitHub key has expired or is wrong. Turn off, then set it up again.':e.status==403||e.status==404?'The GitHub key cannot open so-yoruba-voices. Check the setup.':'Not connected right now. It will try again.')}finally{busySync=false;if(ls.get('code')!=c0)sync()}}
+const listens=()=>ls.get('code')&&!ls.get('token');
 const changed=id=>{if(!ls.get('token'))return;const d=js('dirty',{});d[id]=Date.now();ls.set('dirty',JSON.stringify(d));stat('Waiting to send…');clearTimeout(pushT);pushT=setTimeout(sync,document.hidden?0:15000)};
-const syncUI=()=>{const c=ls.get('code');$('off').hidden=!!c;$('on').hidden=!c;$('mycode').textContent=c||'';$('wipe').hidden=!ls.get('token');$('sure').hidden=true};
+const syncUI=()=>{const c=ls.get('code');$('off').hidden=!!c;$('on').hidden=!c;$('mycode').textContent=c||'';$('wipe').hidden=!ls.get('token');$('only').hidden=!listens();$('sure').hidden=true};
 const joinCode=c=>{ls.set('code',c);ls.set('seen',null);key=null;syncUI();stat('Getting the voices…');return sync()};
 $('join').onclick=()=>{const c=clean($('code').value);if(!c)return stat('A family code has 16 letters and numbers.');joinCode(c)};
 $('sender').onclick=()=>{const t=$('gkey').value.trim();if(!t)return stat('Paste the GitHub key first.');const typed=$('code').value.trim(),c=typed?clean(typed):newCode();if(!c)return stat('A family code has 16 letters and numbers.');$('gkey').value='';ls.set('token',t);
@@ -379,36 +386,47 @@ $('get').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)re
   if(k.startsWith('t_')){const b=k.slice(2),t=v.slice(0,40);if(!(b in ORIG))continue;setText(b,t);try{await keep(k,{text:t})}catch{bad++}}
   else if(base(k) in ORIG&&/^data:audio\/wav;base64,[A-Za-z0-9+/=]+$/.test(v)){clips[k]=v;n++;try{await keep(k,{wav:v})}catch{bad++}}}
  rows();say(bad?'Some items play now but could not be saved. Please try again.':n+' recordings added to this device.')};
-$('who').onclick=e=>{const v=e.target.dataset.voice;if(v&&!rec){voice=v;rows()}};
+$('who').onclick=e=>{const v=e.target.dataset.voice;if(v&&!rec&&!asking){voice=v;sure=null;rows()}};
 $('rows').onpointerdown=e=>{if(e.target.dataset.c)e.preventDefault()};
 $('lvl').onclick=e=>{if(e.target.dataset.n){n=+e.target.dataset.n;try{localStorage.setItem('choices',n)}catch{}rows()}};
 const keep=async(k,o)=>{await put(k,o.wav??o.text)};
 // every clip becomes a short trimmed WAV, so it plays on iPhone and Android alike
-async function toWav(blob){ac=ac||new AudioContext();const b=await ac.decodeAudioData(await blob.arrayBuffer()),R=16000,off=new OfflineAudioContext(1,Math.ceil(Math.min(b.duration,20)*R),R),s=off.createBufferSource();s.buffer=b;s.connect(off.destination);s.start();
- const d=(await off.startRendering()).getChannelData(0);let pk=0;for(const v of d)pk=Math.max(pk,Math.abs(v));if(pk<.005)throw Error('silent');
- let a=0,z=d.length-1;while(Math.abs(d[a])<pk*.06)a++;while(Math.abs(d[z])<pk*.06)z--;a=Math.max(0,a-1200);z=Math.min(d.length,z+2400,a+4*R);
+// the level comes from the loudest steady part, so one knock on the phone cannot make the voice quiet
+async function toWav(blob){ac=ac||new AudioContext();const b=await ac.decodeAudioData(await blob.arrayBuffer()),R=32000,off=new OfflineAudioContext(1,Math.ceil(Math.min(b.duration,30)*R),R),s=off.createBufferSource();s.buffer=b;s.connect(off.destination);s.start();
+ const d=(await off.startRendering()).getChannelData(0),F=R/100,lv=[];for(let i=0;i<d.length;i+=F){let m=0;for(let j=i;j<Math.min(i+F,d.length);j++)m=Math.max(m,Math.abs(d[j]));lv.push(m)}
+ const up=[...lv].sort((x,y)=>x-y),loud=up[up.length-1-Math.min(11,up.length>>2)];if(!(loud>=.005))throw Error('silent');
+ // sounds with less than a quarter second between them belong together; a lone knock before or after the voice is cut off
+ const over=Math.max(loud*.05,Math.min(up[up.length/10|0]*2,loud*.25)),parts=[];lv.forEach((v,i)=>{if(v<over)return;const l=parts[parts.length-1];if(l&&i-l[1]<=25)l[1]=i;else parts.push([i,i])});
+ const long=parts.filter(x=>x[1]-x[0]>=9),use=long.length?long:parts,a=Math.max(0,(use[0][0]-8)*F);let z=Math.min(d.length,(use[use.length-1][1]+16)*F);const cut=z>a+MAXS*R;if(cut)z=a+MAXS*R;
+ const g=.75/loud,fit=x=>{x*=g;const m=Math.abs(x);return m<.8?x:Math.sign(x)*(.8+.19*Math.tanh((m-.8)/.19))};
  const u=new DataView(new ArrayBuffer(44+(z-a)*2)),t=(o,x)=>[...x].forEach((c,i)=>u.setUint8(o+i,c.charCodeAt(0)));
  t(0,'RIFF');u.setUint32(4,36+(z-a)*2,true);t(8,'WAVEfmt ');u.setUint32(16,16,true);u.setUint16(20,1,true);u.setUint16(22,1,true);u.setUint32(24,R,true);u.setUint32(28,R*2,true);u.setUint16(32,2,true);u.setUint16(34,16,true);t(36,'data');u.setUint32(40,(z-a)*2,true);
- for(let i=a;i<z;i++)u.setInt16(44+(i-a)*2,Math.max(-1,Math.min(1,d[i]*.9/pk))*32767,true);
- return new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(new Blob([u.buffer],{type:'audio/wav'}))})}
-async function save(id,blob){const w={id,yo:label(id)};say('Saving '+w.yo+'…');let wav;
- try{wav=await toWav(blob)}catch(e){say(e.message=='silent'?'That recording was silent. Please try again.':'That file could not be read as sound. Try an MP3, M4A or WAV.');return}
- clips[id]=wav;rows();speak(w,1);
- try{await keep(id,{wav});changed(id);say(w.yo+' is saved.')}catch{say(w.yo+' plays now but could not be saved. It will be gone when you close this page.')}}
+ for(let i=a;i<z;i++)u.setInt16(44+(i-a)*2,fit(d[i])*32767,true);
+ return new Promise(r=>{const f=new FileReader();f.onload=()=>r({wav:f.result,cut});f.readAsDataURL(new Blob([u.buffer],{type:'audio/wav'}))})}
+async function save(id,blob,full){const w={id,yo:label(id)};say('Saving '+w.yo+'…');let wav,cut;
+ try{({wav,cut}=await toWav(blob))}catch(e){say(e.message=='silent'?'That recording was silent. Please try again.':'That file could not be read as sound. Try an MP3, M4A or WAV.');return}
+ if(clips[id])older[id]=clips[id];clips[id]=wav;rows();if(!$('panel').hidden)speak(w,1);
+ await store1(w,wav,full||cut?' It stopped at '+MAXS+' seconds. Listen, and record again if the end is missing.':'')}
+async function store1(w,wav,more=''){const id=w.id;
+ try{await keep(id,{wav});changed(id);say(w.yo+' is saved'+(listens()?' on this device only.':'.')+more)}catch{say(w.yo+' plays now but could not be saved. It will be gone when you close this page.')}}
 $('rows').onchange=e=>{const f=e.target.files?.[0];if(f)save(e.target.closest('.row').dataset.id,f)};
 $('rows').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const id=b.closest('.row').dataset.id;
  const k0=base(id),a=b.dataset.a,ed=$('ed');
  if(b.dataset.c){ed.setRangeText(b.dataset.c,ed.selectionStart,ed.selectionEnd,'end');ed.focus();return}
- if(rec&&a!='rec')return;
+ if((rec||asking)&&a!='rec')return;
+ if(a=='keep'){sure=null;rows();return}
+ if(a=='undo'){const now=clips[id];clips[id]=older[id];older[id]=now;rows();speak({id},1);await store1({id,yo:label(id)},clips[id],' The other recording is back. Tap Undo to swap again.');return}
  if(a=='edit'){editing=k0;rows();$('ed').focus();return}
  if(a=='no'){editing=null;rows();return}
  if(a=='ok'||a=='orig'){const text=a=='orig'?'':ed.value.normalize('NFC').trim();setText(k0,text);editing=null;rows();try{await keep('t_'+k0,{text});changed('t_'+k0);say(label(k0)+' is saved.')}catch{say(label(k0)+' is changed for now but could not be saved.')}return}
  if(a=='play')return speak({id},1);
  if(rec){rec.stop();return}
- if(asking)return;asking=true;tok++;audio.pause();let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true});rec=new MediaRecorder(st)}catch{st?.getTracks().forEach(t=>t.stop());rec=null;say('The microphone is not available here. Allow the microphone for this app in Settings, or record in your voice recorder app and tap Add file.');return}finally{asking=false}
- const parts=[];rec.ondataavailable=x=>parts.push(x.data);const lim=setTimeout(()=>rec?.stop(),4000);
- rec.onstop=()=>{clearTimeout(lim);st.getTracks().forEach(t=>t.stop());const type=rec.mimeType;rec=null;b.className='';b.textContent='Record';save(id,new Blob(parts,{type}))};
- rec.start();b.className='live';b.textContent='Stop';say('Recording. Say the word now.')};
+ if(asking)return;if(clips[id]&&!b.dataset.sure){sure=id;rows();return}sure=null;rows();asking=true;tok++;audio.pause();let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true});rec=new MediaRecorder(st,{audioBitsPerSecond:128000})}catch{st?.getTracks().forEach(t=>t.stop());rec=null;say('The microphone is not available here. Allow the microphone for this app in Settings, or record in your voice recorder app and tap Add file.');return}finally{asking=false}
+ // the parents page was closed while the microphone was opening
+ if($('panel').hidden){st.getTracks().forEach(t=>t.stop());rec=null;return}
+ const parts=[];rec.ondataavailable=x=>parts.push(x.data);let full=false;const lim=setTimeout(()=>{full=true;rec?.stop()},MAXS*1000);
+ rec.onstop=()=>{clearTimeout(lim);st.getTracks().forEach(t=>t.stop());const type=rec.mimeType;rec=null;rows();save(id,new Blob(parts,{type}),full)};
+ rec.start();const live=document.querySelector(`.row[data-id=${id}] [data-a=rec]`);live.className='live';live.textContent='Stop';say('Recording. Speak now, then tap Stop.')};
 const start=d=>{if(S.some(s=>s[0]==d?.set))set=d.set;if(d?.mode=='find'||d?.mode=='pop')mode=d.mode;draw()};
 start({});
 (async()=>{try{const s=(await store('readonly'));const k=await ask(s.getAllKeys()),v=await ask(s.getAll());k.forEach((id,i)=>{take(id,v[i])});if(!$('panel').hidden){if(!rec&&!editing)rows()}else if(mode=='listen'||mode=='find')draw();syncUI();const f=clean((location.hash.match(/^#family=(.+)$/)||[])[1]||'');if(f){history.replaceState(null,'',location.pathname);if(!ls.get('code'))ls.set('code',f);else if(ls.get('code')!=f){$('offer').hidden=false;$('useNew').onclick=()=>{$('offer').hidden=true;joinCode(f)};$('keepOld').onclick=()=>{$('offer').hidden=true};if($('panel').hidden)open()}syncUI()}sync()}catch{say('Saved recordings could not load. Close the app and open it again.')}})();
