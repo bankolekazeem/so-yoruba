@@ -14,7 +14,7 @@ def one(a):
    n,v=q.split(':');g.evaluate('homeReset()');k.jump(n,int(v))
    # nothing a child needs to touch may be off the screen
    x=k.hint();assert not x or 0<=x['a'][0]<=w and 0<=x['a'][1]<=h,(q,x)
-   assert k.play(n,60)==('hall' if n in SCHOOL else {'house':'bed','feel':'house'}.get(n,'village')),q
+   to=k.play(n,60);assert to==('hall' if n in SCHOOL else {'house':'bed','feel':'house'}.get(n,'village')),(q,to,g.evaluate('[resting,day.done,ticket]'))
   assert not er,er
  return f'{w}x{h} ok: '+' '.join(games)
 if __name__=='__main__':

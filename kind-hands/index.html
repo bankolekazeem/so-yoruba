@@ -21,6 +21,7 @@ button:focus-visible,.file:focus-within{outline:4px solid var(--sun);outline-off
 #title{position:absolute;left:0;right:0;top:max(11vh,76px);margin:0;text-align:center;font-size:clamp(52px,15vmin,132px);line-height:1;font-weight:700;color:#fff;pointer-events:none;text-shadow:0 .045em 0 #ff4f7b,0 .09em 0 #5b2a86,0 .13em .12em #2a1a3e55;letter-spacing:-.02em}#title small{display:block;font-size:.34em;letter-spacing:0;text-shadow:0 2px 0 #5b2a86;margin-top:.5em}
 #line{position:absolute;left:0;right:0;top:calc(max(12px,env(safe-area-inset-top)) + 66px);margin:auto;width:max-content;max-width:88vw;background:#fff;padding:4px 24px;border-radius:26px;font-size:clamp(24px,5.4vmin,44px);font-weight:700;line-height:1.35;text-align:center;pointer-events:none;box-shadow:0 4px 0 #2a1a3e22}#line:empty{display:none}
 #real{position:absolute;left:0;right:0;bottom:max(10px,env(safe-area-inset-bottom));margin:auto;max-width:34ch;padding:0 12px;text-align:center;color:#fff;font-size:clamp(15px,2.6vmin,22px);line-height:1.35;pointer-events:none}#real:empty{display:none}
+#rest{position:absolute;inset:0;width:100%;height:100%;border-radius:0;background:#2a1a3e8c;touch-action:none}#rest svg{width:min(34vmin,220px);display:block;margin:auto}
 #panel{background:#fff;color:var(--dark);border-radius:26px;margin:max(16px,env(safe-area-inset-top)) auto 32px;padding:20px 16px;max-width:868px;width:calc(100% - 32px)}
 #panel h2{margin:0 0 6px;font-size:26px;line-height:1.2}#panel h3{margin:18px 0 6px;font-size:20px}#panel p{margin:0 0 12px;max-width:65ch}
 #msg{font-weight:700;color:#a3151c;position:sticky;top:0;background:#fff}
@@ -36,7 +37,8 @@ summary{font-weight:700;font-size:20px;padding:12px 0;min-height:48px;cursor:poi
 </style></head><body>
 <main id="game"><canvas id="cv" role="img" aria-label="A village of friends to help. Touch to play."></canvas><h1 id="title">Kind hands<small id="who"></small></h1>
 <button id="home" aria-label="Back to the village" hidden><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 20L20 6L35 20M10 17V34H30V17" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="parent">Hold for parents</button>
-<p id="line" aria-live="polite"></p><p id="real"></p></main>
+<p id="line" aria-live="polite"></p><p id="real"></p>
+<button id="rest" aria-label="Touch to go on" hidden><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#fff"/><path d="M40 29L72 50L40 71Z" fill="#ff4f7b" stroke="#ff4f7b" stroke-width="8" stroke-linejoin="round"/></svg></button></main>
 <section id="panel" hidden><h2>For parents</h2>
 <p>Sit together and talk about what you see. The day has a clear end: after three friends are helped there is a party, then bedtime. Time in the play house ends with everyone in bed too. Say the phrases with your child, or record them in your own voices. The words also appear on the screen so you can read them out. Recordings stay on this device.</p>
 <p id="msg" role="status"></p>
@@ -50,7 +52,7 @@ summary{font-weight:700;font-size:20px;padding:12px 0;min-height:48px;cursor:poi
 <p>The mirror in the bathroom of the play house is about feelings. Away from the game, name them too: “You look mad. Hands home, and let’s breathe.” Every feeling is okay. Hitting is not.</p></details>
 <div id="rows"></div>
 <div class="box"><b>Move voices to another device</b><small>Tap Send voices here, then Get voices on the other device. The file is not locked, so send it only to family.</small><button id="send">Send voices</button><label class="file">Get voices<input type="file" id="get" accept=".txt,text/plain"></label></div>
-<p id="ver">Kind hands, version 0.05</p></section>
+<p id="ver">Kind hands, version 0.06</p></section>
 <script src="base.js"></script>
 <script src="draw.js"></script>
 <script src="engine.js"></script>

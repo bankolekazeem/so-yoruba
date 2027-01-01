@@ -21,9 +21,12 @@ class Kid:
  # run the game's clock faster than real time
  def rush(s,on=True):s.g.evaluate("clearInterval(window.R)"+(";R=setInterval(()=>{if($('panel').hidden)tickOnce(.05)},25)" if on else ''))
  # play until another place opens
+ # the page itself notes the first place that opens, because the hand may already have touched something there before this loop looks
  def play(s,name,secs=90):
+  s.g.evaluate(f"clearInterval(window.PW);window.NEXT='';PW=setInterval(()=>{{if(!NEXT&&!swap&&sceneName!='{name}')NEXT=sceneName}},4)")
   for i in range(int(secs/.12)):
-   if s.place() not in('',name):return s.place()
+   to=s.g.evaluate('NEXT')
+   if to:return to
    h=s.hint()
    if h:s.do(h)
    s.g.wait_for_timeout(120)

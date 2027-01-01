@@ -4,7 +4,7 @@ let hold;const label='Hold for parents',openParents=()=>{letGo();hush();ac?.susp
 $('parent').onpointerdown=()=>{$('parent').textContent='Keep holding';clearTimeout(hold);hold=setTimeout(openParents,1000)};
 for(const x of ['pointerup','pointerleave','pointercancel'])$('parent').addEventListener(x,()=>{clearTimeout(hold);$('parent').textContent=label});
 $('parent').onclick=e=>{if(e.detail==0)openParents()};$('parent').oncontextmenu=e=>e.preventDefault();
-$('done').onclick=()=>{rec?.stop();editing=null;hush();session('playback');$('panel').hidden=true;$('game').hidden=false;$('parent').textContent=label;AC();fit();enter(sceneName=='bed'?'bed':'title')};
+$('done').onclick=()=>{rec?.stop();editing=null;hush();session('playback');$('panel').hidden=true;$('game').hidden=false;$('parent').textContent=label;touchAt=performance.now();AC();fit();enter(sceneName=='bed'?'bed':'title')};
 $('saveName').onclick=()=>{name=$('name').value.normalize('NFC').trim().slice(0,24);ls.set('name',name);msg(name?name+' is saved on this device.':'The name is removed.')};
 $('panel').addEventListener('click',e=>{const d=e.target.dataset;if(rec||asking)return;if(d.music){quiet=d.music=='off';ls.set('music',d.music);rows()}if(d.accent){accent=d.accent;ls.set('voice',accent);rows();loadVoice().then(()=>{const v=talk[accent]?.hello;if(v)play('data:audio/mpeg;base64,'+v)})}if(d.voice){voice=d.voice;rows()}});
 function rows(){for(const [a,v] of [['music',quiet?'off':'on'],['accent',accent],['voice',voice]])document.querySelectorAll(`[data-${a}]`).forEach(b=>b.setAttribute('aria-pressed',b.dataset[a]==v));
@@ -46,7 +46,7 @@ $('get').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)re
  let n=0,bad=0;for(const [k,v] of Object.entries(d.items||{})){if(!take(k,v))continue;n++;try{await keep(k,v)}catch{bad++}}rows();msg(bad?'Some items play now but could not be saved. Please try again.':n+' items added to this device.')};
 // ---------- start ----------
 $('home').onclick=()=>{if(!swap)scene.exit?scene.exit():go('village')};
-document.addEventListener('visibilitychange',()=>{if(document.hidden){letGo();hush();rec?.stop();ac?.suspend()}else if($('panel').hidden)ac?.resume().catch(()=>{})});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){letGo();hush();rec?.stop();ac?.suspend();rest()}});
 let turnT=0;addEventListener('resize',()=>{clearTimeout(turnT);turnT=setTimeout(()=>{if($('panel').hidden){letGo();fit()}},120)});
 cv.addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('gesturestart',e=>e.preventDefault());document.addEventListener('touchmove',e=>{if($('panel').hidden)e.preventDefault()},{passive:false});
 fit();enter('title');ready=true;requestAnimationFrame(frame);

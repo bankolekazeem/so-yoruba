@@ -48,7 +48,7 @@ const go=(n,arg={},x=W/2,y=H/2)=>{if(swap)return;swap={n,arg,x,y,t:0,d:.38,in:0}
 const enter=(n,arg)=>{letGo();hush();ticket++;lineOn=0;jobs=[];bits=[];naming=nextName=null;named='';capT=0;$('line').textContent='';idle=0;hintOn=0;sceneName=n;scene=PLACES[n](arg);$('home').hidden=!scene.leave;$('parent').hidden=!scene.parents;$('real').textContent=scene.real||'';$('title').hidden=!scene.title;$('who').textContent=name;music(scene.song||'');scene.start?.()};
 const PLACES={};
 // an older iPad that cannot keep up gets slightly softer pictures, so play stays smooth
-let last=0,slow=0;function frame(t){requestAnimationFrame(frame);const raw=t-last;if(ready&&!document.hidden&&raw<400){slow=slow*.98+raw*.02;if(slow>25&&sharp>1.1&&now>4){sharp-=.3;slow=12;fit()}}const d=Math.min(.05,(t-last)/1000||0);last=t;if(!ready||!$('panel').hidden||document.hidden)return;tickOnce(d)}
+let last=0,slow=0,frameAt=0;function frame(t){requestAnimationFrame(frame);frameAt=performance.now();const raw=t-last;if(ready&&!document.hidden&&raw<400){slow=slow*.98+raw*.02;if(slow>25&&sharp>1.1&&now>4){sharp-=.3;slow=12;fit()}}const d=Math.min(.05,(t-last)/1000||0);last=t;if(!ready||resting||!$('panel').hidden||document.hidden)return;tickOnce(d)}
 function tickOnce(d){now+=d;idle+=d;if(capT>0&&(capT-=d)<=0)$('line').textContent='';
  if(swap){swap.t+=d;if(!swap.in&&swap.t>=swap.d){swap.in=1;swap.t=0;const a=swap;enter(a.n,a.arg);a.x=W/2;a.y=H/2}else if(swap.in&&swap.t>=swap.d)swap=null}
  runJobs(d);scene.update?.(d);stepBits(d);draw()}
@@ -58,6 +58,15 @@ function draw(){const k=DPR*S;c.setTransform(k,0,0,k,0,0);scene.draw();drawBits(
  if(swap){const k=clamp(swap.t/swap.d),m=Math.hypot(W,H),r=(swap.in?EASE.in(k):1-EASE.out(k))*m;c.fillStyle='#2a1a3e';c.beginPath();c.rect(0,0,W,H);c.arc(swap.x,swap.y,Math.max(0,r),0,TAU,true);c.fill('evenodd')}}
 // hearts at the top show how much of a game is done
 const hearts=(n,of)=>{const y=40/S,g=Math.min(44,(W-150/S)/of),x=W-34-g*(of-.5);rr(x-g*.5-8,y-27,g*of+16,54,27,'#ffffffb8');for(let i=0;i<of;i++)heart(x+i*g,y,i<n?.52+(i==n-1?.08*sin(now*5):0):.44,i<n?'#ff4f7b':'#2a1a3e30')};
+// ---------- resting ----------
+// When screen time ends, the iPad puts its own screen over the game and may not tell it. So the game goes quiet and waits on any sign that nobody is playing:
+// it is hidden, it loses focus, its pictures are no longer drawn, or nothing was touched for 45 seconds. Only a touch starts it again, because it can count as visible under that screen
+const rest=()=>{if(!ready||resting||!$('panel').hidden)return;resting=true;letGo();hush();ac?.suspend().catch(()=>{});$('rest').hidden=false};
+const wakeUp=()=>{if(!resting)return;resting=false;touchAt=performance.now();still=0;idle=0;$('rest').hidden=true;AC()};
+let still=0;setInterval(()=>{if(!ready||resting||!$('panel').hidden)return;const t=performance.now();still=t-frameAt>1000?still+1:0;if(still>2||t-touchAt>45000)rest()},1000);
+for(const k of['pointerdown','pointermove','pointerup','keydown'])addEventListener(k,()=>touchAt=performance.now(),true);
+for(const k of['blur','pagehide'])addEventListener(k,rest);document.addEventListener('freeze',rest);
+for(const k of['pointerup','click'])$('rest').addEventListener(k,wakeUp);$('rest').addEventListener('touchend',e=>{if(e.cancelable)e.preventDefault()}); // so this touch presses nothing underneath
 // ---------- what is remembered on this device: the day, the garden and the dressing up box ----------
 const world=(()=>{let w={};try{w=JSON.parse(ls.get('world')||'{}')||{}}catch{}const n=(v,d,m)=>Number.isFinite(v)?clamp(Math.floor(v),0,m):d;return{day:n(w.day,1,9999)||1,flowers:n(w.flowers,0,60),hats:n(w.hats,3,WEARS.length),wear:{hat:WEAR[w.wear?.hat]?.[0]=='hat'?w.wear.hat:null,eyes:WEAR[w.wear?.eyes]?.[0]=='eyes'?w.wear.eyes:null,back:WEAR[w.wear?.back]?.[0]=='back'?w.wear.back:null},hair:n(w.hair,0,3),shirt:n(w.shirt,1,5),skin:n(w.skin,0,3),garden:{s:n(w.garden?.s,0,3),d:n(w.garden?.d,0,9999),w:n(w.garden?.w,0,1)},turns:w.turns&&typeof w.turns=='object'?w.turns:{}}})();
 const saveWorld=()=>ls.set('world',JSON.stringify(world));
