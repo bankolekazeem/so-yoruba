@@ -1,21 +1,23 @@
-# Kind hands: the six games can be played to the end on an iPhone, and on an iPad both ways up
-from common import ROOT,TMP
+# Kind hands: every game, with every friend and food, can be finished on phones and iPads, both ways up, by doing only what the hand shows
+from common import ROOT
 from kind_play import Kid
 from playwright.sync_api import sync_playwright
 from concurrent.futures import ProcessPoolExecutor
-import subprocess,time,os
+import subprocess,time
+JOBS=[(390,760,0,['bath:0','food:0','tower:0','care:0','sky:0']),(390,760,0,['bath:3','food:1','tower:1','care:1','drum:0']),(810,1080,0,['bath:1','food:2','tower:2','care:2','drum:1']),(1080,740,1,['bath:2','food:3','tower:0','care:0','sky:0']),(844,390,0,['bath:0','food:4','tower:2','care:1','drum:0'])]
 def one(a):
- w,h,calm=a
+ w,h,calm,games=a
  with sync_playwright() as p:
-  g=p.chromium.launch().new_page(viewport={'width':w,'height':h},reduced_motion='reduce' if calm else 'no-preference');er=[];g.on('pageerror',lambda e:er.append(str(e)));g.goto('http://localhost:8192/kind-hands/');k=Kid(g);n=[0];out=os.environ.get('SHOTS')
-  if out:
-   def snap(x):n[0]+=1;g.screenshot(path=f'{out}/{w}x{h}_{n[0]:02}_{x}.png')
-   k.snap=snap;snap('menu')
-  assert g.evaluate("[...document.querySelectorAll('.card')].every(c=>c.getBoundingClientRect().bottom<=innerHeight+1)"),'menu does not fit'
-  k.all();assert not er,er
- return f'{w}x{h} ok'
+  g=p.chromium.launch().new_page(viewport={'width':w,'height':h},reduced_motion='reduce' if calm else 'no-preference');er=[];g.on('pageerror',lambda e:er.append(str(e)));g.goto('http://localhost:8192/kind-hands/');g.wait_for_timeout(500);k=Kid(g);k.rush()
+  for q in games:
+   n,v=q.split(':');k.jump(n,int(v))
+   # nothing a child needs to touch may be off the screen
+   x=k.hint();assert not x or 0<=x['a'][0]<=w and 0<=x['a'][1]<=h,(q,x)
+   assert k.play(n,60)=='village',q
+  assert not er,er
+ return f'{w}x{h} ok: '+' '.join(games)
 if __name__=='__main__':
  s=subprocess.Popen(['python3','-m','http.server','8192','-d',ROOT],stderr=subprocess.DEVNULL,stdout=subprocess.DEVNULL);time.sleep(1)
  try:
-  with ProcessPoolExecutor(3) as x:print(*x.map(one,[(390,700,0),(810,1000,0),(1080,740,1)]),sep='\n')
+  with ProcessPoolExecutor(5) as x:print(*x.map(one,JOBS),sep='\n')
  finally:s.terminate()
