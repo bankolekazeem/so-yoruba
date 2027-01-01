@@ -46,7 +46,7 @@ try:
    g.wait_for_timeout(200)
   assert q['k']=='rub' and 'The baby is crying' in g.evaluate('L')
   x,y=q['a'];m.move(x,y);m.down()
-  for i in range(30):m.move(x+(38 if i%2 else -38),y);g.wait_for_timeout(8)
+  for i in range(30):m.move(x+(170 if i%2 else -170),y);g.wait_for_timeout(8)
   m.up();q=k.hint();assert q['k']=='rub','rough hands must not calm the baby';g.wait_for_timeout(2500);q=k.hint();x,y=q['a'];m.move(x,y);m.down()
   for i in range(160):
    m.move(x+(i%16-8 if i//16%2 else 8-i%16)*4,y);g.wait_for_timeout(20)
