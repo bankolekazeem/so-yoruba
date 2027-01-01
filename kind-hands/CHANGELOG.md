@@ -1,5 +1,19 @@
 # Kind hands
 
+## 0.02 (December 31, 2026)
+Rebuilt as one living village in place of a menu of games. English only for now.
+- Walk through the village and help three friends. Each one you help follows you and flowers grow, and the flowers stay for next time
+- When three are helped the sun sets: a party with a present to open, then bedtime, where the day clearly ends
+- Each day's present is something new to wear. A dressing up mirror changes clothes, hair and skin
+- Six deeper games: bath time, drum party, balloon ride to the stars, cutting and sharing food, a fallen tower that comes alive, and helping someone who is hurt
+- Each visit brings a different friend, food or thing to build
+- The village is a toy too: trees, clouds, doors, hens, a pond and a yellow bus all do something
+- All new drawings, movement, music and sounds, still with no computer voice
+- A hand shows what to do after a few quiet seconds
+- More than one finger can play at once, so a resting palm no longer blocks the game
+- Fixed: recorded voices could stay silent on an iPhone or iPad when no finger had just touched the screen
+- Yoruba words and recordings are hidden, not deleted, and are still included in Send voices
+
 ## 0.01 (December 31, 2026)
 Rebuilt as six games the child plays with their own hands, in place of the stories.
 - Gentle hands: slow strokes make an animal happy, rough ones make it hide
