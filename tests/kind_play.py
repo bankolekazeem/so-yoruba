@@ -11,7 +11,7 @@ class Kid:
   m.move(x,y);m.down()
   if k=='hold':s.g.wait_for_timeout(2650)
   if k=='rub':
-   for i in range(1,15):m.move(x+math.sin(i*1.6)*26,y+math.cos(i*1.6)*9);s.g.wait_for_timeout(18)
+   for i in range(1,29):m.move(x+math.sin(i*.8)*26,y+math.cos(i*.8)*9);s.g.wait_for_timeout(18)
   if k in('drag','swipe'):
    for i in range(1,11):m.move(x+(u-x)*i/10,y+(v-y)*i/10);s.g.wait_for_timeout(14)
    if h['rub']:
