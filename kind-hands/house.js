@@ -6,7 +6,7 @@ const bowlPic=f=>{el(0,-8,27,8,f||'#ef5a4a');for(let i=0;i<4;i++)ci(-14+i*9,-9+i
 const parrotPic=(x,y,s=1,o={})=>at2(x,y,()=>{const fl=o.flap?sin(now*34)*.7:sin(now*2)*.04;fp('M-8 6L-22 62L-4 58L6 20Z','#2f8fe8');fp('M-2 8L-8 66L8 54Z','#ffbe2e');el(0,-8,21,30,'#2fb573',.12);el(7,0,12,20,'#ffe27a',.12);at2(-8,-14,()=>el(-4,14,12,25,'#1f9a5c',.25),fl);ci(5,-40,19,'#2fb573');fp('M-4 -56Q-10 -74 2 -78Q0 -66 8 -58Z','#ef4a5f');el(11,-42,9,10,'#fff');ci(13,-42,4.6,INK);ci(14.5,-44,1.6,'#fff');fp(o.talk&&sin(now*26)>0?'M20 -46Q38 -44 34 -30L22 -36ZM20 -33L30 -28Q24 -22 18 -28Z':'M20 -46Q38 -44 32 -28Q24 -28 18 -32Z','#ff8a3c');for(const q of[-5,5])ln([[q,20],[q,29]],'#d99a1a',5)},0,s);
 ICON.house=()=>{rr(-25,-8,50,36,5,'#ff9f68');fp('M-34 -6L0 -36L34 -6Z','#b5473c');rr(-8,6,16,22,[8,8,0,0],'#2b9aa0');heart(0,-16,.26)};
 // the parrot says the last thing it heard, in its own funny voice
-const parrot={t:0};const squawk=(x,y)=>{parrot.t=now+1.6;const q=heard&&spoken(lang+'_'+heard);FX.bird();spark(x,y-60,'note',3);if(heard&&!lineOn)after(.3,()=>{if(q)play(q,4000,1.5);caption(words(lang+'_'+heard),1.6)});else nameIt('parrot')};
+const parrot={t:0,on:0};const squawk=(x,y)=>{parrot.t=now+1.6;const q=heard&&spoken(lang+'_'+heard);FX.bird();spark(x,y-60,'note',3);if(parrot.on>now)return;if(heard&&!lineOn)parrot.on=now+4,after(.3,()=>{(q?play(q,4000,1.5):nap(1)).then(()=>parrot.on=now+.5);caption(words(lang+'_'+heard),1.6)});else nameIt('parrot')};
 // what stays true while he goes in and out of the house during one day
 let HOME={};const homeReset=()=>{HOME={t:0,pot:[],stage:'cook',bowls:0,fed:[],bathed:0,lamp:1,dusk:0,at:{}}};homeReset();
 PLACES.house=(arg={})=>{
