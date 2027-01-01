@@ -7,7 +7,7 @@ def serve(port):
     s = http.server.ThreadingHTTPServer(('127.0.0.1', port), functools.partial(Quiet, directory=str(ROOT)))
     threading.Thread(target=s.serve_forever, daemon=True).start()
     return s
-GAMES = ['fruit', 'splash', 'zoom', 'night', 'paint', 'rocket']
+GAMES = ['fruit', 'splash', 'zoom', 'night', 'paint', 'rocket', 'cater', 'garden', 'band', 'tower', 'pizza', 'bed']
 def px(g, x, y):
     """game units to screen pixels"""
     return g.evaluate('([x,y])=>{const r=cv.getBoundingClientRect();return[r.x+x/W*r.width,r.y+y/H*r.height]}', [x, y])

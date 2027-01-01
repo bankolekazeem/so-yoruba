@@ -1,5 +1,18 @@
 # Count and splash
 
+## 0.03 (January 1, 2027)
+The land is twice as big, with six new games.
+- Swipe the land, or tap the yellow arrow, to reach the second half. A place now opens when the finger lifts, so a swipe never opens one by accident
+- Caterpillars: join them and split them to make a bridge that is just long enough for the ant. Then each one turns into a butterfly with that many spots
+- Garden: plant three seeds, rain on them, lift the sun so they grow towards it, then pull, pick and shake. The plants then grow in the land
+- Marching band: hear the pattern, find who comes next, and march. The patterns change as the child plays more
+- Tall tower: pile up blocks to reach the star, then knock them all down. A block too far to the side falls and comes back
+- Pizza: sauce, cheese, count the toppings, bake, cut in two or four, and share one each
+- Bedtime: everyone finds the bed that fits, gets a blanket, and the lamp goes out
+- 66 new words and lines in the American and British voices
+- Recording in parents mode no longer risks silence on an iPhone or iPad: the sound setting that could block the microphone is switched off while recording
+- Butterflies and garden plants stay in the land. Parents mode can start them again
+
 ## 0.02 (January 1, 2027)
 - A natural English voice names what the child touches: shapes, colors, fruit, animals, things in the water and places. It also counts and says the lines of every game
 - American, British or off, chosen in parents mode. It opens in American
