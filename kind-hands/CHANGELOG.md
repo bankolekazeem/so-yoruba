@@ -1,5 +1,11 @@
 # Kind hands
 
+## 0.05 (December 31, 2026)
+- Tapping the same thing again and again sounds right. Each word is finished, and the next touch gives something new: the name, a short kind line such as "Babies need gentle hands.", three notes, then the name again
+- 47 new kind lines for the people, animals and things, in the American and British voices
+- When a word does have to stop, it fades instead of being cut off
+- The parrot finishes copying before it copies again
+
 ## 0.04 (December 31, 2026)
 The biggest version so far, with ideas from the best apps for small children and our own characters, art and words.
 - A play house with four rooms. Pick up anyone and put them in the bath, on the sofa, at the table or in bed
