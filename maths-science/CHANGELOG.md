@@ -1,5 +1,11 @@
 # Count and splash
 
+## 0.05 (January 1, 2027)
+- Tapping the same thing again and again no longer makes the voice stutter. The word is finished first
+- The next tap tells a small fact, such as "A triangle has three sides." Then come three rising notes, then the name again
+- Touching something else waits for the word to end. Voices now fade out instead of stopping hard
+- Facts can be recorded by parents too, under Little facts
+
 ## 0.04 (January 1, 2027)
 - Sound and voices start with the first touch on iPhones and iPads. Before, they could stay silent until a button was pressed
 
