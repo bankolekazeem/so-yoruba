@@ -59,7 +59,7 @@ try:
   # home, turning the device, and hiding the app
   g.set_viewport_size({'width':1000,'height':640});g.wait_for_timeout(400);h=k.hint();assert 0<h['a'][0]<1000 and 0<h['a'][1]<640 and g.evaluate("cv.width/cv.height>1.5")
   g.click('#home');g.wait_for_timeout(1000);assert k.place()=='village'
-  g.evaluate("Object.defineProperty(document,'hidden',{get:()=>true,configurable:true});document.dispatchEvent(new Event('visibilitychange'))");a=g.evaluate('now');g.wait_for_timeout(300);assert g.evaluate('now')==a and g.evaluate('ac.state')=='suspended';g.evaluate("delete document.hidden;document.dispatchEvent(new Event('visibilitychange'))");g.wait_for_timeout(300);assert g.evaluate('now')>a and g.evaluate('ac.state')=='running'
+  g.evaluate("Object.defineProperty(document,'hidden',{get:()=>true,configurable:true});document.dispatchEvent(new Event('visibilitychange'))");a=g.evaluate('now');g.wait_for_timeout(300);assert g.evaluate('now')==a and g.evaluate('ac.state')=='suspended';g.evaluate("delete document.hidden;document.dispatchEvent(new Event('visibilitychange'))");g.wait_for_timeout(300);assert g.evaluate('now')==a;g.mouse.click(20,500);g.wait_for_timeout(300);assert g.evaluate('now')>a and g.evaluate('ac.state')=='running'
   # every toy in the village can be poked
   for x in range(40,1000,60):
    for y in (90,200,330,420,500,560):g.mouse.click(x,y)
