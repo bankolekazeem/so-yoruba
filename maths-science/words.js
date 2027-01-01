@@ -58,7 +58,7 @@ let cut=null;const turn=(max,begin)=>new Promise(r=>{cut?.();let stop;const x=se
 const play=(src,max=8000)=>turn(max,d=>{voiceEl.pause();voiceEl.onended=voiceEl.onerror=()=>cut==d&&d();voiceEl.src=src;voiceEl.play().catch(d)});
 const playReady=id=>turn(4000,async(d,onStop)=>{try{const k=accent+id;let b=heard.get(k);if(!b){const s=atob(SPOKEN[accent][id]),u=new Uint8Array(s.length);for(let i=0;i<u.length;i++)u[i]=s.charCodeAt(i);b=await ac.decodeAudioData(u.buffer);heard.set(k,b)}if(cut!=d)return;const n=ac.createBufferSource();n.buffer=b;const v=ac.createGain();n.connect(v).connect(out);n.onended=()=>cut==d&&d();onStop(()=>{try{v.gain.setTargetAtTime(0,ac.currentTime,.015);n.stop(ac.currentTime+.08)}catch{}});n.start()}catch{d()}});
 // say a word in the best voice there is. Gives back nothing when there is none
-const speak=id=>{const q=pick(lang+'_'+id);return q?play(clips[q]):ready(id)&&ac?playReady(id):null};
+const speak=id=>{if(hushed)return null;const q=pick(lang+'_'+id);return q?play(clips[q]):ready(id)&&ac?playReady(id):null};
 // show the words and say them, or leave a pause so a parent can say them.
 // If the child leaves the game in the meantime, whatever was waiting simply never happens
 let lineN=0,naming=null,same={},want=null;const say0=keep=>{lineN++;same={};want=null;$('line').textContent='';if(keep&&naming)return;naming=null;voiceEl.pause();cut?.()};

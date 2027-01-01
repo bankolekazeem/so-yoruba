@@ -56,6 +56,7 @@ const start=(name,arg)=>{iris=1;busy=false;swipe=null;enter(name,arg);resume()};
 // turning the device starts the same place again at the new shape; a finished round is not lost
 let shape='';const sized=()=>{if($('game').hidden)return;const r=cv.getBoundingClientRect(),s=Math.round(r.width)+'x'+Math.round(r.height);if(s==shape||!r.width)return;const first=!shape;shape=s;SAFE=0;fit();SAFE=Math.round($('safe').getBoundingClientRect().height*W/r.width);if(!first&&nowName=='egg'&&!$('after').hidden)start('home',{fresh:$('after').dataset.born});else start(nowName||'home',nowArg)};
 let sizeT;addEventListener('resize',()=>{clearTimeout(sizeT);sizeT=setTimeout(sized,120)});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)rest();else if(!$('game').hidden){resume();if(ac)ac.resume().catch(()=>{})}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)rest();else if(!$('game').hidden)resume()});
+addEventListener('blur',()=>{if(!$('game').hidden)quiet()});
 sized();document.fonts?.ready.then(()=>{});
 navigator.serviceWorker?.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>r.active?.postMessage('fill')).catch(()=>{});
