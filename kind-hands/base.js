@@ -46,8 +46,10 @@ const take=(k,v)=>{if(typeof v!='string')return false;if(k.startsWith('t_')){if(
 const pick=k=>{const a=[k,k+'_m'].filter(x=>clips[x]),c=a.find(x=>(x.endsWith('_m')?'m':'d')!=lastVoice)||a[0];if(c)lastVoice=c.endsWith('_m')?'m':'d';return c};
 // ---------- sound, all made on the device ----------
 const session=t=>{try{navigator.audioSession.type=t}catch{}};session('playback') // so an iPhone on silent still plays; parents mode changes it, because the microphone stops under 'playback'
+// true while the game rests: then nothing may start the sound again except a touch
+let resting=false,touchAt=performance.now();
 let out,band,quiet=ls.get('music')=='off';
-const AC=()=>{if(!ac)ac=new AudioContext();if(!out){out=ac.createDynamicsCompressor();out.connect(ac.destination);band=ac.createGain();band.gain.value=.55;band.connect(out)}if(ac.state!='running'&&!document.hidden)ac.resume().catch(()=>{});return ac};
+const AC=()=>{if(!ac)ac=new AudioContext();if(!out){out=ac.createDynamicsCompressor();out.connect(ac.destination);band=ac.createGain();band.gain.value=.55;band.connect(out)}if(ac.state!='running'&&!document.hidden&&!resting)ac.resume().catch(()=>{});return ac};
 function tone(f,d=.25,{t=0,to=f,v=.12,w='sine',a=.008,bus}={}){try{const A=AC(),o=A.createOscillator(),q=A.createGain(),s=A.currentTime+Math.max(0,t);o.type=w;o.frequency.setValueAtTime(f,s);o.frequency.exponentialRampToValueAtTime(to,s+d);q.gain.setValueAtTime(.0001,s);q.gain.exponentialRampToValueAtTime(v,s+a);q.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(q).connect(bus||out);o.start(s);o.stop(s+d+.02)}catch{}}
 let hiss;function noise(d=.2,{t=0,f=1200,to=f,v=.12,q=1,bus}={}){try{const A=AC();if(!hiss){hiss=A.createBuffer(1,A.sampleRate*2,A.sampleRate);const c=hiss.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1}const s=A.createBufferSource(),b=A.createBiquadFilter(),h=A.createGain(),n=A.currentTime+Math.max(0,t);s.buffer=hiss;s.loop=true;b.type='bandpass';b.Q.value=q;b.frequency.setValueAtTime(f,n);b.frequency.exponentialRampToValueAtTime(to,n+d);h.gain.setValueAtTime(.0001,n);h.gain.exponentialRampToValueAtTime(v,n+d*.15);h.gain.exponentialRampToValueAtTime(.0001,n+d);s.connect(b).connect(h).connect(bus||out);s.start(n,Math.random());s.stop(n+d+.02)}catch{}}
 const rnd=(a,b)=>a+Math.random()*(b-a),any=a=>a[Math.random()*a.length|0];
@@ -74,7 +76,8 @@ dance:{bpm:118,v:.1,a:[12,_,12,14,_,12,9,_,12,_,7,_,9,_,7,4, 12,_,12,14,_,16,14,
 night:{bpm:66,v:.075,a:[7,_,_,4,_,_,2,_,0,_,_,4,_,_,_,_, 9,_,_,7,_,_,4,_,2,_,_,0,_,_,_,_],b:[12,_,_,9,_,_,7,_,4,_,_,7,_,_,_,_, 4,_,_,2,_,_,4,_,0,_,_,_,_,_,_,_],bass:[0,_,_,_,_,_,_,_,5,_,_,_,_,_,_,_],kick:[]}};
 let song='',want='',at=0,nx=0,lift=1;
 const music=s=>{if(s==want)return;want=s;at=0;nx=0};
-setInterval(()=>{const m=SONGS[want];if(!m||quiet||!ac||ac.state!='running'||document.hidden){nx=0;return}const sp=60/m.bpm/4*(want=='night'?1:1.0);if(!nx||nx<ac.currentTime-.3)nx=ac.currentTime+.06;
+setInterval(()=>{const m=SONGS[want];if(!m||quiet||!ac||ac.state!='running'||document.hidden||resting){nx=0;return}if(at%32==0&&performance.now()-touchAt>30000){nx=0;return} // with nobody touching, the tune finishes and waits
+ const sp=60/m.bpm/4*(want=='night'?1:1.0);if(!nx||nx<ac.currentTime-.3)nx=ac.currentTime+.06;
  while(nx<ac.currentTime+.18){const t=nx-ac.currentTime,i=at%32,bar=(at>>5)%4,mel=(bar==2?m.b:m.a)[i],B=m.bass[i%16],o={t,bus:band};if(mel!=_)pluck(N(mel),t,m.v*(bar==3&&want=='day'?.6:1),band);if(B!=_)tone(N(B-24),.3,{...o,v:.2,w:'triangle'});
   if(want!='night'){noise(.035,{...o,f:6000,v:i%4==2?.045:.022});if(m.kick[i%16])tone(120,.18,{...o,to:55,v:.25});if(i%16==6||i%16==14)tone(i%16==6?180:270,.2,{...o,to:i%16==6?270:170,v:.09})}
   at++;nx+=sp*(at%2?1.08:.92)}},50);

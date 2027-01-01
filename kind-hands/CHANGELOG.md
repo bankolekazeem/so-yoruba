@@ -1,5 +1,9 @@
 # Kind hands
 
+## 0.06 (January 1, 2027)
+- Fixed: the music could keep playing under the iPad's Screen Time screen. The game now goes quiet and waits when it is covered or hidden, or when nobody has touched it for 45 seconds. A touch starts it again
+- With nobody touching, the music finishes its tune and stops after 30 seconds
+
 ## 0.05 (December 31, 2026)
 - Tapping the same thing again and again sounds right. Each word is finished, and the next touch gives something new: the name, a short kind line such as "Babies need gentle hands.", three notes, then the name again
 - 47 new kind lines for the people, animals and things, in the American and British voices
