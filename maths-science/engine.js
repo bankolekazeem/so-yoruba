@@ -58,7 +58,7 @@ const drawHint=()=>{const idle=S.t-S.hintAt-(S.touched?6:1.6);if(!S.hint||pid!=n
 let pid=null,pAt=0,last=null;
 const pt=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.x)/r.width*W,y:(e.clientY-r.y)/r.height*H}};
 cv.onpointerdown=e=>{e.preventDefault();wake();if(busy||!S||(pid!=null&&performance.now()-pAt<700))return;if(pid!=null)S.up?.(last);pid=e.pointerId;pAt=performance.now();try{cv.setPointerCapture(pid)}catch{}last={...pt(e),far:0};S.touched++;S.hintAt=S.t;S.down?.(last)};
-cv.onpointermove=e=>{if(e.pointerId!=pid){if(pid==null&&S)S.look=pt(e);return}const p=pt(e);p.far=last.far+dist(p,last);p.dx=p.x-last.x;p.dy=p.y-last.y;pAt=performance.now();last=p;S.look=p;S.hintAt=S.t;S.move?.(p)};
+cv.onpointermove=e=>{if(e.pointerId!=pid){if(pid==null&&S)S.look=pt(e);return}touchAt=performance.now();const p=pt(e);p.far=last.far+dist(p,last);p.dx=p.x-last.x;p.dy=p.y-last.y;pAt=performance.now();last=p;S.look=p;S.hintAt=S.t;S.move?.(p)};
 // iPhones and iPads let sound start when a finger lifts, not when it lands, and this must come before the game hears of the lift
 for(const k of['pointerup','touchend'])cv.addEventListener(k,()=>wake());
 cv.onpointerup=cv.onpointercancel=e=>{if(e.pointerId!=pid)return;pid=null;S.hintAt=S.t;S.up?.(last)};cv.oncontextmenu=e=>e.preventDefault();
@@ -71,24 +71,29 @@ const go=async(name,arg)=>{if(busy)return;busy=true;sfx.whoosh();const step=(a,b
 let swipe=null;
 // ---------- the loop ----------
 let was=0,raf=0;
-const frame=now=>{raf=requestAnimationFrame(frame);let left=Math.min(.05,(now-was)/1000)*speed;was=now;if(!S)return;swipe?.(left);beat();
+const frame=now=>{raf=requestAnimationFrame(frame);let left=Math.min(.05,(now-was)/1000)*speed;was=now;if(!S)return;swipe?.(left);if(now-touchAt>QUIET*1000)quiet();beat();
  while(left>0&&S){const dt=Math.min(left,1/50),s=S;left-=dt;T+=dt;s.t+=dt;
   for(const w of [...s.tweens]){if(s.t<w.at)continue;w.from??=Object.fromEntries(Object.keys(w.v).map(k=>[k,w.o[k]??0]));const k=Math.min(1,(s.t-w.at)/w.s),e=w.e(k);for(const p in w.v)w.o[p]=mixn(w.from[p],w.v[p],e);if(k>=1){s.tweens.splice(s.tweens.indexOf(w),1);w.done()}}
   const due=s.timers.filter(q=>q.at<=s.t);if(due.length){s.timers=s.timers.filter(q=>q.at>s.t);due.sort((a,b)=>a.at-b.at).forEach(q=>q.f())}
   s.update?.(dt);if(S!=s)break;s.dt=(s.dt||0)+dt}
  const s=S;c.setTransform(PX,0,0,PX,0,0);c.globalAlpha=1;c.save();if(s.shake>0&&!calm()){c.translate(rnd(-1,1)*s.shake,rnd(-1,1)*s.shake)}s.draw();drawFx(s.fx,s.dt||0);c.restore();s.front?.();drawStars(s.dt||0);drawHint();s.dt=0;
  if(iris<1){const R=Math.hypot(W,H)/2;c.beginPath();c.rect(0,0,W,H);c.arc(W/2,H/2,Math.max(0,R*iris),0,TAU,true);c.fillStyle='#1c2a5a';c.fill()}};
-const resume=()=>{cancelAnimationFrame(raf);was=performance.now();raf=requestAnimationFrame(frame)},rest=()=>{cancelAnimationFrame(raf);raf=0;ac?.suspend?.();voiceEl.pause()};
+const resume=()=>{cancelAnimationFrame(raf);was=performance.now();raf=requestAnimationFrame(frame)},rest=()=>{cancelAnimationFrame(raf);raf=0;hushed=true;ac?.suspend?.();voiceEl.pause()};
 // ---------- sound ----------
 let ac=null,out,fxBus,muBus,room,hiss,musicOn=true;
 // 'playback' lets an iPhone on silent still play. An iPhone or iPad may give no microphone sound in it, so recording switches to 'auto' for as long as it lasts
 const session=t=>{try{navigator.audioSession.type=t}catch{}};session('playback');
-const wake=()=>{try{if(!ac){ac=new AudioContext();const k=ac.createDynamicsCompressor();k.connect(ac.destination);out=ac.createGain();out.gain.value=.9;out.connect(k);fxBus=ac.createGain();fxBus.connect(out);muBus=ac.createGain();muBus.gain.value=.5;muBus.connect(out);
+// When screen time ends, the iPad covers the game but may never say that the page is hidden, so the music would play on behind the cover.
+// So all sound also fades out when the page loses focus, and after QUIET seconds with no touch. Only a touch brings it back,
+// because the page may be called visible again while it is still covered.
+let QUIET=45,touchAt=performance.now(),hushed=false;
+const quiet=()=>{if(hushed)return;hushed=true;voiceEl.pause();if(!ac)return;out.gain.setTargetAtTime(0,ac.currentTime,.3);setTimeout(()=>{if(hushed)ac.suspend().catch(()=>{})},1800)};
+const wake=()=>{touchAt=performance.now();try{if(ac&&hushed){out.gain.cancelScheduledValues(0);out.gain.setTargetAtTime(.9,ac.currentTime,.05)}hushed=false;if(!ac){ac=new AudioContext();const k=ac.createDynamicsCompressor();k.connect(ac.destination);out=ac.createGain();out.gain.value=.9;out.connect(k);fxBus=ac.createGain();fxBus.connect(out);muBus=ac.createGain();muBus.gain.value=.5;muBus.connect(out);
  const n=ac.sampleRate*1.1,b=ac.createBuffer(2,n,ac.sampleRate);for(const ch of[0,1]){const d=b.getChannelData(ch);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**3.2}room=ac.createConvolver();room.buffer=b;const w=ac.createGain();w.gain.value=.22;room.connect(w).connect(out);fxBus.connect(room);muBus.connect(room);
  hiss=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const c0=hiss.getChannelData(0);for(let i=0;i<c0.length;i++)c0[i]=Math.random()*2-1}if(ac.state!='running')ac.resume()}catch{}};
 const env=(g,t,v,a,d)=>{g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+d)};
-const tone=(f,d=.25,{t=0,to:f2=f,v=.16,w='sine',a=.008,bus=fxBus,when}={})=>{if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),s=when??ac.currentTime+t;o.type=w;o.frequency.setValueAtTime(f,s);if(f2!=f)o.frequency.exponentialRampToValueAtTime(f2,s+d);env(g,s,v,a,d);o.connect(g).connect(bus||fxBus);o.start(s);o.stop(s+d+.03)};
-const noise=(d=.2,{t=0,f=1200,to:f2=f,v=.15,q=1,a=.01,bus=fxBus,when}={})=>{if(!ac)return;const s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain(),n=when??ac.currentTime+t;s.buffer=hiss;s.loop=true;b.type='bandpass';b.Q.value=q;b.frequency.setValueAtTime(f,n);if(f2!=f)b.frequency.exponentialRampToValueAtTime(f2,n+d);env(g,n,v,a,d);s.connect(b).connect(g).connect(bus||fxBus);s.start(n,Math.random());s.stop(n+d+.03)};
+const tone=(f,d=.25,{t=0,to:f2=f,v=.16,w='sine',a=.008,bus=fxBus,when}={})=>{if(!ac||hushed)return;const o=ac.createOscillator(),g=ac.createGain(),s=when??ac.currentTime+t;o.type=w;o.frequency.setValueAtTime(f,s);if(f2!=f)o.frequency.exponentialRampToValueAtTime(f2,s+d);env(g,s,v,a,d);o.connect(g).connect(bus||fxBus);o.start(s);o.stop(s+d+.03)};
+const noise=(d=.2,{t=0,f=1200,to:f2=f,v=.15,q=1,a=.01,bus=fxBus,when}={})=>{if(!ac||hushed)return;const s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain(),n=when??ac.currentTime+t;s.buffer=hiss;s.loop=true;b.type='bandpass';b.Q.value=q;b.frequency.setValueAtTime(f,n);if(f2!=f)b.frequency.exponentialRampToValueAtTime(f2,n+d);env(g,n,v,a,d);s.connect(b).connect(g).connect(bus||fxBus);s.start(n,Math.random());s.stop(n+d+.03)};
 const key=(f,o={})=>{const d=o.d||.7,v=o.v??.2;tone(f,d,{...o,v});tone(f*3.98,d*.28,{...o,v:v*.28});tone(f*2,d*.5,{...o,v:v*.16})}; // a soft thumb piano
 const SC=[0,2,4,7,9],nt=(n,root=261.6)=>root*2**((Math.floor(n/5)*12+SC[((n%5)+5)%5])/12);
 const sfx={count:n=>key(nt(n+1),{v:.32,d:.8}),tap:()=>key(nt(any([3,4,5])),{v:.14,d:.3}),pluck:()=>{noise(.07,{f:2600,v:.16});tone(280,.14,{to:520,v:.14})},boing:(k=1)=>{tone(170*k,.42,{to:640*k,w:'triangle',v:.16});tone(176*k,.42,{to:610*k,v:.1,t:.03})},no:()=>{tone(300,.16,{to:230,w:'triangle',v:.13});tone(230,.22,{t:.15,to:170,w:'triangle',v:.12})},thud:(k=1)=>{tone(130*k,.2,{to:55,v:.3});noise(.08,{f:400,v:.16})},
@@ -103,6 +108,6 @@ const chat=(who,n=3)=>{const k=VOICE[who]||1;for(let i=0;i<n;i++){const f=rnd(33
 const TUNES={home:{bpm:92,root:261.6,lead:'5.7.8.7.5.4...3.4.5.7.5.....8.9.10.8.7.5...4.5.7.4.3.....',bass:'0...0.3.2...2...-1...-1.2.0...0...',drum:'k..s..k.s..sk.s.'},play:{bpm:112,root:293.7,lead:'5.5.7.8...7.5...4.4.5.7...5.3...5.5.7.8.10.8.7.5.4.3.4.5...',bass:'0..0..2.3..3..2.-1..-1..2.0..0..0.',drum:'k.ss..k.k.s.k.ss'},water:{bpm:84,root:246.9,lead:'3...5...7.8.7...5...4...3.......2...4...5.7.5...4...3.......',bass:'0.......3.......-1.......0.......',drum:'s...s..ss...s...'},night:{bpm:70,root:220,lead:'5.....7...8.....7.5.....4...3.......2.....4...5.....7...5.......',bass:'0.......2.......-1.......0.......',drum:'....s.......s...'},space:{bpm:100,root:220,lead:'5.8.10.12.10.8.5.8.4.7.9.12.9.7.4.7.3.5.8.10.8.5.3.5.4.7.9.10.9.7.',bass:'0.0.0.0.-1.-1.-1.-1.-2.-2.-2.-2.-1.-1.-1.-1.',drum:'k.s.k.s.k.s.k.ss'},party:{bpm:126,root:293.7,lead:'5.7.8.8.10.8.7.5.7.7.8.7.5.4.3...5.7.8.8.10.12.10.8.7.8.7.5.5...',bass:'0.0.3.3.2.2.0.0.-1.-1.2.2.0.0.0.0.',drum:'k.sskks.k.sskkss'}};
 for(const t of Object.values(TUNES))for(const k of['lead','bass'])t[k]=t[k].match(/-?\d+|\.\.?/g).flatMap(x=>x=='..'?[null,null]:[x=='.'?null:+x]);
 let song=null,stepN=0,nextT=0;const tune=n=>{const s=TUNES[n]||null;if(s==song)return;song=s;stepN=0;nextT=0};
-const beat=()=>{if(!ac||ac.state!='running'||!song||!musicOn)return;if(nextT<ac.currentTime)nextT=ac.currentTime+.05;while(nextT<ac.currentTime+.18){const s=song,i=stepN++,w=nextT,o={when:w,bus:muBus},l=s.lead[i%s.lead.length],b=s.bass[i%s.bass.length],d=s.drum[i%s.drum.length],turn=Math.floor(i/s.lead.length)%3;
+const beat=()=>{if(!ac||hushed||ac.state!='running'||!song||!musicOn)return;if(nextT<ac.currentTime)nextT=ac.currentTime+.05;while(nextT<ac.currentTime+.18){const s=song,i=stepN++,w=nextT,o={when:w,bus:muBus},l=s.lead[i%s.lead.length],b=s.bass[i%s.bass.length],d=s.drum[i%s.drum.length],turn=Math.floor(i/s.lead.length)%3;
   if(l!=null&&turn<2)key(nt(l,s.root),{...o,v:.2,d:.9});else if(turn==2&&i%4==0)key(nt((i/4*2)%7+3,s.root),{...o,v:.11,d:.6});if(b!=null)tone(nt(b,s.root/4),.5,{...o,w:'triangle',v:.3});if(d=='k')tone(120,.2,{...o,to:48,v:.42});if(d=='s')noise(.05,{...o,f:6200,v:.07});nextT+=30/s.bpm}};
 const duck=on=>{if(!ac||!muBus)return;muBus.gain.setTargetAtTime(on?.12:.5,ac.currentTime,.08);fxBus.gain.setTargetAtTime(on?.45:1,ac.currentTime,.05)};

@@ -1,5 +1,10 @@
 # Count and splash
 
+## 0.06 (January 1, 2027)
+- Music and voices stop when screen time ends. The iPad covers the game without always telling it, so all sound now also fades out after 45 seconds with no touch, or when the game is no longer the one in front. The next touch brings the sound back
+- Paint pots: the bowl and the paint stay on the ground when the balloon goes up
+- Rocket: the sky no longer moves down with the grass at blast off
+
 ## 0.05 (January 1, 2027)
 - Tapping the same thing again and again no longer makes the voice stutter. The word is finished first
 - The next tap tells a small fact, such as "A triangle has three sides." Then come three rising notes, then the name again

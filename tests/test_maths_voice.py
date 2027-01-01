@@ -52,6 +52,15 @@ try:
         P = lambda: (g.focus('#parent'), g.keyboard.press('Enter')); P(); assert g.get_attribute('[data-accent=us]', 'aria-pressed') == 'true'
         g.click('[data-accent=gb]'); assert said() == ['gbtri']; g.click('#done'); g.evaluate("L.length=0;name('moon')"); assert said() == ['gbmoon']
         P(); g.click('[data-accent=off]'); g.click('#done'); g.evaluate("L.length=0;name('moon')"); assert said() == [] and g.inner_text('#line') in ('moon', ''); g.reload(); g.wait_for_timeout(500); assert g.evaluate("accent=='off'&&!window.SPOKEN&&ls.get('voice')=='off'")
+        # screen time ends: the page is covered but never told it is hidden. Without touches the music fades and stays off, and a touch brings it back
+        g.evaluate("accent='us';loadVoice();start('home');wake();window.N=0;const so=AudioContext.prototype.createOscillator;AudioContext.prototype.createOscillator=function(){N++;return so.call(this)};0"); g.wait_for_function('window.SPOKEN?.us'); g.wait_for_timeout(1200)
+        assert g.evaluate('N>0&&!hushed&&!document.hidden'); g.evaluate('QUIET=1;touchAt=performance.now()'); g.wait_for_timeout(3300)
+        assert g.evaluate("hushed&&ac.state=='suspended'&&out.gain.value<.05"); assert g.evaluate("N=0;sfx.win();name('moon')") is False; g.wait_for_timeout(700); assert g.evaluate('N==0&&S.t>3')
+        g.evaluate('QUIET=45'); tap(g, *g.evaluate('[W*.5,H*.1]')); g.wait_for_timeout(900); assert g.evaluate("!hushed&&ac.state=='running'&&N>0&&out.gain.value>.8")
+        # the same as soon as another window or the system takes over, or the page is hidden. Only a touch brings it back
+        g.evaluate("dispatchEvent(new Event('blur'))"); g.wait_for_timeout(2100); assert g.evaluate("ac.state=='suspended'"); g.evaluate("dispatchEvent(new Event('focus'))"); g.wait_for_timeout(400); assert g.evaluate("ac.state=='suspended'")
+        back = lambda: (tap(g, *g.evaluate('[W*.5,H*.1]')), g.wait_for_timeout(500)) and g.evaluate("!hushed&&ac.state=='running'"); assert back()
+        g.evaluate("Object.defineProperty(document,'hidden',{get:()=>window.off,configurable:true});off=true;document.dispatchEvent(new Event('visibilitychange'));off=false;document.dispatchEvent(new Event('visibilitychange'))"); g.wait_for_timeout(400); assert g.evaluate("ac.state=='suspended'") and back()
         # every game can still be finished with the voice on, in real time for the voice
         g.evaluate("accent='us';loadVoice();speed=3"); g.wait_for_function('window.SPOKEN?.us')
         for n in ('night', 'paint'): g.evaluate(f"start('{n}')"); finish(g, n, 45)
