@@ -45,17 +45,18 @@ h1{position:absolute;left:max(18px,env(safe-area-inset-left));top:calc(14px + en
 <div id="after" hidden><p id="real"></p><button id="again" aria-label="Play again"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M32 20A12 12 0 1 1 27 10" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="M24 3L35 10L24 17Z" fill="currentColor"/></svg></button><button id="out" aria-label="Home"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 20L20 6L35 20M10 17V34H30V17" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></main>
 <section id="panel" hidden><h2>For parents</h2>
 <p>Play it together and talk about what you see. Every game ends by itself with an egg to hatch, and each new baby comes to live in the land. There are twelve to find.</p>
-<p>The game works without any recordings. If you like, record a word in your own voice, and it plays in the game. Counting one to five is the best place to start. Recordings stay on this device. Anything recorded in Yorùbá is kept for later.</p>
+<p>A ready-made voice says every word. If you like, record a word in your own voice, and yours plays instead. Counting one to five is the best place to start. Recordings stay on this device. Anything recorded in Yorùbá is kept for later.</p>
 <p>In Splash, ask “What will happen?” before each drop. In Zoom, ask “Higher or lower?” In Paint pots, ask “What color will it make?” No answer is ever wrong.</p>
 <p id="msg" role="status"></p>
 <div class="box"><button id="done" class="main">Back to the game</button></div>
 <div class="box"><b>Count up to:</b><button data-top="3">3</button><button data-top="5">5</button></div>
+<div class="box"><b>English voice:</b><button data-accent="us">American</button><button data-accent="gb">British</button><button data-accent="off">Off</button><small>It names what your child touches. Where you have recorded a word yourself, your own voice plays instead.</small></div>
 <div class="box"><b>Music:</b><button data-music="on">On</button><button data-music="off">Off</button></div>
 <div class="box"><b>Recording now:</b><button data-voice="d">Dad</button><button data-voice="m">Mom</button></div>
 <div id="rows"></div>
 <div class="box"><b>Move voices to another device</b><small>Tap Send voices here, then Get voices on the other device. The file is not locked, so send it only to family.</small><button id="send">Send voices</button><label class="file">Get voices<input type="file" id="get" accept=".txt,text/plain"></label></div>
 <div class="box"><b>Hatched babies</b><button data-eggs="1">Start the eggs again</button></div>
-<p id="ver">Count and splash, version 0.01</p></section>
+<p id="ver">Count and splash, version 0.02</p></section>
 <script src="engine.js"></script>
 <script src="draw.js"></script>
 <script src="words.js"></script>

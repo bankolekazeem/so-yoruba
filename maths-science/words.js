@@ -9,7 +9,14 @@ high:['Higher goes farther!','','Zoom'],low:['Lower goes near!','','Zoom'],
 found:['I see you!','','Night light'],dark:['Who is hiding?','','Night light'],
 red:['red','','Paint pots'],yellow:['yellow','','Paint pots'],blue:['blue','','Paint pots'],white:['white','','Paint pots'],orange:['orange','','Paint pots'],green:['green','','Paint pots'],purple:['purple','','Paint pots'],pink:['pink','','Paint pots'],cream:['light yellow','','Paint pots'],sky:['light blue','','Paint pots'],
 tri:['triangle','','Rocket'],square:['square','','Rocket'],circle:['circle','','Rocket'],star:['star','','Rocket'],go:['Blast off!','','Rocket'],
-egg:['Tap, tap, tap!','','Every game'],kare:['Well done!','Káre!','Every game']};
+egg:['Tap, tap, tap!','','Every game'],kare:['Well done!','Káre!','Every game'],
+// names of things, said when the child touches them
+p_fruit:['Fruit feast','','Places'],p_splash:['Splash!','','Places'],p_zoom:['Zoom!','','Places'],p_night:['Night light','','Places'],p_paint:['Paint pots','','Places'],p_rocket:['Rocket','','Places'],
+apple:['apple','','Fruit'],mango:['mango','','Fruit'],banana:['banana','','Fruit'],
+leaf:['leaf','','Things in the water'],log:['log','','Things in the water'],ball:['ball','','Things in the water'],feather:['feather','','Things in the water'],boat:['boat','','Things in the water'],stone:['stone','','Things in the water'],spoon:['spoon','','Things in the water'],key:['key','','Things in the water'],coin:['coin','','Things in the water'],shell:['shell','','Things in the water'],marble:['marble','','Things in the water'],
+hello:['Hello!','','Friends'],ijapa:['tortoise','','Friends'],rabbit:['rabbit','','Friends'],monkey:['monkey','','Friends'],elephant:['elephant','','Friends'],lion:['lion','','Friends'],cat:['cat','','Friends'],dog:['dog','','Friends'],goat:['goat','','Friends'],duck:['duck','','Friends'],crab:['crab','','Friends'],fish:['fish','','Friends'],worm:['worm','','Friends'],alien:['alien','','Friends'],
+chick:['chick','','Babies'],duckling:['duckling','','Babies'],turtle:['turtle','','Babies'],croc:['crocodile','','Babies'],owl:['owl','','Babies'],parrot:['parrot','','Babies'],snake:['snake','','Babies'],ostrich:['ostrich','','Babies'],lizard:['lizard','','Babies'],penguin:['penguin','','Babies'],peacock:['peacock','','Babies'],dino:['dinosaur','','Babies'],
+sun:['sun','','All around'],cloud:['cloud','','All around'],rainbow:['rainbow','','All around'],moon:['moon','','All around'],tree:['tree','','All around'],basket:['basket','','All around'],bowl:['bowl','','All around'],balloon:['balloon','','All around'],slide:['slide','','All around'],tramp:['trampoline','','All around'],mud:['mud','','All around'],hay:['hay','','All around']};
 const LG=['en','yo'],ORIG={};for(const k in X)LG.forEach((l,i)=>ORIG[l+'_'+k]=X[k][i]);
 const text={...ORIG},lang='en';
 // saved in this game's own storage. Never rename it.
@@ -23,9 +30,23 @@ const base=k=>k.replace(/_m$/,''),isClip=v=>typeof v=='string'&&/^data:audio\/wa
 const take=(k,v)=>{if(typeof v!='string')return false;if(k.startsWith('t_')){if(!(k.slice(2) in ORIG))return false;text[k.slice(2)]=v.slice(0,60)||ORIG[k.slice(2)];return true}if(!(base(k) in ORIG)||!isClip(v))return false;clips[k]=v;return true};
 
 const pick=k=>{const a=[k,k+'_m'].filter(x=>clips[x]),c=a.find(x=>(x.endsWith('_m')?'m':'d')!=lastVoice)||a[0];if(c)lastVoice=c.endsWith('_m')?'m':'d';return c};
-// a new clip cuts off the one before it, and whoever waited for that one carries on
-let cut=null;const play=(src,max=8000)=>new Promise(r=>{cut?.();const x=setTimeout(()=>d(),max),d=()=>{clearTimeout(x);if(cut==d)cut=null;duck(false);r()};cut=d;voiceEl.pause();voiceEl.onended=voiceEl.onerror=()=>cut==d&&d();voiceEl.src=src;duck(true);voiceEl.play().catch(d)});
-// show the words and play a parent's voice for them, or leave a pause so a parent can say them.
+// the ready-made English voice: American, British or off. A parent's own recording is always used first
+let accent=['us','gb','off'].includes(ls.get('voice'))?ls.get('voice'):'us';const heard=new Map();
+const loadVoice=()=>{if(accent=='off'||window.SPOKEN?.[accent]||$('v_'+accent))return;const t=document.createElement('script');t.id='v_'+accent;t.src='voice-'+accent+'.js';t.onerror=()=>t.remove();document.body.append(t)};
+// a changed word in the parents' page no longer matches the ready-made clip, so that clip is left out
+const ready=id=>accent!='off'&&text['en_'+id]==ORIG['en_'+id]&&window.SPOKEN?.[accent]?.[id];
+// only one voice at a time. A new one cuts off the one before it, and whoever waited for that one carries on
+let cut=null;const turn=(max,begin)=>new Promise(r=>{cut?.();let stop;const x=setTimeout(()=>d(),max),d=()=>{clearTimeout(x);if(cut==d){cut=null;duck(false)}stop?.();r()};cut=d;duck(true);begin(d,f=>stop=f)});
+const play=(src,max=8000)=>turn(max,d=>{voiceEl.pause();voiceEl.onended=voiceEl.onerror=()=>cut==d&&d();voiceEl.src=src;voiceEl.play().catch(d)});
+const playReady=id=>turn(4000,async(d,onStop)=>{try{const k=accent+id;let b=heard.get(k);if(!b){const s=atob(SPOKEN[accent][id]),u=new Uint8Array(s.length);for(let i=0;i<u.length;i++)u[i]=s.charCodeAt(i);b=await ac.decodeAudioData(u.buffer);heard.set(k,b)}if(cut!=d)return;const n=ac.createBufferSource();n.buffer=b;n.connect(out);n.onended=()=>cut==d&&d();onStop(()=>{try{n.stop()}catch{}});n.start()}catch{d()}});
+// say a word in the best voice there is. Gives back nothing when there is none
+const speak=id=>{const q=pick(lang+'_'+id);return q?play(clips[q]):ready(id)&&ac?playReady(id):null};
+// show the words and say them, or leave a pause so a parent can say them.
 // If the child leaves the game in the meantime, whatever was waiting simply never happens
-let lineN=0;const say0=()=>{lineN++;voiceEl.pause();cut?.();$('line').textContent=''};
-const say=(id,gap=1)=>{const s=S,k=lang+'_'+id,q=pick(k),n=++lineN;$('line').textContent=text[k];$('line').classList.remove('in');void $('line').offsetWidth;$('line').classList.add('in');later(Math.max(2.6,gap+.8),()=>{if(n==lineN&&!cut)$('line').textContent=''});return q?new Promise(r=>play(clips[q]).then(()=>{if(S!=s)return;later(.9,()=>{if(n==lineN)$('line').textContent=''});r()})):sleep(gap)};
+let lineN=0,naming=null;const say0=keep=>{lineN++;$('line').textContent='';if(keep&&naming)return;naming=null;voiceEl.pause();cut?.()};
+const show=(id,s,n)=>{const l=$('line');l.textContent=text[lang+'_'+id];l.classList.remove('in');void l.offsetWidth;l.classList.add('in');later(s,()=>{if(n==lineN&&!cut)l.textContent=''})};
+const say=(id,gap=1)=>{const s=S,n=++lineN,now=()=>{show(id,Math.max(2.6,gap+.8),n);const v=speak(id);return v?new Promise(r=>v.then(()=>{if(S!=s)return;later(.9,()=>{if(n==lineN)$('line').textContent=''});r()})):sleep(gap)};
+ // the name of something just touched is finished first: "apple", then "one"
+ return naming?new Promise(r=>naming.then(()=>{if(S==s)n==lineN?now().then(r):r()})):now()};
+// the name of what the child touched. It never talks over the game itself, but a newer touch replaces an older one. True when a voice says it
+const name=(id,quiet)=>{if(cut&&!naming)return false;const n=++lineN,s=S;if(!quiet)show(id,1.8,n);const v=speak(id);naming=v;v?.then(()=>{if(naming==v)naming=null;if(S==s&&n==lineN)later(.7,()=>{if(n==lineN)$('line').textContent=''})});return !!v};
