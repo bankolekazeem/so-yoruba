@@ -1,10 +1,10 @@
 // Kind hands, part 6: the parents page and the start of the game
 // ---------- parents: press and hold for one second, or use the keyboard ----------
-let hold;const label='Hold for parents',openParents=()=>{letGo();hush();ac?.suspend();$('game').hidden=true;$('panel').hidden=false;$('name').value=name;msg('');rows();scrollTo(0,0)},msg=t=>$('msg').textContent=t;
+let hold;const label='Hold for parents',openParents=()=>{letGo();hush();ac?.suspend();session('auto');$('game').hidden=true;$('panel').hidden=false;$('name').value=name;msg('');rows();scrollTo(0,0)},msg=t=>$('msg').textContent=t;
 $('parent').onpointerdown=()=>{$('parent').textContent='Keep holding';clearTimeout(hold);hold=setTimeout(openParents,1000)};
 for(const x of ['pointerup','pointerleave','pointercancel'])$('parent').addEventListener(x,()=>{clearTimeout(hold);$('parent').textContent=label});
 $('parent').onclick=e=>{if(e.detail==0)openParents()};$('parent').oncontextmenu=e=>e.preventDefault();
-$('done').onclick=()=>{rec?.stop();editing=null;hush();$('panel').hidden=true;$('game').hidden=false;$('parent').textContent=label;AC();fit();enter(sceneName=='bed'?'bed':'title')};
+$('done').onclick=()=>{rec?.stop();editing=null;hush();session('playback');$('panel').hidden=true;$('game').hidden=false;$('parent').textContent=label;AC();fit();enter(sceneName=='bed'?'bed':'title')};
 $('saveName').onclick=()=>{name=$('name').value.normalize('NFC').trim().slice(0,24);ls.set('name',name);msg(name?name+' is saved on this device.':'The name is removed.')};
 $('panel').addEventListener('click',e=>{const d=e.target.dataset;if(rec||asking)return;if(d.music){quiet=d.music=='off';ls.set('music',d.music);rows()}if(d.accent){accent=d.accent;ls.set('voice',accent);rows();loadVoice().then(()=>{const v=talk[accent]?.hello;if(v)play('data:audio/mpeg;base64,'+v)})}if(d.voice){voice=d.voice;rows()}});
 function rows(){for(const [a,v] of [['music',quiet?'off':'on'],['accent',accent],['voice',voice]])document.querySelectorAll(`[data-${a}]`).forEach(b=>b.setAttribute('aria-pressed',b.dataset[a]==v));
@@ -33,7 +33,7 @@ $('rows').onclick=async e=>{const b=e.target.closest('button');if(!b)return;cons
  if(a=='ok'||a=='orig'){const v=a=='orig'?'':ed.value.normalize('NFC').trim();text[k0]=v||ORIG[k0];editing=null;rows();try{await keep('t_'+k0,v);msg(called(k0)+' is saved.')}catch{msg('Changed for now, but it could not be saved.')}return}
  if(a=='play')return play(clips[id]);
  if(rec){rec.stop();return}
- if(asking)return;asking=true;hush();let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true});rec=new MediaRecorder(st)}catch{st?.getTracks().forEach(t=>t.stop());rec=null;msg('The microphone is not available here. Allow the microphone for this app in Settings, or record in your voice recorder app and tap Add file.');return}finally{asking=false}
+ if(asking)return;asking=true;hush();let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true});if($('panel').hidden){st.getTracks().forEach(t=>t.stop());return}rec=new MediaRecorder(st)}catch{st?.getTracks().forEach(t=>t.stop());rec=null;msg('The microphone is not available here. Allow the microphone for this app in Settings, or record in your voice recorder app and tap Add file.');return}finally{asking=false}
  const parts=[];rec.ondataavailable=x=>parts.push(x.data);const lim=setTimeout(()=>rec?.stop(),/_song/.test(id)?25000:6000);
  rec.onstop=()=>{clearTimeout(lim);st.getTracks().forEach(t=>t.stop());const type=rec.mimeType;rec=null;b.className='';b.textContent='Record';save(id,new Blob(parts,{type}))};
  rec.start();b.className='live';b.textContent='Stop';msg('Recording. Say it now.')};

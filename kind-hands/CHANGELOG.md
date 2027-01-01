@@ -10,6 +10,7 @@ The biggest version so far, with ideas from the best apps for small children and
 - A garden that grows from one day to the next and never dries out
 - A parrot that copies the last word it heard, frogs that sing, and a shy snail
 - After dinner and a bath the evening comes, and the house ends the day in bed
+- Fixed: recording in parents mode could stop at once on an iPhone or iPad
 
 ## 0.03 (December 31, 2026)
 A spoken voice, and a school in the village. English only for now.

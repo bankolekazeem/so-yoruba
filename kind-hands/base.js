@@ -43,7 +43,7 @@ const base=k=>k.replace(/_m$/,''),isClip=v=>typeof v=='string'&&/^data:audio\/wa
 const take=(k,v)=>{if(typeof v!='string')return false;if(k.startsWith('t_')){if(!(k.slice(2) in ORIG))return false;text[k.slice(2)]=v.slice(0,k.endsWith('_song')?200:60)||ORIG[k.slice(2)];return true}if(!(base(k) in ORIG)||!isClip(v))return false;clips[k]=v;return true};
 const pick=k=>{const a=[k,k+'_m'].filter(x=>clips[x]),c=a.find(x=>(x.endsWith('_m')?'m':'d')!=lastVoice)||a[0];if(c)lastVoice=c.endsWith('_m')?'m':'d';return c};
 // ---------- sound, all made on the device ----------
-try{navigator.audioSession.type='playback'}catch{} // so an iPhone on silent still plays
+const session=t=>{try{navigator.audioSession.type=t}catch{}};session('playback') // so an iPhone on silent still plays; parents mode changes it, because the microphone stops under 'playback'
 let out,band,quiet=ls.get('music')=='off';
 const AC=()=>{if(!ac)ac=new AudioContext();if(!out){out=ac.createDynamicsCompressor();out.connect(ac.destination);band=ac.createGain();band.gain.value=.55;band.connect(out)}if(ac.state!='running'&&!document.hidden)ac.resume().catch(()=>{});return ac};
 function tone(f,d=.25,{t=0,to=f,v=.12,w='sine',a=.008,bus}={}){try{const A=AC(),o=A.createOscillator(),q=A.createGain(),s=A.currentTime+Math.max(0,t);o.type=w;o.frequency.setValueAtTime(f,s);o.frequency.exponentialRampToValueAtTime(to,s+d);q.gain.setValueAtTime(.0001,s);q.gain.exponentialRampToValueAtTime(v,s+a);q.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(q).connect(bus||out);o.start(s);o.stop(s+d+.02)}catch{}}
