@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Count and splash</title>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Count and splash"><meta name="theme-color" content="#14467a">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Count and splash"><meta name="theme-color" content="#3fa6f2">
 <style>
 @font-face{font-family:Andika;font-weight:400;src:url(../andika-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF}
 @font-face{font-family:Andika;font-weight:700;src:url(../andika-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF}
@@ -10,31 +10,20 @@
 @font-face{font-family:Andika;font-weight:700;src:url(../andika-latin-ext-700-normal.woff2) format('woff2');unicode-range:U+0100-02FF,U+1E00-1E9F}
 @font-face{font-family:Andika;font-weight:400;src:url(../andika-vietnamese-400-normal.woff2) format('woff2');unicode-range:U+0300-0301,U+0323,U+1EA0-1EF9}
 @font-face{font-family:Andika;font-weight:700;src:url(../andika-vietnamese-700-normal.woff2) format('woff2');unicode-range:U+0300-0301,U+0323,U+1EA0-1EF9}
-:root{color-scheme:light;--bg:#14467a;--deep:#0c2f57;--sun:#ffc93c;--dark:#14243d;--soft:#e3eefa}
+:root{color-scheme:light;--bg:#14467a;--deep:#1c2a5a;--sun:#ffc93c;--dark:#1c2a5a;--soft:#e3eefa}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:#fff;font:17px/1.5 Andika,Verdana,sans-serif;overflow-x:clip;min-height:100vh;touch-action:manipulation;-webkit-touch-callout:none}
-header,main{max-width:900px;margin:auto;padding:0 16px}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:14px;min-height:68px}
-h1{white-space:nowrap;font-size:clamp(24px,6.2vw,32px);line-height:1.2;margin:0}
+html,body{height:100%}
+body{margin:0;background:#3fa6f2;color:#fff;font:17px/1.5 Andika,Verdana,sans-serif;overflow:hidden;touch-action:manipulation;-webkit-touch-callout:none}body.read{overflow:auto;background:var(--bg)}
 button,.file{font:700 17px/1.2 Andika,Verdana,sans-serif;min-height:48px;border:0;border-radius:16px;padding:8px 16px;cursor:pointer;color:var(--dark);background:#fff;-webkit-user-select:none;user-select:none}
-button:focus-visible,.file:focus-within,.ring:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
-#parent{background:var(--deep);color:#fff;font-size:15px}
-#game{display:flex;flex-direction:column;height:calc(100vh - 76px);height:calc(100dvh - 76px);min-height:300px;padding-bottom:max(12px,env(safe-area-inset-bottom))}
-#home{width:64px;height:56px;padding:8px;background:var(--deep);color:#fff;order:-1}#home svg{width:36px;height:36px;display:block;margin:auto}
-#goal{display:flex;gap:4px;margin-left:auto}#goal svg{width:38px;height:36px;color:#0c2f57;transition:transform .3s}#goal .on{color:#ffc93c;transform:scale(1.15)}
-#menu{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(0,1fr);gap:14px;padding-top:6px}
-.card{border-radius:28px;padding:8px;width:100%;display:flex;flex-direction:column;min-height:0;overflow:hidden}.card svg{overflow:visible;flex:1;min-height:0;width:100%;pointer-events:none}
-.card b{position:relative;font-size:clamp(22px,5.4vw,36px);line-height:1.25;padding:4px 0 2px;width:100%}.card:active{transform:scale(.97)}
-#stage{flex:1;min-height:0;position:relative;border-radius:28px;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;isolation:isolate}#stage svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-#line{text-align:center;font-size:clamp(24px,6vw,38px);font-weight:700;color:var(--sun);line-height:1.3;margin:0;pointer-events:none}#line:empty{display:none}
-#stage:not([hidden])~#line{position:absolute;left:0;right:0;top:88px;z-index:2;width:max-content;max-width:86vw;margin:auto;background:#fff;color:var(--dark);padding:4px 24px;border-radius:24px}
-#real{text-align:center;font-size:19px;line-height:1.35;margin:10px auto;max-width:38ch}
-#after{display:flex;justify-content:center;gap:18px}#after button{width:120px;height:76px;background:var(--sun)}#after svg{width:44px;height:44px}
-.mv{transition:transform .7s ease-in-out}.quick{transition:transform .2s ease-out}.eyes{transition:transform .12s}
-.hopping{animation:hop .4s infinite alternate ease-out}@keyframes hop{to{transform:translateY(-14px)}}
-.hop1{animation:hop1 .4s ease-out}@keyframes hop1{40%{transform:translateY(-24px)}}.shake{animation:shake .45s}@keyframes shake{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
-#stage.low~#line{top:auto!important;bottom:max(26px,env(safe-area-inset-bottom))}#stage.high~#line{top:84px}
+button:focus-visible,.file:focus-within{outline:4px solid var(--sun);outline-offset:3px}
+#game{position:fixed;inset:0;-webkit-user-select:none;user-select:none}#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}#safe{position:absolute;height:env(safe-area-inset-top);width:1px;pointer-events:none}
+h1{position:absolute;left:max(18px,env(safe-area-inset-left));top:calc(14px + env(safe-area-inset-top));font-size:clamp(24px,5.4vmin,38px);line-height:1.25;margin:0;color:#fff;text-shadow:0 2px 0 #1c2a5a,0 0 6px #1c2a5a,1px 1px 0 #1c2a5a,-1px -1px 0 #1c2a5a;pointer-events:none}
+#parent{position:absolute;right:max(14px,env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));font-size:15px;background:#1c2a5ab8;color:#fff;width:158px}
+#home{position:absolute;left:max(12px,env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));width:clamp(56px,9vmin,76px);height:clamp(56px,9vmin,76px);padding:0;border-radius:50%;box-shadow:0 4px 0 #1c2a5a40}#home svg{width:58%;display:block;margin:auto}#home:active,#after button:active{transform:scale(.92)}
+#line{position:absolute;left:0;right:0;top:calc(max(74px,11vmin) + env(safe-area-inset-top));width:max-content;max-width:86vw;margin:auto;text-align:center;font-size:clamp(22px,5vmin,38px);font-weight:700;line-height:1.3;color:var(--dark);background:#fff;padding:3px 24px;border-radius:30px;pointer-events:none}#line:empty{display:none}#line.in{animation:in .25s ease-out}@keyframes in{from{transform:scale(.6)}}
+#after{position:absolute;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px;padding:0 14px;pointer-events:none;animation:in .3s ease-out}#after button{pointer-events:auto;width:clamp(110px,18vmin,150px);height:clamp(64px,11vmin,88px);border-radius:26px;background:var(--sun);box-shadow:0 5px 0 #b8800d}#after svg{width:46px;height:46px;display:block;margin:auto}
+#real{flex:0 1 auto;width:100%;text-align:center;font-size:clamp(16px,2.6vmin,21px);line-height:1.35;margin:0 auto;max-width:36em;color:#fff;background:#1c2a5ac0;border-radius:18px;padding:8px 16px}
 #panel{background:#fff;color:var(--dark);border-radius:26px;margin:16px auto 32px;padding:20px 16px;max-width:868px;width:calc(100% - 32px)}
 #panel h2{margin:0 0 6px;font-size:26px;line-height:1.2}#panel h3{margin:18px 0 6px;font-size:20px}#panel p{margin:0 0 12px;max-width:65ch}
 #msg{font-weight:700;color:#a3151c;position:sticky;top:0;background:#fff}
@@ -45,24 +34,33 @@ button:focus-visible,.file:focus-within,.ring:focus-visible{outline:4px solid va
 .file{position:relative}.file input{position:absolute;opacity:0;width:1px;height:1px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:2px solid var(--soft);padding:10px 0}.row span{flex:1 1 190px}.row span b{font-size:20px}.row small{display:block;font-size:14px}
 .ed div{display:flex;gap:8px;flex-wrap:wrap;width:100%}
-@media(max-width:560px){#menu{gap:10px}.card{padding:5px;border-radius:22px}#goal svg{width:31px}}
-@media(orientation:landscape){#menu{grid-template-columns:repeat(2,minmax(0,1fr))}.card b{position:relative;font-size:clamp(18px,3vw,32px)}#game:has(#after:not([hidden])){height:calc(100vh - 76px)}}
-@media(max-height:480px){header{min-height:52px;padding-top:6px}#game{height:calc(100vh - 62px)}#real{font-size:15px;margin:4px auto}#after button{height:52px}#after svg{width:30px;height:30px}#stage:not([hidden])~#line{top:66px;font-size:20px}}
+#panel{position:relative}
+@media(max-height:480px){#line{top:12px;font-size:21px}#after{flex-wrap:nowrap;align-items:center;gap:12px}#after button{flex:none;width:92px;height:60px}#real{width:auto;font-size:15px;order:-1}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
-<header><h1 id="title">Count and splash</h1><button id="home" aria-label="Home" hidden><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 20L20 6L35 20M10 17V34H30V17" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div id="goal" aria-hidden="true" hidden></div><button id="parent">Hold for parents</button></header>
-<main id="game"><div id="menu"></div><div id="stage" hidden></div><p id="line" aria-live="polite"></p><p id="real" hidden></p>
-<div id="after" hidden><button id="again" aria-label="Play again"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M32 20A12 12 0 1 1 27 10" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="M24 3L35 10L24 17Z" fill="currentColor"/></svg></button><button id="out" aria-label="Home"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 20L20 6L35 20M10 17V34H30V17" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></main>
+<main id="game"><canvas id="cv" role="img" aria-label="A land with six games: fruit feast, splash, zoom, night light, paint pots and rocket"></canvas><div id="safe"></div>
+<h1 id="title">Count and splash</h1><button id="parent">Hold for parents</button>
+<button id="home" aria-label="Home" hidden><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 20L20 6L35 20M10 17V34H30V17" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<p id="line" aria-live="polite"></p>
+<div id="after" hidden><p id="real"></p><button id="again" aria-label="Play again"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M32 20A12 12 0 1 1 27 10" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="M24 3L35 10L24 17Z" fill="currentColor"/></svg></button><button id="out" aria-label="Home"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 20L20 6L35 20M10 17V34H30V17" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></main>
 <section id="panel" hidden><h2>For parents</h2>
-<p>Play it together and count out loud with your child. Every game ends by itself. Record each word in your own voice. Anything without a recording has only a sound, so you can say it yourself. Recordings stay on this device.</p>
-<p>In the water game, ask “What will happen?” before each drop. Your child can tap the duck to guess that it floats, or the crab to guess that it sinks. A guess is never needed and never wrong.</p>
+<p>Play it together and talk about what you see. Every game ends by itself with an egg to hatch, and each new baby comes to live in the land. There are twelve to find.</p>
+<p>The game works without any recordings. If you like, record a word in your own voice, and it plays in the game. Counting one to five is the best place to start. Recordings stay on this device. Anything recorded in Yorùbá is kept for later.</p>
+<p>In Splash, ask “What will happen?” before each drop. In Zoom, ask “Higher or lower?” In Paint pots, ask “What color will it make?” No answer is ever wrong.</p>
 <p id="msg" role="status"></p>
-<div class="box"><b>Language:</b><button data-lang="en">English</button><button data-lang="yo">Yorùbá</button><button id="done" class="main">Back to the game</button></div>
+<div class="box"><button id="done" class="main">Back to the game</button></div>
 <div class="box"><b>Count up to:</b><button data-top="3">3</button><button data-top="5">5</button></div>
+<div class="box"><b>Music:</b><button data-music="on">On</button><button data-music="off">Off</button></div>
 <div class="box"><b>Recording now:</b><button data-voice="d">Dad</button><button data-voice="m">Mom</button></div>
 <div id="rows"></div>
 <div class="box"><b>Move voices to another device</b><small>Tap Send voices here, then Get voices on the other device. The file is not locked, so send it only to family.</small><button id="send">Send voices</button><label class="file">Get voices<input type="file" id="get" accept=".txt,text/plain"></label></div>
-<p id="ver">Count and splash, version 0.00</p></section>
-<script src="art.js"></script>
-<script src="game.js"></script>
+<div class="box"><b>Hatched babies</b><button data-eggs="1">Start the eggs again</button></div>
+<p id="ver">Count and splash, version 0.01</p></section>
+<script src="engine.js"></script>
+<script src="draw.js"></script>
+<script src="words.js"></script>
+<script src="world.js"></script>
+<script src="play1.js"></script>
+<script src="play2.js"></script>
+<script src="main.js"></script>
 </body></html>

@@ -1,5 +1,20 @@
 # Count and splash
 
+## 0.01 (January 1, 2027)
+A new game from the ground up.
+- The menu is now a land to explore, with a tortoise in a cap as host. The sun, the clouds and everyone who lives there can be tapped
+- Fruit feast: pick just enough fruit, feed a hungry friend, and help when the cheeky monkey borrows one
+- Splash: real moving water with fish, a duck and a crab. Find what floats and what sinks, then an elephant jumps in and splashes the screen
+- Zoom: make the slide higher or lower to land the cart on the trampoline, and not in the mud or the hay
+- Night light: find hidden friends with a torch, then count them
+- Paint pots: pour two colors, stir, and paint a balloon that flies away. It keeps flying over the land
+- Rocket: build it from shapes, count down, catch stars, and land on the moon
+- Every round ends with an egg to hatch. Twelve babies to find, and they stay in the land
+- Music and new sounds, made by the game itself. Music can be switched off in parents mode
+- A hand shows what to do when nobody has touched the screen for a while
+- English only for now. All recordings are kept, the Yoruba ones too, and Send voices still sends them
+- New optional words to record: colors, shapes, and a few lines for the new games
+
 ## 0.00 (December 31, 2026)
 First version, with two games.
 - Fill the basket: pick as many oranges as a friend asks for, give the basket, then count them together and hear how many
