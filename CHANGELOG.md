@@ -1,5 +1,10 @@
 # Sọ Yorùbá
 
+## 0.15 (January 1, 2027)
+- The sound stops when Screen Time or anything else covers the game, even if the iPad does not tell the game it is covered
+- Pop! asks again for only 25 seconds without a touch, and all sound rests after 45 seconds without a touch. "Play all" in Watch may finish first. The next touch brings the sound back
+- Recording is not affected
+
 ## 0.14 (December 31, 2026)
 A new home page, new pictures, and every picture matches its word. Nothing needs recording again.
 - Home is drawn again: a house, palm trees, an orange tree, a pond, a bird and a child who waves, with light, shadow and a sky that follows the time of day. It has its own layout for phones

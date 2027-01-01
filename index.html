@@ -90,7 +90,7 @@ nav button svg{display:block;width:46px;height:46px;margin:0 auto 3px;pointer-ev
 <div id="missing" class="box"></div>
 <div id="who"><b>Recording now:</b><button data-voice="d">Dad</button><button data-voice="m">Mom</button></div>
 <div id="rows"></div>
-<p id="ver">Sọ Yorùbá, version 0.14</p></section>
+<p id="ver">Sọ Yorùbá, version 0.15</p></section>
 <script>
 {
 // light from the top left on every shape: a colour becomes a soft gradient, made once and shared by all the pictures
@@ -220,7 +220,7 @@ const T={aja:'Ajá ń gbó',ologbo:'Ológbò ń sùn',adiye:'Adìyẹ ń jẹun'
 let set='animals',mode='home',n=2,ans,busy=false,clips={},audio=new Audio(),ac,last,rec=null;
 try{n=+localStorage.getItem('choices')||2}catch{}
 const say=t=>$('msg').textContent=t;
-function chime(f){try{ac=ac||new AudioContext();ac.resume();f.forEach((h,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.11;o.frequency.value=h;g.gain.setValueAtTime(.14,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.26)})}catch{}}
+function chime(f){if(away)return;try{ac=ac||new AudioContext();ac.resume();f.forEach((h,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.11;o.frequency.value=h;g.gain.setValueAtTime(.14,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.26)})}catch{}}
 // phrases used in every set: the cheer and the two questions
 const X={xkare:['Káre!','well done'],xnibo:['Níbo ló wà?','where is it?'],xtalo:['Ta ló ń sọ ọ́?','who is saying it?'],xsay:['Kí la máa ń sọ?','what do we say?']};
 const base=k=>k.replace(/_m$/,''),label=k=>{k=base(k);if(X[k])return X[k][0];return k.endsWith('_s')?T[k.slice(0,-2)]:W.find(w=>w.id==k).yo};
@@ -234,7 +234,15 @@ let asking=false,voice='d',editing=null,lastVoice='',starter='m';
 const pick=k=>{const a=[k,k+'_m'].filter(x=>clips[x]);const c=a.find(x=>(x.endsWith('_m')?'m':'d')!=lastVoice)||a[0];if(c)lastVoice=c.endsWith('_m')?'m':'d';return c};
 // the longest recording, in seconds. At 32000 samples a second a locked clip this long stays under GitHub's 1 MB reading limit
 const MAXS=10;let tok=0;const wait=ms=>new Promise(r=>setTimeout(r,ms));
-const one=k=>new Promise(r=>{k=pick(k);if(!k)return r();const x=setTimeout(r,MAXS*1000+2000),d=()=>{clearTimeout(x);r()};audio.onended=audio.onerror=d;audio.src=clips[k];audio.play().catch(d)});
+// Screen Time can cover the game without telling it. So the sound stops when the game loses the screen in any way, and also when
+// nobody has touched it for a while. The next touch brings it back. None of this happens on the parents page, where recordings are made
+let away=false,cut=null,touched=Date.now();
+const rest=()=>{if(away||!$('panel').hidden)return;away=true;if(auto){auto=false;tok++;playIcon()}audio.pause();cut?.();hush();ac?.suspend?.()},
+back=()=>{touched=Date.now();if(!away)return;away=false;if(!document.hidden)ac?.resume?.().catch(()=>{})};
+for(const k of ['pointerdown','touchend','click','keydown'])addEventListener(k,back,true);
+addEventListener('blur',e=>{if(e.target==window)rest()});addEventListener('pagehide',rest);document.addEventListener('freeze',rest);
+setInterval(()=>{if(Date.now()-touched>(auto?240000:45000))rest()},2000);
+const one=k=>new Promise(r=>{k=pick(k);if(!k||away)return r();const x=setTimeout(r,MAXS*1000+2000),d=()=>{clearTimeout(x);r()};cut=d;audio.onended=audio.onerror=d;audio.src=clips[k];audio.play().catch(d)});
 // word, a pause so the child can say it, then the sentence (or the word again)
 async function teach(w,play){const t=++tok;lastVoice=starter;starter=starter=='d'?'m':'d';audio.pause();await one(w.id);await wait(play?900:1600);if(t!=tok)return false;await Promise.all([one(heard(w.id+'_s')?w.id+'_s':w.id),play?.()]);return t==tok}
 // Watch: the child sets the pace. Tap the picture to hear it again, arrows to move, Play for a slideshow that ends by itself.
@@ -263,12 +271,12 @@ let run=0,wins=0,asked=null;
 // ---- sound: soft notes, drums and pops made in the browser. Words are only ever a parent's recording.
 const session=t=>{try{navigator.audioSession.type=t}catch{}}; // 'playback' lets a silenced iPad still play, but would shut the microphone, so the parents page uses 'auto'
 session('playback');
-const AC=()=>{ac=ac||new AudioContext();if(ac.state!='running'&&!document.hidden)ac.resume().catch(()=>{});return ac};
+const AC=()=>{ac=ac||new AudioContext();if(ac.state!='running'&&!document.hidden&&!away)ac.resume().catch(()=>{});return ac};
 // iPads allow sound only after a finger lifts, so the first lift readies both players. A bubble pops as the finger lands, which is too early to ask
 const HUSH='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQAAAAA=';
 let ready=false;for(const k of ['pointerup','touchend','click'])addEventListener(k,()=>{if(!$('panel').hidden)return;try{AC()}catch{}if(ready||!audio.paused)return;ready=true;audio.onended=audio.onerror=null;audio.src=HUSH;audio.play().catch(()=>{})},true);
 let band=null;const hush=()=>{if(band){try{band.gain.setTargetAtTime(0,ac.currentTime,.05)}catch{}band=null}};
-function note(f,{at=0,d=.25,v=.13,to=0,type='sine',bus=0}={}){try{AC();const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(bus||ac.destination);o.start(t);o.stop(t+d+.02)}catch{}}
+function note(f,{at=0,d=.25,v=.13,to=0,type='sine',bus=0}={}){if(away)return;try{AC();const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(bus||ac.destination);o.start(t);o.stop(t+d+.02)}catch{}}
 const PENTA=[392,440,494,587,659,784,880,988,1175,1319];
 const fx={pop:i=>{note(300,{to:900,d:.09,v:.16});note(PENTA[i%10],{at:.05,d:.3})},boing:()=>note(180,{to:420,d:.22,v:.14,type:'triangle'}),rustle:()=>{for(let i=0;i<4;i++)note(900+Math.random()*900,{at:i*.05,d:.05,v:.03,type:'triangle'})},munch:()=>{for(let i=0;i<3;i++)note(150,{at:i*.24,to:80,d:.1,v:.2,type:'triangle'})},whoosh:()=>note(260,{to:760,d:.3,v:.07}),clap:()=>{note(1100,{to:500,d:.05,v:.12,type:'square'});note(190,{to:90,d:.12,v:.2})},thud:()=>note(120,{to:50,d:.25,v:.3}),ring:i=>note(PENTA[i%10],{d:.5,v:.12})};
 // an original party tune over a talking drum beat, about nine seconds, then it stops
@@ -416,7 +424,7 @@ async function pop(){const me=++run,on=()=>me==run,sky=$('grid'),ws=deck(),seen=
  for(let n=0;on();n++){const live=[...sky.querySelectorAll('.bub:not([data-hit])')];
   if(live.length<(t?6:5)){if(!bag.length)bag=mix(ws);const need=t&&!live.some(b=>b.dataset.id==t.id&&b.getBoundingClientRect().top>sky.getBoundingClientRect().top+40);if(n%14==9)bubble(null);else bubble(need?t:bag.pop())}
   // a quiet while, or several misses: say it again and let the right bubbles glow
-  if(t&&!pause){if(Date.now()-Math.max(lastHit,spoke)>6500&&free())ask();if(misses>2||Date.now()-lastHit>12000)live.filter(b=>b.dataset.id==t.id).forEach(b=>b.classList.add('want'))}
+  if(t&&!pause){if(Date.now()-Math.max(lastHit,spoke)>6500&&free()&&Date.now()-touched<25000)ask();if(misses>2||Date.now()-lastHit>12000)live.filter(b=>b.dataset.id==t.id).forEach(b=>b.classList.add('want'))}
   await wait(t?800:950)}}
 // ---- the party: a tune, four friends who dance when tapped, and a present that comes to live at home
 const GIFTS=['aja','ball','adiye','flowers','ehoro','kite','erin','ologbo','drum','ijapa','obo','rainbow','ewure','swing','kinniun','lantern','maluu','balloons'];
@@ -632,7 +640,7 @@ const GAME=location.origin+location.pathname.replace(/index\.html$/,'');
 const shareLink=async(url,text)=>{try{if(navigator.share)return await navigator.share({title:'Sọ Yorùbá',text,url})}catch(e){if(e.name=='AbortError')return}try{await navigator.clipboard.writeText(url);stat('Link copied. Paste it in a message.')}catch{stat(url)}};
 $('shareG').onclick=()=>shareLink(GAME,'A game for learning first Yoruba words. Record your own voices in it.');
 $('shareV').onclick=()=>shareLink(GAME+'#family='+ls.get('code'),'Our Yoruba game, with our voices in it.');
-addEventListener('visibilitychange',()=>{clearTimeout(pushT);if(document.hidden){tok++;run++;audio.pause();hush();ac?.suspend?.();rec?.stop()}else{ac?.resume?.().catch(()=>{});if(!$('game').hidden)draw()}sync()});addEventListener('online',sync);setInterval(()=>document.hidden||rec||sync(),120000);
+addEventListener('visibilitychange',()=>{clearTimeout(pushT);if(document.hidden){tok++;run++;audio.pause();hush();ac?.suspend?.();rec?.stop()}else{back();ac?.resume?.().catch(()=>{});if(!$('game').hidden)draw()}sync()});addEventListener('online',sync);setInterval(()=>document.hidden||rec||sync(),120000);
 // move voices and spelling fixes between a family's own devices as one file; nothing is uploaded
 $('send').onclick=async()=>{const items={};for(const k in clips)items[k]=clips[k];for(const k in ORIG){const v=label(k);if(v!=ORIG[k])items['t_'+k]=v}
  if(!Object.keys(items).length)return say('There is nothing to send yet. Record a word first.');
