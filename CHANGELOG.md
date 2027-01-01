@@ -1,5 +1,17 @@
 # Sọ Yorùbá
 
+## 0.14 (December 31, 2026)
+A new home page, new pictures, and every picture matches its word. Nothing needs recording again.
+- Home is drawn again: a house, palm trees, an orange tree, a pond, a bird and a child who waves, with light, shadow and a sky that follows the time of day. It has its own layout for phones
+- Every animal is a new friend with a whole body and big eyes, and the child has one too. The same friends appear in every game
+- On the home page only a clear picture of a word says it. The fish is out of the water and says fish; the water only splashes. The oranges say orange; the leaves only rustle
+- The child says good morning in the morning and good evening under the moon. In between there is only a wave
+- Friends at home say their name, grow while it is heard, and say nothing else
+- Pop!: the animal stays in sight until its word is over, and only that word is written. Small surprise bubbles count when they show the right picture
+- Listen acts out the sentence while it is heard
+- Hide and seek: feet no longer show under the hiding places
+- Family voices: an older check can no longer write anything after voices are turned off or the code is changed
+
 ## 0.13 (December 31, 2026)
 Much more to play with, using the same words and recordings. Nothing needs recording again.
 - Home: the game opens in a small compound. Everything in it does something when tapped, and the sky follows the time of day

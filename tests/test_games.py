@@ -2,7 +2,7 @@
 # help arrives after two misses, every round ends at a party, and the present moves into the home page and stays there
 from common import ROOT,TMP
 from playwright.sync_api import sync_playwright
-import subprocess,time,sys
+import subprocess,time,sys,random
 FAST="""Object.defineProperty(navigator,"audioSession",{value:{type:""},configurable:true});const o=setTimeout;window.setTimeout=(f,m,...a)=>o(f,m/8,...a);const an=Element.prototype.animate;Element.prototype.animate=function(k,p){return an.call(this,k,typeof p=='number'?p/8:{...p,duration:(p.duration||0)/(this.classList.contains('bub')?2:8),delay:(p.delay||0)/8})};
 window.L=[];const q=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){L.push(this.src.length);return q.call(this)}"""
 with sync_playwright() as p:
@@ -19,7 +19,7 @@ with sync_playwright() as p:
   P=lambda:(g.focus('#parent'),g.keyboard.press('Enter'))
   # home is the first page, with nothing recorded, and everything in it can be tapped
   assert g.query_selector('.it[data-do=house]') and g.get_attribute('#homeB','aria-pressed')=='true' and not g.query_selector('.res')
-  for d in('sun','cloud','tree','house','pond','kid'):tap(f'.it[data-do={d}]')
+  for d in('sun','cloud','tree','house','pond','kid','fish','orange','bird'):tap(f'.it[data-do={d}]')
   # the first touch readies the sound, before any bubble is popped
   g.touchscreen.tap(540,760);assert 0<g.evaluate('L[0]')<200,g.evaluate('L')
   # a silenced iPad still plays, but the microphone needs the other setting
@@ -33,7 +33,7 @@ with sync_playwright() as p:
    until(lambda:want() and want() not in asked or party());t=want();asked.append(t);assert t in('aja','ologbo','eja','adiye')
    n=g.evaluate("document.querySelectorAll('.spot').length");assert n==5
    for i in range(200):
-    tap(f'.spot[data-i="{i%5}"]');g.wait_for_timeout(90)
+    tap(f'.spot[data-i="{random.randrange(5)}"]');g.wait_for_timeout(90)
     if 'Káre' in praise():break
    else:raise AssertionError('never found '+t)
    until(lambda:not praise() or party())
@@ -41,6 +41,19 @@ with sync_playwright() as p:
   # the party: dancers say their names, the present opens once and moves in at home
   L0=g.evaluate('L.length');tap('.dancer');assert g.query_selector('.gift') and g.is_visible('#again');r=g.evaluate("(()=>{const r=document.querySelector('#again').getBoundingClientRect();return r.bottom<=innerHeight})()");assert r,'Play again is below the screen'
   tap('.gift');g.wait_for_timeout(300);assert not g.query_selector('.gift') and g.evaluate("localStorage.sy_home")=='1';g.click('#homeB');assert g.query_selector('.res[data-id=aja]');g.reload();g.wait_for_timeout(400);assert g.query_selector('.res[data-id=aja]'),'the present was forgotten'
+  # home: only a clear picture of a word says it. Water, leaves, the house and the sky are silent, and a friend says the name and nothing else
+  sizes=lambda:g.evaluate("(()=>{return L.slice(L0).filter(x=>x>1000)})()")
+  for d in('pond','tree','house','sun','cloud'):g.evaluate("window.L0=L.length");tap(f'.it[data-do={d}]');g.wait_for_timeout(150);assert sizes()==[] and praise()=='',(d,praise())
+  for sel,w in(('.it[data-do=fish]','ẹja'),('.it[data-do=orange]','ọsàn'),('.res[data-id=aja]','ajá')):g.evaluate("window.L0=L.length");tap(sel);assert praise()==w,(sel,praise());g.wait_for_timeout(1500);assert len(sizes())==1,(sel,sizes())
+  tap('.it[data-do=bird]');assert praise()=='ẹyẹ'
+  # the fish is in plain sight, out of the water, and nothing lies over it or over an orange
+  for k in('fish','orange'):assert g.evaluate("k=>[...document.querySelectorAll(`[data-do=${k}]`)].every(e=>{const r=e.querySelector('.mid').getBoundingClientRect();return r.width>18&&document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('.it')==e})",k),k
+  # the child greets by the sky he can see: morning, moon, and only a wave in between
+  for h,w in((9,'ẹ káàárọ̀'),(13,''),(17,''),(20,'ẹ káalẹ́')):
+   g.evaluate("h=>{Date.prototype.getHours=()=>h;document.querySelector('#homeB').click()}",h);tap('.it[data-do=kid]');assert praise()==w,(h,praise());assert g.query_selector(f'.it[data-do=sun][aria-label={"Moon" if h==20 else "Sun"}]')
+  g.reload();g.wait_for_timeout(300)
+  # Listen shows what the sentence says while it is heard, then the face again
+  g.click('[data-v=food]');g.click('[data-v=listen]');vb=lambda:g.get_attribute('.card[data-id=eyin] svg','viewBox');face=g.inner_html('.card[data-id=eyin] svg');g.click('.card[data-id=eyin]');until(lambda:vb()!='0 0 100 100');until(lambda:vb()=='0 0 100 100');assert g.inner_html('.card[data-id=eyin] svg')==face
   # feed: dragging and tapping both work, a wrong food is named and comes back, tapping everything at once does not win
   g.click('[data-v=food]');g.click('[data-v=feed]');until(want)
   mid=lambda s:g.evaluate("s=>{const r=document.querySelector(s).getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]}",s)
@@ -76,15 +89,20 @@ with sync_playwright() as p:
    g.mouse.click(540,500);g.wait_for_timeout(120)
   assert party(),'clapping did not end'
   # pop: free popping first, then the word he hears; wrong bubbles are harmless
-  g.click('[data-v=animals]');g.click('[data-v=pop]');POP="""w=>{const s=document.querySelector('.sky').getBoundingClientRect();for(const b of document.querySelectorAll('.bub:not(.gold)')){const r=b.getBoundingClientRect(),y=r.y+r.height/2;if(y<s.bottom&&y>s.top&&(!w||(w[0]=='!'?b.dataset.id!=w.slice(1):b.dataset.id==w))){b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));return true}}return false}"""
+  g.click('[data-v=animals]');g.click('[data-v=pop]');g.evaluate("window.W0={aja:'ajá',ologbo:'ológbò',adiye:'adìyẹ',ewure:'ewúrẹ́',eja:'ẹja',eye:'ẹyẹ',maluu:'màlúù',erin:'erin',ehoro:'ehoro',kinniun:'kìnnìún',ijapa:'ìjàpá',obo:'ọ̀bọ'}");POP="""w=>{const s=document.querySelector('.sky').getBoundingClientRect();for(const b of document.querySelectorAll('.bub:not(.gold)')){const r=b.getBoundingClientRect(),y=r.y+r.height/2;if(y<s.bottom&&y>s.top&&(!w||(w[0]=='!'?b.dataset.id!=w.slice(1):b.dataset.id==w))){b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));return true}}return false}"""
+  # the word on the screen, the picture that stays in sight and the sound are always the same one, however fast he pops
   n=0
-  while not want():n+=g.evaluate(POP,None);g.wait_for_timeout(40);assert n<30
+  while not want():
+   n+=g.evaluate(POP,None);q=g.evaluate("[document.querySelector('#praise').textContent,[...document.querySelectorAll('.said')].map(e=>W0[e.dataset.id])]");assert not q[0] or q[1]==[q[0]],q
+   g.wait_for_timeout(40);assert n<30
   assert n>=5;t=want();got=0
   while got<3:got+=g.evaluate(POP,'!'+t);g.wait_for_timeout(40)
   assert want()==t and praise()=='';seen=[]
   while not party():
    t=want()
-   if t and not praise() and g.evaluate(POP,t):seen.append(t);assert 'Káre' in praise()
+   if t and not praise():
+    k=g.evaluate("t=>{const ok=("+POP+")(t);return ok&&document.querySelector('#praise').textContent+(document.querySelector('.said')?.dataset.id||'')}",t)
+    if k:seen.append(t);assert 'Káre' in k and k.endswith(t),k
    g.wait_for_timeout(40);assert len(seen)<9
   assert len(seen)==4==len(set(seen)),seen
   # Find it: tapping every card at once is one wrong guess, and points do not follow him to another set
