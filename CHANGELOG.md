@@ -1,5 +1,13 @@
 # Sọ Yorùbá
 
+## 0.12 (December 31, 2026)
+- Fixed: recording stopped at 4 seconds without saying so. It now allows 10 seconds, and says when it reached the limit
+- Fixed: Record replaced a finished clip at once. It now asks first, and Undo brings the other recording back until the game is closed
+- Fixed: a knock on the phone could make the voice very quiet. Lone knocks are cut off and the volume follows the voice
+- Fixed: tapping Find it with 2 or 4 pictures while recording took the Stop button away
+- Devices that joined with the family code now say that recordings made there stay there
+- New recordings keep more of the sound. Recordings you already have are not changed
+
 ## 0.11 (December 31, 2026)
 - Fixed three Yoruba texts after Kazeem's check: "Erin tóbi gan" (was "gan an"), "Mo fẹ́ mu ọsàn" (was "jẹ ọsàn"), and the set name "Ìwà rere" (was "Ìwà")
 - Recordings stay where they are. If the elephant or orange sentence was recorded with the old words, record it again
