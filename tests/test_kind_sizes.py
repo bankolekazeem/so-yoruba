@@ -4,17 +4,17 @@ from kind_play import Kid
 from playwright.sync_api import sync_playwright
 from concurrent.futures import ProcessPoolExecutor
 import subprocess,time
-JOBS=[(390,760,0,['bath:0','food:0','tower:0','care:0','sky:0','bye:0','wait:0']),(390,760,0,['bath:3','food:1','tower:1','care:1','drum:0','play:0','circle:0']),(810,1080,0,['bath:1','food:2','tower:2','care:2','drum:1','line:0','play:1']),(1080,740,1,['bath:2','food:3','tower:0','care:0','sky:0','toy:0','circle:0']),(844,390,0,['bath:0','food:4','tower:2','care:1','drum:0','line:0','toy:0','wait:0'])]
+JOBS=[(390,760,0,['bath:0','food:0','tower:0','care:0','sky:0','bye:0','wait:0','house:0']),(390,760,0,['bath:3','food:1','tower:1','care:1','drum:0','play:0','circle:0','doc:0']),(810,1080,0,['bath:1','food:2','tower:2','care:2','drum:1','line:0','play:1','house:0','doc:1']),(1080,740,1,['bath:2','food:3','tower:0','care:0','sky:0','toy:0','circle:0','feel:0','doc:2']),(844,390,0,['bath:0','food:4','tower:2','care:1','drum:0','line:0','toy:0','wait:0','house:0','feel:1','doc:3'])]
 SCHOOL=('bye','line','wait','circle','toy','play')
 def one(a):
  w,h,calm,games=a
  with sync_playwright() as p:
   g=p.chromium.launch().new_page(viewport={'width':w,'height':h},reduced_motion='reduce' if calm else 'no-preference');er=[];g.on('pageerror',lambda e:er.append(str(e)));g.goto('http://localhost:8192/kind-hands/');g.wait_for_timeout(500);k=Kid(g);k.rush()
   for q in games:
-   n,v=q.split(':');k.jump(n,int(v))
+   n,v=q.split(':');g.evaluate('homeReset()');k.jump(n,int(v))
    # nothing a child needs to touch may be off the screen
    x=k.hint();assert not x or 0<=x['a'][0]<=w and 0<=x['a'][1]<=h,(q,x)
-   assert k.play(n,60)==('hall' if n in SCHOOL else 'village'),q
+   assert k.play(n,60)==('hall' if n in SCHOOL else {'house':'bed','feel':'house'}.get(n,'village')),q
   assert not er,er
  return f'{w}x{h} ok: '+' '.join(games)
 if __name__=='__main__':

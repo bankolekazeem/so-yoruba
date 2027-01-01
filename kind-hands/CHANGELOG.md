@@ -1,5 +1,16 @@
 # Kind hands
 
+## 0.04 (December 31, 2026)
+The biggest version so far, with ideas from the best apps for small children and our own characters, art and words.
+- A play house with four rooms. Pick up anyone and put them in the bath, on the sofa, at the table or in bed
+- Cook dinner: choose the food, stir, clap while it cooks, then feed everyone. Each friend has foods they love and one they say no to, and hot pepper needs water
+- A baby who sometimes cries and is only happy with gentle hands
+- A feelings mirror: mad, sad, happy, scared and tired, each with something that helps, and a new song for feeling mad
+- The doctor: hear the heart, open wide, one little pinch with hands home, and a sticker
+- A garden that grows from one day to the next and never dries out
+- A parrot that copies the last word it heard, frogs that sing, and a shy snail
+- After dinner and a bath the evening comes, and the house ends the day in bed
+
 ## 0.03 (December 31, 2026)
 A spoken voice, and a school in the village. English only for now.
 - A clear English voice says every line and names what is touched. Parents choose American, British or off. A parent's own recording is always used in its place

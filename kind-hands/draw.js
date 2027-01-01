@@ -57,7 +57,7 @@ const partyHat=(k=0)=>{fp('M-24 -38L0 -92L24 -38Q0 -46 -24 -38Z',COL[k%6]);sp('M
 // ---------- people ----------
 const SKIN=['#8d5334','#6f3f28','#a9693f'],PRINT=['plain','dots','zig','leaf'];
 const LOOKS={me:{skin:'#8d5334',hair:'fade',shirt:'#2f8fe8',print:'zig',low:'#2c3470'},ada:{skin:'#7a4529',hair:'puffs',shirt:'#ff7a45',print:'dots',low:'#ff7a45',dress:1},tobi:{skin:'#a3653d',hair:'fro',shirt:'#2fb573',print:'leaf',low:'#7b4a2c',specs:1},mama:{skin:'#7d4a2e',hair:'gele',shirt:'#c02b86',print:'leaf',low:'#c02b86',dress:1,old:1}};
-class Actor{constructor(o){Object.assign(this,{x:0,y:0,s:1,f:1,mood:'happy',look:{x:0,y:0},t:Math.random()*9,bl:rnd(1,4),L:{a:12,b:12},tg:{a:12,b:12},sq:0,sv:0,jy:0,jv:0,walk:0,rot:0,legs:[0,0],wear:null,kind:'me',vis:1},o)}
+class Actor{constructor(o){Object.assign(this,{x:0,y:0,s:1,f:1,mood:'happy',look:{x:0,y:0},t:Math.random()*9,bl:rnd(1,4),L:{a:12,b:12},tg:{a:12,b:12},sq:0,sv:0,jy:0,jv:0,walk:0,rot:0,legs:[0,0],wear:null,kind:'me',vis:1,red:0},o)}
  pose(a,b=a){this.tg.a=a;this.tg.b=b;return this}
  hop(v=420){if(this.jy==0)this.jv=v;return this}
  squash(v=5){this.sv+=v;return this}
@@ -91,7 +91,7 @@ function personHead(p,lk,o){const sk=lk.skin,W2=p.wear;{const H=lk.hair,hc='#221
   if(H=='twists')for(let i=-3;i<=3;i++){at2(i*13,-46+Math.abs(i)*4,()=>{rr(-6.5,-22,13,30,6.5,hc);ci(0,-20,3,'#ffbe2e')},i*.2)}
   if(H=='twists')fp('M-47 -8Q-50 -54 0 -54T47 -8Q36 -30 0 -33T-47 -8Z',hc);
   if(H=='gele'){fp('M-50 -12Q-82 -52 -46 -82Q-20 -102 8 -84Q48 -112 72 -74Q84 -38 50 -12Q0 -44 -50 -12Z','#e33b94');sp('M-44 -22Q-58 -56 -22 -80M-22 -34Q-28 -66 10 -82M12 -38Q16 -70 56 -82M34 -26Q54 -40 64 -66','#ffbe2e',4.5)}
-  for(const s of[-1,1])el(s*31,15,9,6,'#ff5f6b45');
+  for(const s of[-1,1])el(s*31,15,9,6,'#ff5f6b45');if(p.red>0){c.globalAlpha=p.red*.55;c.fillStyle='#ff2d2d';c.beginPath();c.moveTo(-47,-6);c.bezierCurveTo(-46,-38,46,-38,47,-6);c.bezierCurveTo(48,30,26,42,0,42);c.bezierCurveTo(-26,42,-48,30,-47,-6);c.fill();c.globalAlpha=1}
   const m=p.mood;if(H!='gele'){for(const s of[-1,1]){const y=m=='wow'||m=='ahh'?-27:m=='sad'?-21:-22;ln([[s*12,y-(m=='sad'?5:m=='cross'?-5:0)],[s*27,y+(m=='sad'?2:m=='cross'?-3:1)]],hc,4)}}
   at2(p.look.x*3,p.look.y*2,()=>{eyes(m,p.look,p.t,{blink:p.bl<0,skin:sk});el(0,8,5.5,3.8,dk(sk,.2));mouth(m,p.t)});if(m=='in'||m=='chew')for(const s of[-1,1])el(s*31,17,13,11,lt(sk,.12));
   if(lk.old)for(const s of[-1,1])qd([s*36,-2],[s*41,1],[s*38,6],dk(sk,.25),2);

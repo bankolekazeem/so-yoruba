@@ -10,10 +10,10 @@ const nap=s=>new Promise(r=>jobs.push({o:0,to:{},d:s,w:0,t:0,r})),after=(s,f)=>{
 const runJobs=d=>{const end=[];for(const j of jobs){if(j.w>0){j.w-=d;continue}if(!j.from){j.from={};for(const k in j.to)j.from[k]=j.o[k]}j.t+=d;const k=clamp(j.t/j.d),e=j.e?j.e(k):k;for(const q in j.to)j.o[q]=mix(j.from[q],j.to[q],e);if(k>=1){j.done=1;end.push(j)}}jobs=jobs.filter(j=>!j.done);end.forEach(j=>j.r())};
 // say a phrase in a parent's voice and show it. With no recording the words stay up long enough for a parent to read them out
 let capT=0;const caption=(t,s=2.4)=>{$('line').textContent=t;capT=s};
-let lineOn=0,named='',namedAt=-9;
-const say=(id,extra='')=>{const k=lang+'_'+id,q=spoken(k),me=ticket,n=++lineOn;caption(words(k)+extra,q?6:2.4);return q?new Promise(r=>play(q,8000,q.startsWith('data:audio/mpeg;base64,')&&q.slice(23)==talk[accent]?.[id]?RATE[id]||1:1).then(()=>{if(n==lineOn)lineOn=0;if(me==ticket){capT=n==lineOn||!lineOn?Math.min(capT,.7):capT;r()}})):nap(1.2).then(()=>{if(n==lineOn)lineOn=0})};
+let heard='',lineOn=0,named='',namedAt=-9;
+const say=(id,extra='')=>{heard=id;const k=lang+'_'+id,q=spoken(k),me=ticket,n=++lineOn;caption(words(k)+extra,q?6:2.4);return q?new Promise(r=>play(q,8000,q.startsWith('data:audio/mpeg;base64,')&&q.slice(23)==talk[accent]?.[id]?RATE[id]||1:1).then(()=>{if(n==lineOn)lineOn=0;if(me==ticket){capT=n==lineOn||!lineOn?Math.min(capT,.7):capT;r()}})):nap(1.2).then(()=>{if(n==lineOn)lineOn=0})};
 // name the thing that was touched. It never talks over a helping line, and the same word is not repeated straight away
-const nameIt=id=>{const k=lang+'_'+id,q=spoken(k);if(!q||lineOn||swap||named==id&&now-namedAt<1.6)return;named=id;namedAt=now;caption(words(k),1.6);play(q)};
+const nameIt=id=>{const k=lang+'_'+id,q=spoken(k);if(!q||lineOn||swap||named==id&&now-namedAt<1.6)return;named=heard=id;namedAt=now;caption(words(k),1.6);play(q)};
 const NAMES={ada:'friend',tobi:'friend',me:'hello'},nameOf=a=>nameIt(NAMES[a.kind]||a.kind);
 // ---------- sparkles ----------
 const spark=(x,y,k,n=6,o={})=>{if(RM)n=Math.ceil(n/3);if(bits.length>260)n=Math.min(n,2);for(let i=0;i<n;i++){const a=o.dir??rnd(0,TAU),v=rnd(.4,1)*(o.v??170);bits.push({x:x+rnd(-1,1)*(o.sp||6),y:y+rnd(-1,1)*(o.sp||6),vx:cos(a)*v+(o.vx||0),vy:sin(a)*v+(o.vy??-70),g:o.g??(k=='heart'||k=='note'||k=='bub'||k=='z'?-30:420),k,s:rnd(.6,1.15)*(o.s||1),r:rnd(-.5,.5),vr:rnd(-4,4)*(k=='heart'||k=='note'?.15:1),f:o.f||(k=='heart'?any(['#ff4f7b','#ff7fa5','#ffb3c7','#e0325f']):any(COL)),t:0,d:rnd(.7,1.15)*(o.d||1)})}};
@@ -51,7 +51,7 @@ function draw(){const k=DPR*S;c.setTransform(k,0,0,k,0,0);scene.draw();drawBits(
 // hearts at the top show how much of a game is done
 const hearts=(n,of)=>{const y=40/S,g=Math.min(44,(W-150/S)/of),x=W-34-g*(of-.5);rr(x-g*.5-8,y-27,g*of+16,54,27,'#ffffffb8');for(let i=0;i<of;i++)heart(x+i*g,y,i<n?.52+(i==n-1?.08*sin(now*5):0):.44,i<n?'#ff4f7b':'#2a1a3e30')};
 // ---------- what is remembered on this device: the day, the garden and the dressing up box ----------
-const world=(()=>{let w={};try{w=JSON.parse(ls.get('world')||'{}')||{}}catch{}const n=(v,d,m)=>Number.isFinite(v)?clamp(Math.floor(v),0,m):d;return{day:n(w.day,1,9999)||1,flowers:n(w.flowers,0,60),hats:n(w.hats,3,WEARS.length),wear:{hat:WEAR[w.wear?.hat]?.[0]=='hat'?w.wear.hat:null,eyes:WEAR[w.wear?.eyes]?.[0]=='eyes'?w.wear.eyes:null,back:WEAR[w.wear?.back]?.[0]=='back'?w.wear.back:null},hair:n(w.hair,0,3),shirt:n(w.shirt,1,5),skin:n(w.skin,0,3),turns:w.turns&&typeof w.turns=='object'?w.turns:{}}})();
+const world=(()=>{let w={};try{w=JSON.parse(ls.get('world')||'{}')||{}}catch{}const n=(v,d,m)=>Number.isFinite(v)?clamp(Math.floor(v),0,m):d;return{day:n(w.day,1,9999)||1,flowers:n(w.flowers,0,60),hats:n(w.hats,3,WEARS.length),wear:{hat:WEAR[w.wear?.hat]?.[0]=='hat'?w.wear.hat:null,eyes:WEAR[w.wear?.eyes]?.[0]=='eyes'?w.wear.eyes:null,back:WEAR[w.wear?.back]?.[0]=='back'?w.wear.back:null},hair:n(w.hair,0,3),shirt:n(w.shirt,1,5),skin:n(w.skin,0,3),garden:{s:n(w.garden?.s,0,3),d:n(w.garden?.d,0,9999),w:n(w.garden?.w,0,1)},turns:w.turns&&typeof w.turns=='object'?w.turns:{}}})();
 const saveWorld=()=>ls.set('world',JSON.stringify(world));
 const HAIR=['fade','twists','braids','fro'],SHADE=['#8d5334','#6f3f28','#a9693f','#c68a5c'];
 const hero=o=>new Actor({kind:'me',wear:world.wear,style:{hair:HAIR[world.hair],shirt:COL[world.shirt],skin:SHADE[world.skin],print:PRINT[1+world.shirt%3]},...o});
