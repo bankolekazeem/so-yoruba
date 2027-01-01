@@ -1,12 +1,27 @@
 // Kind hands, part 1: words, saved recordings and sound
 const $=i=>document.getElementById(i),esc=s=>s.replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
-// ---------- words: [English, Yoruba, note for parents, not used right now] ----------
+// ---------- words: [English, Yoruba, note for parents, group]. Group 1 is not used right now, 2 is what the voice says to help, 3 is the name of a thing ----------
 // words that are not used right now stay in the list, so recordings already made for them are never lost
 const X={
 stop:['Stop!','Dúró!','the drum party'],gentle:['Gently','Jẹ́jẹ́','washing and hugging'],in:['Breathe in','Mí sínú','the balloon ride'],out:['Breathe out','Mí síta','the balloon ride'],
 thanks:['Thank you','Ẹ ṣé','sharing food'],fault:["Sorry, that was me",'Ẹ má bínú','the fallen tower'],comfort:["Sorry you're hurt",'Ẹ pẹ̀lẹ́','helping someone who is hurt'],kare:['Well done!','Káre!','the cheer'],
 song:['','','played at the party, up to 25 seconds'],
 help:['Please help me','Ẹ jọ̀ọ́, ẹ ràn mí lọ́wọ́','',1],no:["No, I don't want that",'Rárá, mi ò fẹ́','',1],s_toy:['My friend took my toy!','','',1],s_wild:["I'm so excited!",'','',1],s_blocks:['Oh no, the blocks fell!','','',1]};
+const LINES={who:'Who needs help?',wash:"Let's wash off the mud",rinse:'Now rinse the bubbles',clean:'All clean!',play:'Play the drums!',dance:'Dance!',stars:'Touch the stars',cut:'Cut it so everyone gets some',share:'Share it with everyone',guest:'Look, another friend!',fell:'Oh no, it fell down!',sorry:"Let's say sorry",build:"Let's build it again",wipe:'Wipe it clean',pull:'Pull it out',ice:'Cold ice helps',bless:'Bless you!',tea:'Some warm tea',bandage:'Put on a bandage',hug:'A gentle hug',better:'All better!',party:"Let's go to the party!",open:'Open the present',sleepy:'Time for bed',blanket:'Pull up the blanket',lamp:'Turn off the light',night:'Good night',hello:'Hello!',
+// at school
+school:"Let's go to school!",byeq:'How shall we say goodbye?',bye:'Bye bye! See you after school!',wave:"Let's wave!",five:'High five!',bighug:'A big hug!',morning:'Good morning! Welcome to school!',
+lineup:"Let's line up",step:'Step forward',room:'Give your friend some room',urge:'My hands want to touch!',home:'Hands home!',tummy:'Put your hands on your tummy',waited:'You waited. Well done!',
+copy:'Circle time! Copy me!',clap:'Clap, clap, clap!',knees:'Tap your knees!',high:'Hands up high!',
+want:'I want that bus!',what:'What can I do?',turn:'Can I have a turn, please?',soon:"Yes, when I'm done",wait:'I can play while I wait',yours:'Your turn!',teacher:'Teacher, can you help us?',turns:"Let's take turns",line1:"Let's wait for a turn on the slide",theirs:"It's my friend's turn",notyet:"Not yet. It's my friend's turn",mine:"Now it's my turn!",waitclap:"Let's clap while we wait",waitcount:"Let's count while we wait",waitsing:"Let's sing while we wait",n1:'One',n2:'Two',n3:'Three',n4:'Four',n5:'Five',swap:'Do you want to swap?',swapyes:"Okay, let's swap!",myturn:'Can I have a turn?',
+playtime:'Time to play!',hugq:'Can I have a hug?',yes:'Yes, please!',nothanks:'No, thank you',okay:"That's okay!",playq:'Can I play too?',come:'Yes, come and play!',
+// questions for the child, and what comes back after a pause
+q_hands:'Where do your hands go?',a_hands:'On your tummy! Hands home!',q_turn:'What can you say when you want a turn?',a_turn:'Good talking! Can I have a turn, please?',q_wait:'What can you do while you wait?',a_wait:'Clap, or count, or sing a song!',q_no:'Your friend says no to a hug. What can you do?',a_no:'Say okay, and give a wave!',q_feel:'How do you feel today?',a_feel:'Thank you for telling me!',
+// songs, one clip for each line
+s1a:'Hands home, hands home, one, two!',s1b:"Hands on my tummy, that's what I do!",s2a:"Want a turn? Here's what to do:",s2b:'Ask, and wait, and then play too!',s4a:'Waiting, waiting, one, two, three,',s4b:'Soon it will be a turn for me!',s3a:'Stop, stop, hands go low.',s3b:'Breathe in big, and breathe out slow.',s3c:'Soft hands, kind hands, here we go,',s3d:'Kind hands help my friends, you know!'};
+const THINGS={goat:'Goat',ijapa:'Tortoise',dog:'Dog',hen:'Hen',chick:'Chick',egg:'Egg',fish:'Fish',frog:'Frog',bird:'Bird',owl:'Owl',mama:'Grandma',friend:'Friend',tree:'Tree',mango:'Mango',flower:'Flowers',sun:'Sun',moon:'Moon',rain:'Rain',rainbow:'Rainbow',cloud:'Cloud',star:'Star',bus:'Bus',shirt:'Shirt',pants:'Pants',kite:'Kite',melon:'Watermelon',cake:'Cake',pie:'Pie',robot:'Robot',castle:'Castle',giraffe:'Giraffe',ball:'Ball',hat:'Hat',shades:'Sunglasses',glasses:'Glasses',phones:'Headphones',crown:'Crown',cape:'Cape',hair:'Hair',drum:'Drum',blocks:'Blocks',slide:'Slide',bell:'Bell'};
+for(const k in LINES)X[k]=[LINES[k],'','',2];for(const k in THINGS)X[k]=[THINGS[k],'','',3];
+// words that are different in British English
+const GB={bandage:'Put on a plaster',pants:'Trousers'};
 const LG=['en','yo'],ORIG={};for(const k in X)LG.forEach((l,i)=>ORIG[l+'_'+k]=X[k][i]);
 const text={...ORIG};
 // ---------- saved recordings, in this game's own storage. Never rename it. ----------
@@ -55,6 +70,15 @@ setInterval(()=>{const m=SONGS[want];if(!m||quiet||!ac||ac.state!='running'||doc
   at++;nx+=sp*(at%2?1.08:.92)}},50);
 const duck=v=>{try{band.gain.setTargetAtTime(v,ac.currentTime,.1)}catch{}};
 // recordings play through the same sound system as everything else, because an iPhone blocks a separate player that no finger started
-let voiceOn=null,voiceN=0;const hush=()=>{voiceN++;const v=voiceOn;voiceOn=null;try{v?.stop()}catch{}};
-const play=(src,max=8000)=>new Promise(async r=>{hush();const me=voiceN;let x;const d=()=>{clearTimeout(x);if(me==voiceN){voiceOn=null;duck(.55)}r()};x=setTimeout(d,max);
- try{const A=AC(),b=atob(src.split(',')[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);const q=await A.decodeAudioData(u.buffer);if(me!=voiceN)return d();const s=A.createBufferSource();s.buffer=q;s.connect(A.destination);s.onended=d;voiceOn=s;duck(.12);s.start()}catch{d()}});
+let voiceOn=null,voiceN=0,songStop=null;const hush=()=>{songStop?.();voiceN++;const v=voiceOn;voiceOn=null;try{v?.stop()}catch{}};
+const play=(src,max=8000,rate=1)=>new Promise(async r=>{hush();const me=voiceN;let x;const d=()=>{clearTimeout(x);if(me==voiceN){voiceOn=null;duck(.55)}r()};x=setTimeout(d,max);
+ try{const A=AC(),b=atob(src.split(',')[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);const q=await A.decodeAudioData(u.buffer);if(me!=voiceN)return d();const s=A.createBufferSource();s.buffer=q;s.playbackRate.value=rate;s.connect(A.destination);s.onended=d;voiceOn=s;duck(.12);s.start()}catch{d()}});
+// ---------- the spoken voice: clear English clips, American or British. A parent's own recording always comes first ----------
+let accent=['us','gb','off'].includes(ls.get('voice'))?ls.get('voice'):'us',talk={};
+const words=k=>accent=='gb'&&text[k]==ORIG[k]&&k.startsWith('en_')&&GB[k.slice(3)]||text[k];
+const loadVoice=async()=>{const a=accent;if(a=='off'||talk[a])return;try{const r=await fetch(`voice-${a}.json`);if(r.ok)talk[a]=await r.json()}catch{}};
+// the voice stays quiet for a phrase whose words a parent has changed, because it would say the old words
+const spoken=k=>{const q=pick(k);if(q)return clips[q];const v=text[k]==ORIG[k]&&talk[accent]?.[k.slice(3)];return v?'data:audio/mpeg;base64,'+v:null};
+// one voice plays every part, so friends sound a little lighter and the teacher and the tortoise a little deeper. A parent's recording is never changed
+const RATE={};for(const k of 'soon swapyes yours myturn yes nothanks come'.split(' '))RATE[k]=1.09;for(const k of 'morning lineup copy turns guest'.split(' '))RATE[k]=.95;for(const k in X)if(/^en_[qa]_/.test(k)||/^[qa]_/.test(k))RATE[k.replace('en_','')]=.94;
+loadVoice();

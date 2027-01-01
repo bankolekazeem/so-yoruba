@@ -71,12 +71,12 @@ function person(p){const o=LOOKS[p.kind]||LOOKS.me,lk={...o,...p.style},sk=lk.sk
  // legs
  for(const[i,s]of[[0,-1],[1,1]]){const sw=w*s*.5,lf=(p.legs[i]||0),hx=s*13,fx=hx+sin(sw)*34+s*lf*.25,fy=-6-Math.max(0,w*s)*9-lf;qd([hx,-58],[hx+(fx-hx)*.3+s*lf*.35,-34-lf*.4],[fx,fy-4],lk.dress?sk:lk.low,17);el(fx+5,fy,14,8,dk(lk.shirt,.45));el(fx+5,fy+3,14,4,'#fff')}
  // far arm is drawn first, near arm last
- const arm=(s,a)=>{const r=a*PI/180,sx=s*25,sy=-106,hx=sx+s*sin(r)*52,hy=sy+cos(r)*52,bx=sx+s*(sin(r)*26+cos(r)*9),by=sy+cos(r)*26+sin(r)*10*(a>90?-.2:1);qd([sx,sy],[bx,by],[hx,hy],sk,14);const mx=sx+(hx-sx)*.36,my=sy+(hy-sy)*.36;qd([sx,sy],[sx+(bx-sx)*.5,sy+(by-sy)*.5],[mx,my],dk(lk.shirt,.08),19);ci(hx,hy,10,lt(sk,.1));return[hx,hy]};
- if(!p.front)p.hands=[arm(-1,p.L.a),arm(1,p.L.b)];
+ const arm=(s,a)=>{const r=a*PI/180,sx=s*25,sy=-106,Q=p.home||0,hx=mix(sx+s*sin(r)*52,s*9,Q),hy=mix(sy+cos(r)*52,-79,Q),bx=mix(sx+s*(sin(r)*26+cos(r)*9),s*47,Q),by=mix(sy+cos(r)*26+sin(r)*10*(a>90?-.2:1),-80,Q);qd([sx,sy],[bx,by],[hx,hy],sk,14);const mx=sx+(hx-sx)*.36,my=sy+(hy-sy)*.36;qd([sx,sy],[sx+(bx-sx)*.5,sy+(by-sy)*.5],[mx,my],dk(lk.shirt,.08),19);ci(hx,hy,10,lt(sk,.1));return[hx,hy]};
+ const fr=p.front||p.home>.2;if(!fr)p.hands=[arm(-1,p.L.a),arm(1,p.L.b)];
  // body
  c.save();c.beginPath();if(lk.dress){c.moveTo(-23,-122);c.quadraticCurveTo(0,-128,23,-122);c.quadraticCurveTo(34,-80,lk.old?40:46,lk.old?-14:-34);c.quadraticCurveTo(0,lk.old?-4:-22,lk.old?-40:-46,lk.old?-14:-34);c.quadraticCurveTo(-34,-80,-23,-122)}else c.roundRect(-30,-124,60,74,[22,22,14,14]);c.fillStyle=lg(-124,-30,lt(lk.shirt,.16),dk(lk.shirt,.12));c.fill();c.clip();at2(0,-120,()=>prints(lk.print,lk.shirt,52,116));if(lk.old)rr(-50,-34,100,8,0,'#ffbe2e');c.restore();
  if(!lk.dress)rr(-26,-60,52,16,8,lk.low);el(0,-121,13,7,dk(sk,.12));
- if(p.front)p.hands=[arm(-1,p.L.a),arm(1,p.L.b)];
+ if(fr)p.hands=[arm(-1,p.L.a),arm(1,p.L.b)];
  // head
  if(p.noHead)return;at2(0,-158,()=>personHead(p,lk,o))}
 function personHead(p,lk,o){const sk=lk.skin,W2=p.wear;{const H=lk.hair,hc='#22142c';

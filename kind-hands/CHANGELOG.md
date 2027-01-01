@@ -1,5 +1,17 @@
 # Kind hands
 
+## 0.03 (December 31, 2026)
+A spoken voice, and a school in the village. English only for now.
+- A clear English voice says every line and names what is touched. Parents choose American, British or off. A parent's own recording is always used in its place
+- The voice was made ahead of time with Kokoro-82M (Apache 2.0) and is saved with the game, so nothing is sent anywhere and it works offline
+- School: a goodbye at the gate, then lining up, waiting for a turn on the slide, wanting a toy someone has, circle time, and asking before a hug. Three make one school day, and the next day starts with the others
+- The same three steps every time: Stop. Hands home. Ask. Hands home only works when no finger is touching the screen
+- Waiting is something to do: clap, count or sing while a friend has a turn. Each wait is a little longer, and touching the slide early does not make it shorter
+- A friend may say no to a hug, and that is okay
+- The tortoise asks a question, waits for an answer, then talks back
+- Four short songs of our own, said in time with the music
+- Parents mode has the words to use at home and school
+
 ## 0.02 (December 31, 2026)
 Rebuilt as one living village in place of a menu of games. English only for now.
 - Walk through the village and help three friends. Each one you help follows you and flowers grow, and the flowers stay for next time
