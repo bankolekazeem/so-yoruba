@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Count and splash</title>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Count and splash"><meta name="theme-color" content="#14467a">
+<style>
+@font-face{font-family:Andika;font-weight:400;src:url(../andika-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF}
+@font-face{font-family:Andika;font-weight:700;src:url(../andika-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF}
+@font-face{font-family:Andika;font-weight:400;src:url(../andika-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02FF,U+1E00-1E9F}
+@font-face{font-family:Andika;font-weight:700;src:url(../andika-latin-ext-700-normal.woff2) format('woff2');unicode-range:U+0100-02FF,U+1E00-1E9F}
+@font-face{font-family:Andika;font-weight:400;src:url(../andika-vietnamese-400-normal.woff2) format('woff2');unicode-range:U+0300-0301,U+0323,U+1EA0-1EF9}
+@font-face{font-family:Andika;font-weight:700;src:url(../andika-vietnamese-700-normal.woff2) format('woff2');unicode-range:U+0300-0301,U+0323,U+1EA0-1EF9}
+:root{color-scheme:light;--bg:#14467a;--deep:#0c2f57;--sun:#ffc93c;--dark:#14243d;--soft:#e3eefa}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:#fff;font:17px/1.5 Andika,Verdana,sans-serif;overflow-x:clip;min-height:100vh;touch-action:manipulation;-webkit-touch-callout:none}
+header,main{max-width:900px;margin:auto;padding:0 16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:14px;min-height:68px}
+h1{white-space:nowrap;font-size:clamp(24px,6.2vw,32px);line-height:1.2;margin:0}
+button,.file{font:700 17px/1.2 Andika,Verdana,sans-serif;min-height:48px;border:0;border-radius:16px;padding:8px 16px;cursor:pointer;color:var(--dark);background:#fff;-webkit-user-select:none;user-select:none}
+button:focus-visible,.file:focus-within,.ring:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+#parent{background:var(--deep);color:#fff;font-size:15px}
+#game{display:flex;flex-direction:column;height:calc(100vh - 76px);height:calc(100dvh - 76px);min-height:300px;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+#home{width:64px;height:56px;padding:8px;background:var(--deep);color:#fff;order:-1}#home svg{width:36px;height:36px;display:block;margin:auto}
+#goal{display:flex;gap:4px;margin-left:auto}#goal svg{width:38px;height:36px;color:#0c2f57;transition:transform .3s}#goal .on{color:#ffc93c;transform:scale(1.15)}
+#menu{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(0,1fr);gap:14px;padding-top:6px}
+.card{border-radius:28px;padding:8px;width:100%;display:flex;flex-direction:column;min-height:0;overflow:hidden}.card svg{overflow:visible;flex:1;min-height:0;width:100%;pointer-events:none}
+.card b{position:relative;font-size:clamp(22px,5.4vw,36px);line-height:1.25;padding:4px 0 2px;width:100%}.card:active{transform:scale(.97)}
+#stage{flex:1;min-height:0;position:relative;border-radius:28px;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;isolation:isolate}#stage svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#line{text-align:center;font-size:clamp(24px,6vw,38px);font-weight:700;color:var(--sun);line-height:1.3;margin:0;pointer-events:none}#line:empty{display:none}
+#stage:not([hidden])~#line{position:absolute;left:0;right:0;top:88px;z-index:2;width:max-content;max-width:86vw;margin:auto;background:#fff;color:var(--dark);padding:4px 24px;border-radius:24px}
+#real{text-align:center;font-size:19px;line-height:1.35;margin:10px auto;max-width:38ch}
+#after{display:flex;justify-content:center;gap:18px}#after button{width:120px;height:76px;background:var(--sun)}#after svg{width:44px;height:44px}
+.mv{transition:transform .7s ease-in-out}.quick{transition:transform .2s ease-out}.eyes{transition:transform .12s}
+.hopping{animation:hop .4s infinite alternate ease-out}@keyframes hop{to{transform:translateY(-14px)}}
+.hop1{animation:hop1 .4s ease-out}@keyframes hop1{40%{transform:translateY(-24px)}}.shake{animation:shake .45s}@keyframes shake{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+#stage.low~#line{top:auto!important;bottom:max(26px,env(safe-area-inset-bottom))}#stage.high~#line{top:84px}
+#panel{background:#fff;color:var(--dark);border-radius:26px;margin:16px auto 32px;padding:20px 16px;max-width:868px;width:calc(100% - 32px)}
+#panel h2{margin:0 0 6px;font-size:26px;line-height:1.2}#panel h3{margin:18px 0 6px;font-size:20px}#panel p{margin:0 0 12px;max-width:65ch}
+#msg{font-weight:700;color:#a3151c;position:sticky;top:0;background:#fff}
+.box{background:var(--soft);border-radius:18px;padding:12px 14px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.box small{width:100%;font-size:15px}
+#panel button,.file{background:var(--soft);font-size:15px;padding:8px 12px;display:inline-flex;align-items:center}#panel .box button,.box .file{background:#fff}
+#panel [aria-pressed=true]{background:var(--bg)!important;color:#fff}#panel .main{background:var(--sun)!important}#panel .live{background:#c01f27!important;color:#fff}
+#panel input:not([type=file]){font:700 20px/1.4 Andika,Verdana,sans-serif;padding:9px 12px;border:2px solid var(--bg);border-radius:12px;color:var(--dark);background:#fff;width:100%;max-width:420px}
+.file{position:relative}.file input{position:absolute;opacity:0;width:1px;height:1px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:2px solid var(--soft);padding:10px 0}.row span{flex:1 1 190px}.row span b{font-size:20px}.row small{display:block;font-size:14px}
+.ed div{display:flex;gap:8px;flex-wrap:wrap;width:100%}
+@media(max-width:560px){#menu{gap:10px}.card{padding:5px;border-radius:22px}#goal svg{width:31px}}
+@media(orientation:landscape){#menu{grid-template-columns:repeat(2,minmax(0,1fr))}.card b{position:relative;font-size:clamp(18px,3vw,32px)}#game:has(#after:not([hidden])){height:calc(100vh - 76px)}}
+@media(max-height:480px){header{min-height:52px;padding-top:6px}#game{height:calc(100vh - 62px)}#real{font-size:15px;margin:4px auto}#after button{height:52px}#after svg{width:30px;height:30px}#stage:not([hidden])~#line{top:66px;font-size:20px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<header><h1 id="title">Count and splash</h1><button id="home" aria-label="Home" hidden><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 20L20 6L35 20M10 17V34H30V17" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div id="goal" aria-hidden="true" hidden></div><button id="parent">Hold for parents</button></header>
+<main id="game"><div id="menu"></div><div id="stage" hidden></div><p id="line" aria-live="polite"></p><p id="real" hidden></p>
+<div id="after" hidden><button id="again" aria-label="Play again"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M32 20A12 12 0 1 1 27 10" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="M24 3L35 10L24 17Z" fill="currentColor"/></svg></button><button id="out" aria-label="Home"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 20L20 6L35 20M10 17V34H30V17" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></main>
+<section id="panel" hidden><h2>For parents</h2>
+<p>Play it together and count out loud with your child. Every game ends by itself. Record each word in your own voice. Anything without a recording has only a sound, so you can say it yourself. Recordings stay on this device.</p>
+<p>In the water game, ask “What will happen?” before each drop. Your child can tap the duck to guess that it floats, or the crab to guess that it sinks. A guess is never needed and never wrong.</p>
+<p id="msg" role="status"></p>
+<div class="box"><b>Language:</b><button data-lang="en">English</button><button data-lang="yo">Yorùbá</button><button id="done" class="main">Back to the game</button></div>
+<div class="box"><b>Count up to:</b><button data-top="3">3</button><button data-top="5">5</button></div>
+<div class="box"><b>Recording now:</b><button data-voice="d">Dad</button><button data-voice="m">Mom</button></div>
+<div id="rows"></div>
+<div class="box"><b>Move voices to another device</b><small>Tap Send voices here, then Get voices on the other device. The file is not locked, so send it only to family.</small><button id="send">Send voices</button><label class="file">Get voices<input type="file" id="get" accept=".txt,text/plain"></label></div>
+<p id="ver">Count and splash, version 0.00</p></section>
+<script src="art.js"></script>
+<script src="game.js"></script>
+</body></html>
