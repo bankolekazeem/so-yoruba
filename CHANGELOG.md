@@ -1,5 +1,25 @@
 # Sọ Yorùbá
 
+## 0.13 (December 31, 2026)
+Much more to play with, using the same words and recordings. Nothing needs recording again.
+- Home: the game opens in a small compound. Everything in it does something when tapped, and the sky follows the time of day
+- Every party has a tune, friends who dance and say their names, and a present. Whatever is inside moves into the home page and stays
+- Watch acts out all 27 everyday sentences, and ends with the party
+- Hide and seek, for animals: friends duck behind bushes, pots and baskets, and he looks for the one he hears
+- Feed me, for food: a friend says what they want, and he drags or taps it over
+- Touch, for the body: find the part he hears on a big friend, then clap together
+- Pop! starts with free popping, then asks him to listen for the one to pop. A word is no longer cut off by the next pop
+- Find it says what he touched when it is the wrong one, then helps after two misses. Words he missed come back first next time
+- Say it lets him answer as soon as the question has been asked
+- Mode buttons are pictures only. The parents page explains them
+- Fixed: tapping every picture at once won Find it
+- Fixed: with one or two words recorded, Find it asked them over and over for a full round
+- Fixed: Find it points followed him to another set
+- Fixed: Play again could be below the screen
+- Fixed: the banana picture vanished on the yellow button
+- Likely fixed, not yet checked on an iPad: the first round of Pop! could be silent, and so could a silenced iPad
+- An update of this game no longer removes the saved offline copies of the other games
+
 ## 0.12 (December 31, 2026)
 - Fixed: recording stopped at 4 seconds without saying so. It now allows 10 seconds, and says when it reached the limit
 - Fixed: Record replaced a finished clip at once. It now asks first, and Undo brings the other recording back until the game is closed
