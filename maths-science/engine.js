@@ -59,6 +59,8 @@ let pid=null,pAt=0,last=null;
 const pt=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.x)/r.width*W,y:(e.clientY-r.y)/r.height*H}};
 cv.onpointerdown=e=>{e.preventDefault();wake();if(busy||!S||(pid!=null&&performance.now()-pAt<700))return;if(pid!=null)S.up?.(last);pid=e.pointerId;pAt=performance.now();try{cv.setPointerCapture(pid)}catch{}last={...pt(e),far:0};S.touched++;S.hintAt=S.t;S.down?.(last)};
 cv.onpointermove=e=>{if(e.pointerId!=pid){if(pid==null&&S)S.look=pt(e);return}const p=pt(e);p.far=last.far+dist(p,last);p.dx=p.x-last.x;p.dy=p.y-last.y;pAt=performance.now();last=p;S.look=p;S.hintAt=S.t;S.move?.(p)};
+// iPhones and iPads let sound start when a finger lifts, not when it lands, and this must come before the game hears of the lift
+for(const k of['pointerup','touchend'])cv.addEventListener(k,()=>wake());
 cv.onpointerup=cv.onpointercancel=e=>{if(e.pointerId!=pid)return;pid=null;S.hintAt=S.t;S.up?.(last)};cv.oncontextmenu=e=>e.preventDefault();
 document.addEventListener('touchmove',e=>{if(e.target==cv)e.preventDefault()},{passive:false});
 // ---------- going from one scene to another through a closing circle ----------

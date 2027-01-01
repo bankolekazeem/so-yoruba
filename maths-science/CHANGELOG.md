@@ -1,5 +1,8 @@
 # Count and splash
 
+## 0.04 (January 1, 2027)
+- Sound and voices start with the first touch on iPhones and iPads. Before, they could stay silent until a button was pressed
+
 ## 0.03 (January 1, 2027)
 The land is twice as big, with six new games.
 - Swipe the land, or tap the yellow arrow, to reach the second half. A place now opens when the finger lifts, so a swipe never opens one by accident
