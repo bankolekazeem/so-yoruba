@@ -26,11 +26,11 @@ with sync_playwright() as p:
   P();add('ekaale');g.click('#done');assert has();g.click('[data-v=say]')
   for _ in range(3):
    ready();c=cards();assert right() in c and set(c)<={'ese','ejoo','ekaale'} and set(c)!={'ese','ejoo'},c
-   g.click(f'.card[data-id={right()}]');g.wait_for_timeout(100);g.wait_for_selector('.dance, .saying.early',timeout=9000)
+   g.click(f'.card[data-id={right()}]');g.wait_for_timeout(100);g.wait_for_function("!document.getElementById('praise').textContent||document.querySelector('.dance')",timeout=9000)
   assert g.query_selector('.dance'),'a short round must end too'
-  g.click('[data-v=animals]');assert not has() and g.get_attribute('[data-v=listen]','aria-pressed')=='true' and not g.is_visible('#scene')
+  g.click('[data-v=animals]');assert not has() and g.get_attribute('[data-v=hide]','aria-pressed')=='true' and not g.is_visible('#scene')
   P();[add(k) for k in('ekaaro','epele','mabinu','odabo','xsay','xkare','ese_s')];assert 'Say it is on in Ìwà' in g.inner_text('#missing');g.click('#done')
-  # early taps are ignored; one miss asks again, a second miss makes the right card glow
+  # taps before the question has been asked are ignored; one miss asks again, a second miss makes the right card glow
   g.evaluate('window.SLOW=1');g.click('[data-v=manners]');g.click('[data-v=say]');assert g.inner_text('#q')=='Kí la máa ń sọ?'
   r=right();w=[c for c in cards() if c!=r][0];g.click(f'.card[data-id={r}]');g.wait_for_timeout(200);assert g.inner_text('#praise')=='' and g.query_selector('.early')
   g.evaluate('window.SLOW=10');ready();g.click(f'.card[data-id={w}]');assert not g.query_selector('.glow');assert g.inner_text('#praise')==''
@@ -45,9 +45,9 @@ with sync_playwright() as p:
    while not g.query_selector('.dance'):
     ready();c=cards();r=right();assert len(c)==2 and r in c and set(c) not in BAD,c;n.append(r)
     # the question, then both cards; the everyday sentence closes the scene (only the gift one is recorded, as a shorter clip)
-    assert len(heard(0))==3,g.evaluate('L')
+    g.wait_for_function("L.filter(x=>!x[0]).length>=3",timeout=9000);assert len(heard(0))==3,g.evaluate('L')
     g.evaluate('L.length=0');old=g.inner_html('#scene');g.click(f'.card[data-id={r}]');assert 'Káre!' in g.inner_text('#praise') and g.inner_html('#scene')!=old
-    g.click(f'.card[data-id={r}]');g.wait_for_selector('.dance, .saying.early',timeout=9000)
+    g.click(f'.card[data-id={r}]');g.wait_for_function("!document.getElementById('praise').textContent||document.querySelector('.dance')",timeout=9000)
     L=heard(1);assert len(L)>=2 and (L[1]<L[0])==(r=='ese'),(r,L)
    assert len(n)==5==len(set(n)),n;seen|=set(n);g.wait_for_timeout(1500);assert g.query_selector('.dance'),'started by itself';g.click('#again')
   assert len(seen)>=6,seen

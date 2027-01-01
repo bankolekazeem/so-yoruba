@@ -14,6 +14,6 @@ with sync_playwright() as p:
  assert g.is_disabled('#prev');g.click('#next');assert now()=='eti';g.click('#prev');assert now()=='oju'
  g.evaluate("(()=>{const el=document.querySelector('.solo .card'),t=x=>new Touch({identifier:1,target:el,clientX:x,clientY:300});el.dispatchEvent(new TouchEvent('touchstart',{bubbles:true,touches:[t(600)],changedTouches:[t(600)]}));el.dispatchEvent(new TouchEvent('touchend',{bubbles:true,cancelable:true,touches:[],changedTouches:[t(300)]}))})()");assert now()=='eti','swipe failed'
  g.click('#prev');g.click('#play');g.wait_for_timeout(6500);assert now()!='oju','Play all did not move';g.click('#play');a=now();g.wait_for_timeout(5500);assert now()==a,'Stop did not stop'
- g.click('[data-v=body]');g.click('#play');g.wait_for_timeout(23000);assert now()=='owo' and g.inner_text('#play')=='Play all','did not end'
+ g.click('[data-v=body]');g.click('#play');g.wait_for_timeout(23000);assert now()=='owo' and g.get_attribute('#play','aria-label')=='Play all','did not end'
  g.click('[data-v=animals]');assert now()=='aja';g.click('[data-v=find]');assert not g.is_visible('#ctl')
  g.set_viewport_size({'width':360,'height':740});g.click('[data-v=watch]');assert g.evaluate('document.documentElement.scrollWidth')==360;assert not er,er;s.terminate();print('watch ok')
