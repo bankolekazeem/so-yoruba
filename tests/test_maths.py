@@ -3,7 +3,7 @@ from common import TMP
 from maths_play import *
 from playwright.sync_api import sync_playwright
 import json, base64
-PORT = 8193; s = serve(PORT); U = f'http://127.0.0.1:{PORT}/'
+PORT = 8198; s = serve(PORT); U = f'http://127.0.0.1:{PORT}/'
 clip = 'data:audio/wav;base64,' + base64.b64encode(open(TMP + 't.wav', 'rb').read()).decode()
 READ = """n=>new Promise(r=>{const q=indexedDB.open(n,1);q.onsuccess=()=>{const a=q.result.transaction('clips').objectStore('clips').getAllKeys();a.onsuccess=()=>{q.result.close();r(a.result)}}})"""
 OLD = """([keys,v])=>new Promise(r=>{const q=indexedDB.open('maths-science',1);q.onupgradeneeded=()=>q.result.createObjectStore('clips');q.onsuccess=()=>{const t=q.result.transaction('clips','readwrite');for(const k of keys)t.objectStore('clips').put(v,k);t.oncomplete=()=>{q.result.close();r()}}})"""
@@ -22,7 +22,7 @@ try:
         assert set(g.evaluate('Object.keys(clips)')) == {'en_n1', 'yo_n1', 'yo_n1_m', 'yo_sink', 'yo_kare'}
         # English only for now, though that device was set to Yoruba
         P(); t = g.inner_text('#panel'); assert 'ení' not in t and 'two oranges' in t and g.locator('[data-lang]').count() == 0
-        assert g.get_attribute('[data-top="5"]', 'aria-pressed') == 'true' and 'version 0.02' in t
+        assert g.get_attribute('[data-top="5"]', 'aria-pressed') == 'true' and 'version 0.03' in t
         assert 'Dad' in g.inner_text('[data-id=en_n1] small') and 'ready voice' in g.inner_text('[data-id=en_n2] small')
         # record, add a file as Mom, edit
         g.click('[data-id=en_n2] [data-a=rec]'); g.wait_for_timeout(1200); g.click('[data-id=en_n2] [data-a=rec]'); g.wait_for_timeout(900); assert 'saved' in g.inner_text('#msg'), g.inner_text('#msg')
@@ -66,8 +66,8 @@ try:
         g.set_viewport_size({'width': 360, 'height': 700}); assert g.evaluate('document.documentElement.scrollWidth') <= 360; g.click('#done')
         # opens offline, even after another game clears its saved files; the other game's files stay
         g.evaluate("caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('maths')).map(x=>caches.delete(x))))"); g.goto(M); g.wait_for_timeout(1500)
-        n = g.evaluate("caches.keys()"); assert 'maths-science-3' in n and any(x.startswith('so-yoruba') for x in n), n
-        s.shutdown(); s.server_close(); g.reload(); g.wait_for_timeout(3000); assert g.evaluate("nowName=='home'&&S.spots.length==6"), 'offline'
+        n = g.evaluate("caches.keys()"); assert 'maths-science-4' in n and any(x.startswith('so-yoruba') for x in n), n
+        s.shutdown(); s.server_close(); g.reload(); g.wait_for_timeout(3000); assert g.evaluate("nowName=='home'&&S.spots.length==12"), 'offline'
         assert g.evaluate(READ, 'so-yoruba') == before, 'Sọ Yorùbá recordings changed'; assert not er, er
 finally: s.shutdown()
 print('maths ok')
