@@ -11,7 +11,7 @@ const runJobs=d=>{const end=[];for(const j of jobs){if(j.w>0){j.w-=d;continue}if
 // say a phrase in a parent's voice and show it. With no recording the words stay up long enough for a parent to read them out
 let capT=0;const caption=(t,s=2.4)=>{$('line').textContent=t;capT=s};
 let lineOn=0,named='',namedAt=-9;
-const say=(id,extra='')=>{const k=lang+'_'+id,q=spoken(k),me=ticket,n=++lineOn;caption(words(k)+extra,q?6:2.4);return q?new Promise(r=>play(q).then(()=>{if(n==lineOn)lineOn=0;if(me==ticket){capT=n==lineOn||!lineOn?Math.min(capT,.7):capT;r()}})):nap(1.2).then(()=>{if(n==lineOn)lineOn=0})};
+const say=(id,extra='')=>{const k=lang+'_'+id,q=spoken(k),me=ticket,n=++lineOn;caption(words(k)+extra,q?6:2.4);return q?new Promise(r=>play(q,8000,q.startsWith('data:audio/mpeg;base64,')&&q.slice(23)==talk[accent]?.[id]?RATE[id]||1:1).then(()=>{if(n==lineOn)lineOn=0;if(me==ticket){capT=n==lineOn||!lineOn?Math.min(capT,.7):capT;r()}})):nap(1.2).then(()=>{if(n==lineOn)lineOn=0})};
 // name the thing that was touched. It never talks over a helping line, and the same word is not repeated straight away
 const nameIt=id=>{const k=lang+'_'+id,q=spoken(k);if(!q||lineOn||swap||named==id&&now-namedAt<1.6)return;named=id;namedAt=now;caption(words(k),1.6);play(q)};
 const NAMES={ada:'friend',tobi:'friend',me:'hello'},nameOf=a=>nameIt(NAMES[a.kind]||a.kind);

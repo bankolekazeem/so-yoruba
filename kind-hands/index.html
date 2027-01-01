@@ -42,8 +42,11 @@ summary{font-weight:700;font-size:20px;padding:12px 0;min-height:48px;cursor:poi
 <p id="msg" role="status"></p>
 <div class="box"><button id="done" class="main">Back to the game</button><b>Music:</b><button data-music="on">On</button><button data-music="off">Off</button></div>
 <div class="box"><b>Your child's name</b><small>Optional. It is shown in the game on this device only.</small><input id="name" maxlength="24" aria-label="Your child's name" autocomplete="off" autocorrect="off" spellcheck="false"><button id="saveName">Save name</button></div>
-<div class="box"><b>Spoken voice:</b><button data-accent="us">American</button><button data-accent="uk">British</button><button data-accent="off">Off</button><small>It says the helping lines and names what your child touches. Your own recording is used wherever you have made one.</small></div>
+<div class="box"><b>Spoken voice:</b><button data-accent="us">American</button><button data-accent="gb">British</button><button data-accent="off">Off</button><small>It says the helping lines and names what your child touches. Your own recording is used wherever you have made one.</small></div>
 <div class="box"><b>Recording now:</b><button data-voice="d">Dad</button><button data-voice="m">Mom</button></div>
+<details class="box"><summary>Words to use at home and school</summary><p>The school games teach the same three steps every time. Use the same words at home, and share them with the teacher, so your child hears one message everywhere.</p>
+<p><b>1. Stop.</b> Say it calmly, and hold up your own hand.<br><b>2. Hands home.</b> Hands go on their own tummy. In the game this only works when no finger is touching the screen.<br><b>3. Ask.</b> “Can I have a turn, please?” or “Can I have a hug?” If a friend says no, say “That’s okay” and wave.</p>
+<p>Remind your child before the hard moment, such as just before lining up, not only after. Practise for a minute when everyone is calm. When your child does it, say exactly what went well: “You kept your hands home in the line!”</p></details>
 <div id="rows"></div>
 <div class="box"><b>Move voices to another device</b><small>Tap Send voices here, then Get voices on the other device. The file is not locked, so send it only to family.</small><button id="send">Send voices</button><label class="file">Get voices<input type="file" id="get" accept=".txt,text/plain"></label></div>
 <p id="ver">Kind hands, version 0.03</p></section>
@@ -52,5 +55,6 @@ summary{font-weight:700;font-size:20px;padding:12px 0;min-height:48px;cursor:poi
 <script src="engine.js"></script>
 <script src="village.js"></script>
 <script src="games.js"></script>
+<script src="school.js"></script>
 <script src="parents.js"></script>
 </body></html>
