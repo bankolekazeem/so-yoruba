@@ -1,5 +1,12 @@
 # Count and splash
 
+## 0.02 (January 1, 2027)
+- A natural English voice names what the child touches: shapes, colors, fruit, animals, things in the water and places. It also counts and says the lines of every game
+- American, British or off, chosen in parents mode. It opens in American
+- A recording by Dad or Mom always plays instead of the ready-made voice
+- The voice is made ahead of time and saved with the game, so it works offline
+- Made with the Kokoro-82M speech model (Apache 2.0)
+
 ## 0.01 (January 1, 2027)
 A new game from the ground up.
 - The menu is now a land to explore, with a tortoise in a cap as host. The sun, the clouds and everyone who lives there can be tapped

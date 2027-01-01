@@ -61,7 +61,7 @@ cv.onpointerup=cv.onpointercancel=e=>{if(e.pointerId!=pid)return;pid=null;S.hint
 document.addEventListener('touchmove',e=>{if(e.target==cv)e.preventDefault()},{passive:false});
 // ---------- going from one scene to another through a closing circle ----------
 let busy=false,iris=1,SAFE=0;const MAKE={};let nowName='',nowArg;
-const enter=(name,arg)=>{S=null;pid=null;nowName=name;nowArg=arg;say0();fit();const s=scene(MAKE[name](arg));S=s;s.start?.();tune(s.music);ui(name);return s};
+const enter=(name,arg)=>{S=null;pid=null;nowName=name;nowArg=arg;say0(true);fit();const s=scene(MAKE[name](arg));S=s;s.start?.();tune(s.music);ui(name);return s};
 // the short wait lets everything the old scene was in the middle of finish first, so none of it lands in the new one
 const go=async(name,arg)=>{if(busy)return;busy=true;sfx.whoosh();const step=(a,b)=>new Promise(r=>{let t=0;swipe=dt=>{t+=dt/(calm()?.05:.38);iris=mixn(a,b,ease.io(Math.min(1,t)));if(t>=1){swipe=null;r()}}});await step(1,0);await new Promise(r=>setTimeout(r));enter(name,arg);await step(0,1);busy=false;S.hintAt=S.t};
 let swipe=null;
@@ -99,4 +99,4 @@ for(const t of Object.values(TUNES))for(const k of['lead','bass'])t[k]=t[k].matc
 let song=null,stepN=0,nextT=0;const tune=n=>{const s=TUNES[n]||null;if(s==song)return;song=s;stepN=0;nextT=0};
 const beat=()=>{if(!ac||ac.state!='running'||!song||!musicOn)return;if(nextT<ac.currentTime)nextT=ac.currentTime+.05;while(nextT<ac.currentTime+.18){const s=song,i=stepN++,w=nextT,o={when:w,bus:muBus},l=s.lead[i%s.lead.length],b=s.bass[i%s.bass.length],d=s.drum[i%s.drum.length],turn=Math.floor(i/s.lead.length)%3;
   if(l!=null&&turn<2)key(nt(l,s.root),{...o,v:.2,d:.9});else if(turn==2&&i%4==0)key(nt((i/4*2)%7+3,s.root),{...o,v:.11,d:.6});if(b!=null)tone(nt(b,s.root/4),.5,{...o,w:'triangle',v:.3});if(d=='k')tone(120,.2,{...o,to:48,v:.42});if(d=='s')noise(.05,{...o,f:6200,v:.07});nextT+=30/s.bpm}};
-const duck=on=>{if(ac&&muBus)muBus.gain.setTargetAtTime(on?.16:.5,ac.currentTime,.08)};
+const duck=on=>{if(!ac||!muBus)return;muBus.gain.setTargetAtTime(on?.12:.5,ac.currentTime,.08);fxBus.gain.setTargetAtTime(on?.45:1,ac.currentTime,.05)};
