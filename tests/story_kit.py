@@ -27,8 +27,8 @@ def read(g,each=None):
  n=g.evaluate('story.pages.length')
  for i in range(n-1):
   assert at(g)==i
-  until(g,"ready||!!page.work||!!page.tap?.tie0")
-  if g.evaluate('!ready&&!!page.tap?.tie0'):
+  until(g,"ready||!!page.work||!!page.early&&!!page.tap.tie0")
+  if g.evaluate('!ready&&!!page.early&&!!page.tap.tie0'):
    assert not g.is_visible('#next'),'the lion is not free yet'
    for t in('tie0','tie2','tie1'):tap(g,t);run(g,1500)
    until(g,'bitten==3')
