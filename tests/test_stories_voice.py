@@ -24,7 +24,7 @@ def voice(k):
    until(g,"!!page.tap.tie0")
    # a rope touched while the mouse is busy is remembered
    tap(g,'tie0');g.wait_for_timeout(1400);tap(g,'tie1');g.wait_for_timeout(150);tap(g,'tie2');g.wait_for_function('bitten==3',timeout=8000)
-  g.wait_for_function('ready',timeout=12000);assert g.evaluate('speaking')is None;t=g.evaluate("$('text').textContent");assert i==1 or t=='',t;g.click('#next')
+  g.wait_for_function('ready',timeout=12000);assert g.evaluate('speaking')is None;t=g.evaluate("$('text').textContent");assert i==1 or t=='',t;assert g.evaluate('''!scene.querySelector('[data-f$=":talk"]:not([display])')'''),('the mouth is closed after the last word',i);g.click('#next')
  g.wait_for_function("!$('ends').hidden",timeout=12000);assert g.evaluate("$('text').textContent")=='';
 go('8199',voice)
 print('stories voice ok')

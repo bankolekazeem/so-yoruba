@@ -1,5 +1,8 @@
 # Sọ Yorùbá
 
+## 0.16 (January 2, 2027)
+- Story time can now use the same family code and the same GitHub page for its own recordings. Delete our voices online clears those too, and Start a new code locks them again with the new code. Nothing else changed, and the Sọ Yorùbá recordings are not touched
+
 ## 0.15 (January 1, 2027)
 - The sound stops when Screen Time or anything else covers the game, even if the iPad does not tell the game it is covered
 - Pop! asks again for only 25 seconds without a touch, and all sound rests after 45 seconds without a touch. "Play all" in Watch may finish first. The next touch brings the sound back

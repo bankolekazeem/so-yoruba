@@ -81,7 +81,7 @@ nav button svg{display:block;width:46px;height:46px;margin:0 auto 3px;pointer-ev
 <div id="off"><small>Record on one phone and the voices show up on the other devices by themselves. Enter the family code once on this device.</small><small>This works by putting locked copies of the recordings online, in a public place on GitHub. They need your family code to play.</small><input id="code" aria-label="Family code" placeholder="Family code" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="off"><button id="join">Join</button>
 <details><summary>Make this the recording phone</summary><small>Only for the parent who set up the voices page on GitHub. Paste the GitHub key here, never anywhere else. If you already have a family code, enter it above first.</small><input id="gkey" type="password" aria-label="GitHub key" placeholder="GitHub key" autocomplete="off"><button id="sender">Turn on</button></details></div>
 <div id="on" hidden><small id="only" hidden><strong>This device only receives voices.</strong> Anything recorded here stays here. To share a recording, make it on the recording phone: Dad and Mom can both record there.</small><small>Family code: <strong id="mycode"></strong></small><button id="shareV">Share with our voices</button><button id="leave">Turn off here</button>
-<details id="wipe" hidden><summary>Delete our voices online</summary><small>This clears your family page on GitHub. Every recording stays on this phone and on your other devices.</small><small>Start a new code puts the voices back online, locked with a new code. The old code stops working for anything new.</small><small>It cannot remove copies someone already downloaded. GitHub can also keep old locked copies for a while. To remove those too, delete <a class="repo" target="_blank" rel="noopener">so-yoruba-voices on GitHub</a> yourself.</small><button id="fresh">Start a new code</button><button id="gone">Delete online voices</button>
+<details id="wipe" hidden><summary>Delete our voices online</summary><small>This clears your family page on GitHub, with the Story time voices too. Every recording stays on this phone and on your other devices.</small><small>Start a new code puts the voices back online, locked with a new code. The old code stops working for anything new.</small><small>It cannot remove copies someone already downloaded. GitHub can also keep old locked copies for a while. To remove those too, delete <a class="repo" target="_blank" rel="noopener">so-yoruba-voices on GitHub</a> yourself.</small><button id="fresh">Start a new code</button><button id="gone">Delete online voices</button>
 <div id="sure" hidden><small id="sureT" role="status"></small><button id="backup">Save a backup</button><button id="yes"></button><button id="no">Cancel</button></div></details></div>
 <div id="offer" hidden><small>This link has a different family code from the one on this device.</small><button id="useNew">Use the new code</button><button id="keepOld">Keep the old one</button></div>
 <button id="shareG">Share the game only</button>
@@ -90,7 +90,7 @@ nav button svg{display:block;width:46px;height:46px;margin:0 auto 3px;pointer-ev
 <div id="missing" class="box"></div>
 <div id="who"><b>Recording now:</b><button data-voice="d">Dad</button><button data-voice="m">Mom</button></div>
 <div id="rows"></div>
-<p id="ver">Sọ Yorùbá, version 0.15</p></section>
+<p id="ver">Sọ Yorùbá, version 0.16</p></section>
 <script>
 {
 // light from the top left on every shape: a colour becomes a soft gradient, made once and shared by all the pictures
@@ -623,7 +623,7 @@ async function replace(again){const {top,l}=await gather(),sent=js('dirty',{}),o
   const k=await mkKey(code,nl.salt),all=Object.entries(clips);for(const b in ORIG)if(label(b)!=ORIG[b])all.push(['t_'+b,label(b)]);
   let i=0;for(const [id,v] of all){stat('Locking '+ ++i+' of '+all.length+'. Keep the game open…');const f=hex(12);tree.push({path:'v/'+f,mode:'100644',type:'blob',sha:await addBlob(b64(await lock(k,v)))});nl.items[id]=f}}
  else nl.gone=1;
- const keepF=(await gh('/git/trees/'+(await gh('/git/commits/'+top)).tree.sha)).tree.filter(x=>x.path!='v'&&x.path!='list.json').map(({path,mode,type,sha})=>({path,mode,type,sha}));
+ const keepF=(await gh('/git/trees/'+(await gh('/git/commits/'+top)).tree.sha)).tree.filter(x=>x.path!='v'&&x.path!='list.json'&&x.path!='stories'&&x.path!='stories.json').map(({path,mode,type,sha})=>({path,mode,type,sha}));
  const t=await gh('/git/trees',{method:'POST',body:JSON.stringify({tree:[...keepF,...tree,{path:'list.json',mode:'100644',type:'blob',content:JSON.stringify(nl)}]})}),c=await gh('/git/commits',{method:'POST',body:JSON.stringify({message:'Start fresh',tree:t.sha,parents:[]})});
  if(await topSha()!=top)throw stop('Nothing was changed. Another phone just sent a recording. Please try again.');
  try{await gh('/git/refs/heads/main',{method:'PATCH',body:JSON.stringify({sha:c.sha,force:true})})}catch(e){throw e.status<500?e:stop('The connection dropped at the last step. The game will check by itself when you are online. Your recordings are safe on this phone.')}

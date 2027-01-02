@@ -6,7 +6,7 @@ const ell=(x,y,a,b,f,o='')=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fi
 const P=(d,f,o='')=>`<path d="${d}" fill="${f}" ${o}/>`,L=(d,c,w,o='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${o}/>`;
 const shade=(x,y,a,b=12)=>ell(x,y,a,b,'#1d3a24','opacity=".2"');
 const stops=a=>a.map(([o,c,p])=>`<stop offset="${o}" stop-color="${c}"${p==null?'':` stop-opacity="${p}"`}/>`).join('');
-const DEFS=`<defs>
+let DEFS=`<defs>
 <radialGradient id="fur" cx=".42" cy=".3" r=".8">${stops([[0,'#ffd377'],[.6,'#f8b94c'],[1,'#e79a33']])}</radialGradient>
 <linearGradient id="bodyL" x1="0" y1="0" x2="0" y2="1">${stops([[0,'#fbc45b'],[1,'#e89d37']])}</linearGradient>
 <radialGradient id="mane" cx=".5" cy=".4" r=".65">${stops([[0,'#c9652a'],[1,'#a04618']])}</radialGradient>
