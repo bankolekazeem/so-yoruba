@@ -53,7 +53,7 @@ try:
   m.up();L=g.evaluate('L');assert any(t.startswith('Gently') for t in L) and 'All better!' in L,L
   # the garden: seed, water, and nothing more until a new day; never lost, never in a hurry
   g.set_viewport_size({'width':1180,'height':820});G=lambda:g.evaluate("JSON.parse(localStorage.kh_world||'{}').garden")
-  def tend():g.evaluate("lineOn=0;day.hx=330");g.wait_for_timeout(100);g.mouse.click(118,690)
+  def tend():g.evaluate("lineOn=0;day.hx=330");g.wait_for_timeout(100);g.mouse.click(256,690)
   def until(f):
    for i in range(60):
     if f():return

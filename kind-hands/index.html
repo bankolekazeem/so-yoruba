@@ -32,7 +32,7 @@ button:focus-visible,.file:focus-within{outline:4px solid var(--sun);outline-off
 .file{position:relative}.file input{position:absolute;opacity:0;width:1px;height:1px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:2px solid var(--soft);padding:10px 0}.row span{flex:1 1 190px}.row span b{font-size:20px}.row small{display:block;font-size:14px}
 summary{font-weight:700;font-size:20px;padding:12px 0;min-height:48px;cursor:pointer}.ed div{display:flex;gap:8px;flex-wrap:wrap;width:100%}
-@media(max-height:480px){#line{top:12px}#title{top:8px;font-size:58px}}
+@media(max-height:480px){#line{top:12px;max-width:50vw}#title{top:8px;font-size:58px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <main id="game"><canvas id="cv" role="img" aria-label="A village of friends to help. Touch to play."></canvas><h1 id="title">Kind hands<small id="who"></small></h1>
@@ -50,9 +50,12 @@ summary{font-weight:700;font-size:20px;padding:12px 0;min-height:48px;cursor:poi
 <p><b>1. Stop.</b> Say it calmly, and hold up your own hand.<br><b>2. Hands home.</b> Hands go on their own tummy. In the game this only works when no finger is touching the screen.<br><b>3. Ask.</b> “Can I have a turn, please?” or “Can I have a hug?” If a friend says no, say “That’s okay” and wave.</p>
 <p>Remind your child before the hard moment, such as just before lining up, not only after. Practise for a minute when everyone is calm. When your child does it, say exactly what went well: “You kept your hands home in the line!”</p>
 <p>The mirror in the bathroom of the play house is about feelings. Away from the game, name them too: “You look mad. Hands home, and let’s breathe.” Every feeling is okay. Hitting is not.</p></details>
+<details class="box"><summary>Kind words to use every day</summary><p>At Grandma’s, at the market and with a new friend, your child picks what to say, hears it, and then the game stops so your child can say it too. The game does not listen or record then. Say it together.</p>
+<p><b>Greet first.</b> “Good morning.” Your child bows down low to greet Grandma.<br><b>Ask.</b> “Can I have some, please?”<br><b>Excuse me.</b> Then wait for the answer.<br><b>Thank you, with a reason.</b> “Thank you, Grandma. You cooked for me!”<br><b>Invite.</b> “Do you want to play?”</p>
+<p>You are the best teacher of this. Use the same words with your child and with others. If your child forgets, say the kind words yourself and give time to try again. Sharing with a brother starts with one special toy that is your child’s to keep. Your child then decides how many of the others to give, and “not right now” can be kind too. At bedtime the game asks for one kind thing from the day, and shows you one small thing to try tomorrow.</p></details>
 <div id="rows"></div>
 <div class="box"><b>Move voices to another device</b><small>Tap Send voices here, then Get voices on the other device. The file is not locked, so send it only to family.</small><button id="send">Send voices</button><label class="file">Get voices<input type="file" id="get" accept=".txt,text/plain"></label></div>
-<p id="ver">Kind hands, version 0.06</p></section>
+<p id="ver">Kind hands, version 0.07</p></section>
 <script src="base.js"></script>
 <script src="draw.js"></script>
 <script src="engine.js"></script>
@@ -60,5 +63,6 @@ summary{font-weight:700;font-size:20px;padding:12px 0;min-height:48px;cursor:poi
 <script src="games.js"></script>
 <script src="school.js"></script>
 <script src="house.js"></script>
+<script src="town.js"></script>
 <script src="parents.js"></script>
 </body></html>
