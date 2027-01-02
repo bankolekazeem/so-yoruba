@@ -1,4 +1,4 @@
-# Count and splash: the land has two halves, what was grown stays there, and the six newer games treat a wrong try kindly
+# Count and splash: the land has four parts, what was grown stays there, and the six newer games treat a wrong try kindly
 from maths_play import *
 import time
 from playwright.sync_api import sync_playwright
@@ -9,7 +9,12 @@ try:
         g.goto(U); g.wait_for_timeout(500); W, H = g.evaluate('[W,H]'); J = g.evaluate; at = lambda: J('[page,Math.round(S.pan.x*100)/100,nowName]')
         # swipe there and back. A swipe that starts on a place does not open it, a short one springs back, and the far edges hold
         x, y = J("(({x,y})=>[x,y])(S.spots[1])"); drag(g, [x, y], [x - 180, y]); g.wait_for_timeout(700); assert at() == [1, 1, 'home'], at()
-        drag(g, [300, y], [80, y]); g.wait_for_timeout(700); assert at() == [1, 1, 'home'], at()
+        for n in (2, 3, 3): drag(g, [300, y], [80, y]); g.wait_for_timeout(700); assert at() == [n, n, 'home'], at()
+        for n in (2, 1): drag(g, [80, y], [300, y]); g.wait_for_timeout(700); assert at() == [n, n, 'home'], at()
+        # both arrows, and every picture of the land is small enough for an iPad to paint
+        a = J('S.arrow(1)'); tap(g, a['x'], a['y']); g.wait_for_timeout(700); assert at() == [2, 2, 'home'], at()
+        a = J('S.arrow(-1)'); tap(g, a['x'], a['y']); g.wait_for_timeout(700); assert at() == [1, 1, 'home'], at()
+        assert J('S.sheets().length') == 4 and J('Math.max(...S.sheets())') < 16e6
         drag(g, [60, y], [100, y]); g.wait_for_timeout(700); assert at()[0] == 1
         a = J('S.arrow()'); tap(g, a['x'], a['y']); g.wait_for_timeout(700); assert at() == [0, 0, 'home'], at()
         # coming home from a game in the second half shows the second half

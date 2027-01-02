@@ -22,8 +22,8 @@ const ball=(x,y,a,b,col,r=0,k)=>{c.save();c.translate(x,y);c.rotate(r);c.scale(a
 const down=(y0,y1,...cols)=>{const g=c.createLinearGradient(0,y0,0,y1);cols.forEach((s,i)=>g.addColorStop(i/(cols.length-1),s));return g};
 const fill=(d,f)=>{c.fillStyle=f;c.fill(typeof d=='string'?path(d):d)},line=(d,col,w)=>{c.strokeStyle=col;c.lineWidth=w;c.lineCap=c.lineJoin='round';c.stroke(typeof d=='string'?path(d):d)};
 const box=(x,y,w,h,r,f)=>{c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=f;c.fill()};
-const glow=(x,y,r,col,a=1)=>{const g=c.createRadialGradient(x,y,0,x,y,r),[R,G,B]=hex(col);g.addColorStop(0,`rgba(${R},${G},${B},${a})`);g.addColorStop(1,`rgba(${R},${G},${B},0)`);c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)};
-const shadow=(x,y,a,o=.22)=>{c.save();c.translate(x,y);c.scale(1,.24);const g=c.createRadialGradient(0,0,0,0,0,a);g.addColorStop(0,`rgba(20,16,60,${o*1.5})`);g.addColorStop(1,'rgba(20,16,60,0)');c.fillStyle=g;c.fillRect(-a,-a,a*2,a*2);c.restore()};
+const glow=(x,y,r,col,a=1)=>{if(r<=0)return;const g=c.createRadialGradient(x,y,0,x,y,r),[R,G,B]=hex(col);g.addColorStop(0,`rgba(${R},${G},${B},${a})`);g.addColorStop(1,`rgba(${R},${G},${B},0)`);c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)};
+const shadow=(x,y,a,o=.22)=>{if(a<=0)return;c.save();c.translate(x,y);c.scale(1,.24);const g=c.createRadialGradient(0,0,0,0,0,a);g.addColorStop(0,`rgba(20,16,60,${o*1.5})`);g.addColorStop(1,'rgba(20,16,60,0)');c.fillStyle=g;c.fillRect(-a,-a,a*2,a*2);c.restore()};
 const word=(t,x,y,size,f='#fff',edge='#1c2a5a',w=size*.2)=>{c.font=`700 ${size}px Andika,Verdana,sans-serif`;c.textAlign='center';c.textBaseline='middle';if(edge){c.lineJoin='round';c.strokeStyle=edge;c.lineWidth=w;c.strokeText(t,x,y)}c.fillStyle=f;c.fillText(t,x,y)};
 const STAR='M0 -20L6 -6.5L20 -5.5L9.5 4.5L13 18.5L0 11L-13 18.5L-9.5 4.5L-20 -5.5L-6 -6.5Z',starry=(x,y,s,col='#ffc93c',r=0)=>at(x,y,()=>{line(STAR,tint(col,-.3),5);fill(STAR,down(-20,18,tint(col,.45),col))},s,r);
 // ---------- time: one clock for everything, so leaving the app pauses the game and nothing is lost ----------
