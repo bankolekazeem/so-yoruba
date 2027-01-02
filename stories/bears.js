@@ -1,0 +1,39 @@
+// Stories: The Three Bears. An old English tale, told in our own words with our own pictures.
+{const B=(k,a,t={})=>({unit:k,draw:a,tap:t}),BOWL=[['#3f7fd0','#2e62a6'],['#f2728c','#cf4f6c'],['#ffc93c','#dba41c']];
+const bowls=(y,xs=[250,430,580])=>[1.15,.9,.66].map((k,i)=>bowl('bowl'+i,xs[i],y,k,...BOWL[i])).join('');
+const ALL=['papa','mama','baby'],three=(xs,y,o={})=>papa({x:xs[0],y,...o})+mama({x:xs[1],y,...o})+baby({x:xs[2],y,...o});
+const inBed=(eyesOn='sleep')=>part('nap',-88,-96,`<g transform="rotate(-10) scale(.66)">${headOf('nap','girl',{eyes:eyesOn})}</g>`,'data-tap="nap"');
+const crack=()=>{FX.snap();to('chair2L',{r:38},260,'in');to('chair2R',{r:-30},260,'in');to('chair2S',{y:-26,r:12},260,'in');to('chair2B',{r:16,y:-36},300,'in')};
+const broken=()=>{const q=parts;q.chair2L.r=38;q.chair2R.r=-30;Object.assign(q.chair2S,{y:-26,r:12});Object.assign(q.chair2B,{r:16,y:-36})};
+const sniff=(x,y)=>{for(let i=0;i<3;i++)later(i*160,()=>puff(L('M0 0q-9 -14 0 -26t0 -26','#fff',7),x+rnd(-26,26),y,{dy:-80,ms:900}))};
+STORIES.bears={id:'bears',title:SAY.bears.title[0],
+cover:()=>place('noon',{sun:[345,56],hill:190})+house(300,232,.62)+papa({x:95,y:290,s:.98})+mama({x:212,y:290,s:.8})+baby({x:300,y:290,s:.58}),
+units:[U('bears','title','Title'),
+U('bears','1','Page 1','The three bears and their house.',A(0,()=>nudge('house')),A(0,()=>{later(500,()=>poke('papa',20));later(1900,()=>poke('mama',24));later(3100,()=>poke('baby',32))})),
+U('bears','2','Page 2','The porridge is hot. The bears go for a walk.',A(0,()=>{sniff(250,390);sniff(430,390);sniff(580,390);mouthIs('baby','sad')}),A(0,()=>{mouthIs('baby','calm');trot('papa',1150,2600);later(150,()=>trot('mama',1300,2600));later(300,()=>trot('baby',1400,2600))})),
+U('bears','3','Page 3','The girl goes into the house.',A(0,()=>trot('girl',300,1700)),A(0,()=>{eyes('girl','side');to('girl_head',{r:8},300).then(()=>to('girl_head',{r:0},400))}),A(0,async()=>{FX.pop();await to('door',{sx:.22},380);await trot('girl',505,900);await to('girl',{o:0},250);to('door',{sx:1},400);drop('girl')})),
+U('bears','4a','Page 4, before she finds the right bowl','She sees three bowls.',A(0,()=>{eyes('girl','happy');[0,1,2].forEach(i=>later(700+i*380,()=>{FX.pop();hop('bowl'+i,16)}))})),
+{...U('bears','hot','Page 4, the hot bowl','x',A(0)),need:undefined,see:undefined},{...U('bears','cold','Page 4, the cold bowl','x',A(0)),need:undefined,see:undefined},
+U('bears','4b','Page 4, after she finds the right bowl','She eats all the porridge.',A('girl',()=>{eyes('girl','happy');FX.chime(4);hearts(580,330,4)}),A(0,()=>{for(let i=0;i<3;i++)later(i*420,()=>{FX.nibble();to('bowl2In',{sx:.75-i*.3,sy:.75-i*.3,o:i<2?1:0},200);wob('girl_head',4,2)})})),
+U('bears','5','Page 5','The little chair breaks.',A(0,async()=>{await trot('girl',590,1300);FX.hop();await to('girl',{y:500},200,'out');await to('girl',{y:540},180,'in');eyes('girl','happy')}),A(0,()=>{crack();to('girl',{x:492,y:572,r:-7},320,'in').then(()=>FX.drop());eyes('girl','open');mouthIs('girl','sad')})),
+U('bears','6','Page 6','She sleeps in the little bed.',A(0,()=>{eyes('girl','sleep');to('girl_head',{r:10},600)}),A(0,async()=>{await trot('girl',560,500);await to('girl',{o:0},300);drop('girl');await to('nap',{o:1},300);FX.snore();zzz(330,330)})),
+U('bears','7','Page 7','The bears come home. The bowl is empty and the chair is broken.',A(0,()=>{trot('papa',150,1500);trot('mama',330,1500);trot('baby',475,1500)}),A('baby',()=>{mouthIs('baby','sad');wob('bowl2',6)}),A('baby',()=>{eyes('baby','side');wob('chair2',3)})),
+U('bears','8','Page 8','The girl wakes up and sees the bears.',A('baby',()=>{hop('baby',26);eyes('papa','left');eyes('mama','left')}),A(0,async()=>{await wait(500);eyes('nap','open');FX.squeak();mouthIs('nap','talk');to('nap',{y:-112},250,'back');later(1300,()=>ALL.forEach((p,i)=>later(i*130,()=>hop(p,18))))})),
+U('bears','9','Page 9','The girl says sorry.',A('girl',()=>{eyes('girl','open');to('girl_head',{r:7},400)}),A('girl',()=>{to('girl_head',{r:0},300);eyes('girl','happy');later(1200,()=>ALL.forEach(p=>{eyes(p,'happy');mouthIs(p,'laugh')}))})),
+U('bears','10','Page 10','They mend the chair and eat together.',A(0,async()=>{for(let i=0;i<3;i++){later(i*330,()=>{FX.nibble();to('girl_armR',{r:-70},120).then(()=>to('girl_armR',{r:-25},150))})}await wait(1000);to('chair2L',{r:0},300,'back');to('chair2R',{r:0},300,'back');to('chair2S',{y:-58,r:0},300,'back');to('chair2B',{r:0,y:-60},300,'back');FX.chime(3);stars(690,470,7)}),A(0,()=>{['girl',...ALL].forEach((p,i)=>cheer(p,20,i*160));hearts(330,240,6);sniff(150,420);sniff(290,420)})),
+...extras('bears',[['4q','Page 4, help for the child']])],
+pages:[
+B('title',()=>place('noon',{sun:[110,80],hill:360})+cloud('cloud1',300,60)+house(590,470,1)+papa({x:190,y:580})+mama({x:390,y:580})+baby({x:540,y:580})+flower('flower1',720,590,'#ff8fb3')),
+B('1',()=>place('noon',{sun:[690,70],hill:360})+cloud('cloud1',480,60)+house(180,440,1.05)+tree(740,430,.9)+bush(60,560)+papa({x:330,y:582})+mama({x:520,y:582})+baby({x:665,y:582})+flower('flower1',150,590,'#ff8fb3')),
+B('2',()=>room()+three([220,425,600],500)+table(415,450,540)+bowls(440)),
+B('3',()=>place('noon',{sun:[130,80],hill:360})+cloud('cloud1',330,60)+house(540,540,1.45)+bush(740,590)+girl({x:-120,y:575,s:1.05})+flower('flower1',90,595,'#ff8fb3')),
+{...B('4a',()=>room()+girl({x:415,y:500,s:1.3})+table(415,450,600)+bowls(440,[210,420,620]).replace('data-tap="bowl0"','data-tap="bowl0"')),
+ then:me=>{const tried={};return task(me,'4q',{jobs:()=>['bowl0','bowl1','bowl2'].filter(b=>!tried[b]),over:()=>tried.bowl2,hand:n=>[parts[n].x,430],then:'4b',act:async n=>{tried[n]=1;const x=parts[n].x;eyes('girl',x<400?'left':'side');await to('girl',{x:415+(x-415)*.75},420);hop(n,14);FX.nibble();await wait(350);if(n=='bowl2')return;mouthIs('girl','sad');if(n=='bowl0')sniff(210,390);else for(let i=0;i<4;i++)puff(star(9,'#9fe0ff'),420+rnd(-40,40),390,{dy:-90,ms:900});wob('girl',5,4,70);await extra(n=='bowl0'?'hot':'cold',me);if(me!=turn)return;mouthIs('girl','calm');eyes('girl','open')}})}},
+B('5',()=>room('#dff0e2',{win:400})+chair('chair0',170,560,1.35,'#3f7fd0')+chair('chair1',390,560,1.1,'#f2728c')+chair('chair2',590,568,.86,'#ffc93c')+girl({x:-120,y:572,s:.95})),
+{...B('6',()=>room('#dbe4fb',{win:560})+bed('bed0',60,478,.95,'#3f7fd0','#8fb8ee')+bed('bed2',390,580,1.5,'#ffc93c','#fff3c4',inBed())+girl({x:690,y:585,s:1.1})),start:()=>{parts.nap.o=0}},
+{...B('7',()=>room('#dff0e2',{win:300})+chair('chair2',690,570,.95,'#ffc93c')+papa({x:1000,y:560,s:1.35})+mama({x:1180,y:560,s:1.1})+baby({x:1330,y:560,s:.95})+part('mat',545,590,table(0,-44,110,40))+bowl('bowl2',545,536,.62,...BOWL[2])),start:()=>{broken();parts.bowl2In.o=0}},
+B('8',()=>room('#dbe4fb',{win:400})+mama({x:575,y:500,s:1.15})+papa({x:715,y:530,s:1.35})+bed('bed2',255,580,1.5,'#ffc93c','#fff3c4',inBed())+baby({x:545,y:590,s:.95,eyes:'left'})),
+B('9',()=>room('#dbe4fb',{win:190})+girl({x:180,y:580,s:1.3})+papa({x:640,y:545,s:1.4,eyes:'left'})+mama({x:470,y:565,s:1.15,eyes:'left'})+baby({x:350,y:590,s:.9,eyes:'left'})),
+{...B('10',()=>room('#dff0e2',{win:330})+papa({x:130,y:500,s:1.25})+mama({x:290,y:500,s:1.05})+baby({x:425,y:500,s:.9})+table(280,470,440,90)+bowls(460,[130,290,420])+chair('chair2',690,585,.95,'#ffc93c')+girl({x:570,y:585,s:1.1,armR:-40})),start:broken},
+{...B('end',()=>place('dusk',{sun:[400,170],hill:370})+cloud('cloud1',640,70,.9)+house(110,430,.8)+papa({x:260,y:548,s:1.25,eyes:'happy',mouth:'laugh'})+mama({x:420,y:548,s:1.05,eyes:'happy',mouth:'laugh'})+baby({x:548,y:548,eyes:'happy',mouth:'laugh',s:.8})+girl({x:655,y:548,s:.85,eyes:'happy',mouth:'laugh'})),last:true,start:()=>FX.end(),
+ then:me=>ending(me,{wrong:['Papa Bear','-150 -310 300 310',papa({x:0,y:0,air:1})],right:['Baby Bear','-150 -310 300 310',baby({x:0,y:0,air:1})],at:[548,380]})}]}}

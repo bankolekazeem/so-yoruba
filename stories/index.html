@@ -28,11 +28,11 @@ button:focus-visible,.file:focus-within{outline:4px solid #2f6fed;outline-offset
 #next{background:var(--sun);animation:nudge 1.6s ease-in-out infinite}@keyframes nudge{50%{transform:translateX(5px)}}
 @media(max-width:640px) and (orientation:portrait){#words{grid-template-columns:1fr 1fr}#text{grid-column:1/-1;grid-row:1}#words .side:last-child{justify-content:flex-end}#words .side{min-height:64px}}
 @media(max-height:480px){#words{bottom:max(8px,env(safe-area-inset-bottom))}#text{font-size:19px;line-height:1.3;padding:7px 16px}.round{width:54px;height:54px}}
-#shelf{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2.4vmin,24px);padding:calc(66px + env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));pointer-events:none}#shelf>*{pointer-events:auto}
+#shelf{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2.4vmin,24px);padding:calc(66px + env(safe-area-inset-top)) 0 max(16px,env(safe-area-inset-bottom));pointer-events:none}#shelf>*{pointer-events:auto}
 h1{margin:0;color:#fff;font-size:clamp(30px,7vmin,60px);line-height:1.1;text-shadow:0 3px 0 #3b2a4d,0 0 5px #3b2a4d,2px 2px 0 #3b2a4d,-2px -2px 0 #3b2a4d;pointer-events:none}
-#books{display:flex;gap:24px;max-width:100%;overflow-x:auto;padding:4px}
-.book{width:min(86vw,62vh,520px);flex:none;background:#fffdf6;border-radius:30px;padding:14px;box-shadow:0 8px 0 #3b2a4d26}.cover{display:block;width:100%;padding:0;background:none;border-radius:20px}.cover svg{display:block;width:100%;border-radius:20px}.cover b{display:block;font-size:clamp(19px,3.4vmin,28px);padding:10px 4px 8px}
-.book div{display:flex;gap:10px}.go{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:60px;font-size:clamp(19px,3vmin,25px);background:var(--sun);border-radius:20px}.go svg{width:22px;height:22px}.yo{background:#4bc07a;color:#10331f}
+#books{display:flex;gap:22px;width:100%;overflow-x:auto;padding:4px 20px 12px;scrollbar-width:none;scroll-snap-type:x proximity}.book:first-child{margin-left:auto}.book:last-child{margin-right:auto}
+.book{display:flex;flex-direction:column;scroll-snap-align:center;width:min(78vw,50vh,430px);flex:none;background:#fffdf6;border-radius:30px;padding:14px;box-shadow:0 8px 0 #3b2a4d26}.cover{display:block;width:100%;padding:0;background:none;border-radius:20px}.cover svg{display:block;width:100%;border-radius:20px}.cover b{display:block;font-size:clamp(19px,3.4vmin,28px);padding:10px 4px 8px}
+.book div{display:flex;gap:10px;margin-top:auto}.go{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:60px;font-size:clamp(19px,3vmin,25px);background:var(--sun);border-radius:20px}.go svg{width:22px;height:22px}.yo{background:#4bc07a;color:#10331f}
 #bed{display:flex;align-items:center;gap:10px;border-radius:30px;padding:8px 20px}#bed svg{width:26px;height:26px}#bed[aria-pressed=true]{background:#2f3a78;color:#fff}
 #finish{position:absolute;left:0;right:0;bottom:calc(112px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:20px}#finish{pointer-events:none}#finish button{pointer-events:auto}#choices,#ends{display:flex;gap:22px}@media(orientation:landscape){#choices{width:100%;max-width:1180px;justify-content:space-between;padding:0 max(22px,env(safe-area-inset-right)) 0 max(22px,env(safe-area-inset-left))}}
 #choices button{width:clamp(104px,21vmin,180px);height:clamp(104px,21vmin,180px);border-radius:32px;padding:10px;background:#fffdf6;box-shadow:0 6px 0 #3b2a4d30}#choices svg{width:100%;height:100%}#choices .yes{background:#bff0b5;outline:6px solid #4bb35a}#choices .no{animation:no .4s}@keyframes no{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
@@ -42,7 +42,7 @@ h1{margin:0;color:#fff;font-size:clamp(30px,7vmin,60px);line-height:1.1;text-sha
 #panel{background:#fff;border-radius:26px;margin:16px auto 32px;padding:20px 16px;max-width:868px;width:calc(100% - 32px)}#panel h2{margin:0 0 6px;font-size:26px}#panel h3{margin:18px 0 6px;font-size:20px}#panel p{margin:0 0 12px;max-width:65ch}
 #msg{font-weight:700;color:#a3151c;position:sticky;top:0;background:#fff;z-index:1}.box{background:var(--soft);border-radius:18px;padding:12px 14px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.box small{width:100%;font-size:15px}
 #panel button,.file{background:var(--soft);font-size:15px;padding:8px 12px;display:inline-flex;align-items:center}#panel .box button,.box .file{background:#fff}#panel [aria-pressed=true]{background:var(--bg)!important;color:#fff}#panel .main{background:var(--sun)!important}#panel .live{background:#c01f27!important;color:#fff}
-#off,#on{display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:100%}#panel details{width:100%}#panel summary{min-height:44px;padding:10px 0;cursor:pointer;font-weight:700;font-size:15px}#panel input:not([type=file]){font:700 17px Andika,Verdana,sans-serif;min-height:48px;border:2px solid var(--bg);border-radius:12px;padding:6px 10px;color:var(--ink);background:#fff;flex:1 1 220px;margin:6px 8px 6px 0}#state{font-weight:700;color:#1d6b34}#mycode{letter-spacing:.06em;font-size:18px;-webkit-user-select:text;user-select:text}.file{position:relative}.file input{position:absolute;opacity:0;width:1px;height:1px}
+#which{display:flex;flex-wrap:wrap;gap:8px}#off,#on{display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:100%}#panel details{width:100%}#panel summary{min-height:44px;padding:10px 0;cursor:pointer;font-weight:700;font-size:15px}#panel input:not([type=file]){font:700 17px Andika,Verdana,sans-serif;min-height:48px;border:2px solid var(--bg);border-radius:12px;padding:6px 10px;color:var(--ink);background:#fff;flex:1 1 220px;margin:6px 8px 6px 0}#state{font-weight:700;color:#1d6b34}#mycode{letter-spacing:.06em;font-size:18px;-webkit-user-select:text;user-select:text}.file{position:relative}.file input{position:absolute;opacity:0;width:1px;height:1px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:2px solid var(--soft);padding:12px 0}.row>span{flex:1 1 300px}.row b{display:block;font-size:18px;line-height:1.35}.row small{display:block;font-size:14px;color:#5d4d70}.row .has{color:#1d6b34;font-weight:700}.row svg{flex:none;width:132px;height:99px;border-radius:12px}
 .row textarea{font:700 18px/1.4 Andika,Verdana,sans-serif;width:100%;min-height:80px;border:2px solid var(--bg);border-radius:12px;padding:8px 10px;color:var(--ink);background:#fff}
 @media(prefers-reduced-motion:reduce){#next,#choices .no{animation:none}}
@@ -60,19 +60,28 @@ h1{margin:0;color:#fff;font-size:clamp(30px,7vmin,60px);line-height:1.1;text-sha
 <p id="msg" role="status"></p>
 <div class="box"><button id="done" class="main">Back to the stories</button></div>
 <div class="box"><b>English voice:</b><button data-accent="us">American</button><button data-accent="gb">British</button><button data-accent="off">Off</button><small>If you record a page in English yourself, your voice plays instead.</small></div>
-<div class="box"><b>Recording now:</b><button data-rl="yo" lang="yo">Yorùbá</button><button data-rl="en">English</button><button data-voice="d">Dad</button><button data-voice="m">Mom</button><small>Record one page at a time and tell it in your own words. Each page can be up to 30 seconds. The green Yorùbá button appears on the shelf when pages 1 to 9 are recorded. You can also add the Yorùbá words, and they show under the picture.</small></div>
+<div class="box"><b>Recording now:</b><button data-rl="yo" lang="yo">Yorùbá</button><button data-rl="en">English</button><button data-voice="d">Dad</button><button data-voice="m">Mom</button><small>Record one page at a time and tell it in your own words. Each page can be up to 30 seconds. The green Yorùbá button appears on the shelf when every page of that story is recorded. You can also add the Yorùbá words, and they show under the picture.</small></div>
 <div class="box"><b>Family voices</b><small id="state" role="status"></small>
 <div id="off"><small>Record on your phone and the voices show up on the iPad by themselves, as in Sọ Yorùbá. Enter the same family code once on this device.</small><small>This works by putting locked copies of the recordings online, in a public place on GitHub. They need your family code to play.</small><input id="code" aria-label="Family code" placeholder="Family code" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="off"><button id="join">Join</button>
 <details><summary>Make this the recording phone</summary><small>Not needed if this phone already records for Sọ Yorùbá in the same browser. Otherwise paste the GitHub key here, never anywhere else. If you have a family code, enter it above first.</small><input id="gkey" type="password" aria-label="GitHub key" placeholder="GitHub key" autocomplete="off"><button id="sender">Turn on</button></details></div>
 <div id="on" hidden><small id="sends" hidden><strong>This is a recording phone.</strong> What you record here goes to your other devices. On the iPad, open Story time, hold Hold for parents, and enter this code once.</small><small id="only" hidden><strong>This device only receives voices.</strong> Anything recorded here stays here. If the same page is also recorded on the recording phone, that one plays.</small><small>Family code: <strong id="mycode"></strong></small><button id="leave">Turn off here</button></div></div>
+<div class="box"><b>Story:</b><span id="which"></span></div>
 <div id="rows"></div>
 <div class="box"><b>Move voices to another device</b><small>Tap Send voices here, then Get voices on the other device. The file is not locked, so send it only to family.</small><button id="send">Send voices</button><label class="file">Get voices<input type="file" id="get" accept=".txt,text/plain"></label></div>
 <div class="box"><b>Privacy</b><small>Recordings stay on this device unless Family voices is on with a recording phone. Then locked copies go to a public place on GitHub, and they need your family code to play. Anyone can see which pages were recorded, by Dad or Mom, and when. To delete them, use Delete our voices online in Sọ Yorùbá. There are no ads or tracking. Clearing this website’s data erases them, so keep a copy with Send voices.</small></div>
-<p id="ver">Story time, version 0.01</p></section>
+<p id="ver">Story time, version 0.02</p></section>
 <script src="base.js"></script>
 <script src="art.js"></script>
-<script src="lion.js"></script>
+<script src="text.js"></script>
+<script src="people.js"></script>
 <script src="engine.js"></script>
+<script src="stage.js"></script>
+<script src="lion.js"></script>
+<script src="hare.js"></script>
+<script src="turnip.js"></script>
+<script src="bears.js"></script>
+<script src="anansi.js"></script>
+<script src="ijapa.js"></script>
 <script src="family.js"></script>
 <script src="parents.js"></script>
 </body></html>
