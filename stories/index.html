@@ -42,7 +42,7 @@ h1{margin:0;color:#fff;font-size:clamp(30px,7vmin,60px);line-height:1.1;text-sha
 #panel{background:#fff;border-radius:26px;margin:16px auto 32px;padding:20px 16px;max-width:868px;width:calc(100% - 32px)}#panel h2{margin:0 0 6px;font-size:26px}#panel h3{margin:18px 0 6px;font-size:20px}#panel p{margin:0 0 12px;max-width:65ch}
 #msg{font-weight:700;color:#a3151c;position:sticky;top:0;background:#fff;z-index:1}.box{background:var(--soft);border-radius:18px;padding:12px 14px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.box small{width:100%;font-size:15px}
 #panel button,.file{background:var(--soft);font-size:15px;padding:8px 12px;display:inline-flex;align-items:center}#panel .box button,.box .file{background:#fff}#panel [aria-pressed=true]{background:var(--bg)!important;color:#fff}#panel .main{background:var(--sun)!important}#panel .live{background:#c01f27!important;color:#fff}
-.file{position:relative}.file input{position:absolute;opacity:0;width:1px;height:1px}
+#off,#on{display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:100%}#panel details{width:100%}#panel summary{min-height:44px;padding:10px 0;cursor:pointer;font-weight:700;font-size:15px}#panel input:not([type=file]){font:700 17px Andika,Verdana,sans-serif;min-height:48px;border:2px solid var(--bg);border-radius:12px;padding:6px 10px;color:var(--ink);background:#fff;flex:1 1 220px;margin:6px 8px 6px 0}#state{font-weight:700;color:#1d6b34}#mycode{letter-spacing:.06em;font-size:18px;-webkit-user-select:text;user-select:text}.file{position:relative}.file input{position:absolute;opacity:0;width:1px;height:1px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:2px solid var(--soft);padding:12px 0}.row>span{flex:1 1 300px}.row b{display:block;font-size:18px;line-height:1.35}.row small{display:block;font-size:14px;color:#5d4d70}.row .has{color:#1d6b34;font-weight:700}.row svg{flex:none;width:132px;height:99px;border-radius:12px}
 .row textarea{font:700 18px/1.4 Andika,Verdana,sans-serif;width:100%;min-height:80px;border:2px solid var(--bg);border-radius:12px;padding:8px 10px;color:var(--ink);background:#fff}
 @media(prefers-reduced-motion:reduce){#next,#choices .no{animation:none}}
@@ -61,13 +61,18 @@ h1{margin:0;color:#fff;font-size:clamp(30px,7vmin,60px);line-height:1.1;text-sha
 <div class="box"><button id="done" class="main">Back to the stories</button></div>
 <div class="box"><b>English voice:</b><button data-accent="us">American</button><button data-accent="gb">British</button><button data-accent="off">Off</button><small>If you record a page in English yourself, your voice plays instead.</small></div>
 <div class="box"><b>Recording now:</b><button data-rl="yo" lang="yo">Yorùbá</button><button data-rl="en">English</button><button data-voice="d">Dad</button><button data-voice="m">Mom</button><small>Record one page at a time and tell it in your own words. Each page can be up to 30 seconds. The green Yorùbá button appears on the shelf when pages 1 to 9 are recorded. You can also add the Yorùbá words, and they show under the picture.</small></div>
+<div class="box"><b>Family voices</b><small id="state" role="status"></small>
+<div id="off"><small>Record on your phone and the voices show up on the iPad by themselves, as in Sọ Yorùbá. Enter the same family code once on this device.</small><small>This works by putting locked copies of the recordings online, in a public place on GitHub. They need your family code to play.</small><input id="code" aria-label="Family code" placeholder="Family code" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="off"><button id="join">Join</button>
+<details><summary>Make this the recording phone</summary><small>Not needed if this phone already records for Sọ Yorùbá in the same browser. Otherwise paste the GitHub key here, never anywhere else. If you have a family code, enter it above first.</small><input id="gkey" type="password" aria-label="GitHub key" placeholder="GitHub key" autocomplete="off"><button id="sender">Turn on</button></details></div>
+<div id="on" hidden><small id="sends" hidden><strong>This is a recording phone.</strong> What you record here goes to your other devices. On the iPad, open Story time, hold Hold for parents, and enter this code once.</small><small id="only" hidden><strong>This device only receives voices.</strong> Anything recorded here stays here. If the same page is also recorded on the recording phone, that one plays.</small><small>Family code: <strong id="mycode"></strong></small><button id="leave">Turn off here</button></div></div>
 <div id="rows"></div>
 <div class="box"><b>Move voices to another device</b><small>Tap Send voices here, then Get voices on the other device. The file is not locked, so send it only to family.</small><button id="send">Send voices</button><label class="file">Get voices<input type="file" id="get" accept=".txt,text/plain"></label></div>
-<div class="box"><b>Privacy</b><small>Recordings stay on this device. The app never uploads them, and it has no ads or tracking. Clearing this website’s data erases them, so keep a copy with Send voices.</small></div>
-<p id="ver">Story time, version 0.00</p></section>
+<div class="box"><b>Privacy</b><small>Recordings stay on this device unless Family voices is on with a recording phone. Then locked copies go to a public place on GitHub, and they need your family code to play. Anyone can see which pages were recorded, by Dad or Mom, and when. To delete them, use Delete our voices online in Sọ Yorùbá. There are no ads or tracking. Clearing this website’s data erases them, so keep a copy with Send voices.</small></div>
+<p id="ver">Story time, version 0.01</p></section>
 <script src="base.js"></script>
 <script src="art.js"></script>
 <script src="lion.js"></script>
 <script src="engine.js"></script>
+<script src="family.js"></script>
 <script src="parents.js"></script>
 </body></html>

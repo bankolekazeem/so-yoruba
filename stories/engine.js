@@ -37,7 +37,7 @@ function fit(){if(!page)return;const W=innerWidth,H=innerHeight,c=$('words').hid
 const wordsOf=u=>lang=='en'?u.say.map(s=>s.t):text['yo_'+story.id+'_'+u.key]?[text['yo_'+story.id+'_'+u.key]]:[];
 function caption(u){const w=wordsOf(u);$('text').lang=lang;$('text').innerHTML=w.map((t,i)=>`<span data-i="${i}">${esc(t)}</span>`).join(' ');$('words').classList.toggle('bare',!w.length);fit()}
 const light=i=>document.querySelectorAll('#text span').forEach(e=>e.classList.toggle('on',lang=='en'&&+e.dataset.i==i));
-let cueN=0;const talking=s=>{cueN++;const old=speaking;speaking=null;if(old)look(old[0],old[2]);if(s)speaking=[...s]};
+let cueN=0;const talking=s=>{cueN++;const old=speaking;speaking=null;if(old)look(old[0],old[1]);if(s)speaking=[...s]};
 async function tell(u,me){caption(u);const own=recorded(`${lang}_${story.id}_${u.key}`),cue=i=>{light(i);const s=u.say[i];talking(s.who);return s.run?.()};
  if(own){const total=u.say.reduce((n,s)=>n+s.t.length,0);let n=0;const ok=await play(own,d=>{u.say.forEach((s,i)=>{const at=n/total*d*1000;n+=s.t.length;later(at,()=>{if(me==turn)cue(i)})})});if(me!=turn)return;if(!ok){n=0;for(let i=0;i<u.say.length;i++){cue(i);await wait(900)}}}
  else for(let i=0;i<u.say.length;i++){const s=u.say[i];await cue(i);if(me!=turn)return;const src=lang=='en'&&line(story.id+'_'+s.id);if(src)await play(src);else await wait(Math.max(900,s.t.split(' ').length*(lang=='en'?370:120)));if(me!=turn)return;talking(null);await wait(i<u.say.length-1?620:300);if(me!=turn)return}
