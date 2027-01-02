@@ -1,5 +1,10 @@
 # Story time
 
+## 0.02 (January 2, 2027)
+- Five more stories: The Hare and the Tortoise, The Enormous Turnip, The Three Bears, Anansi and the Pot of Wisdom, and Ìjàpá and the Birds' Feast. Each has its own pictures, one page where the child helps, and a question at the end
+- All five are told in American and British English
+- The parents page has a button for each story. Every story can be recorded in Yorùbá and sent to the iPad like the first one. A tick shows a story with every page recorded
+
 ## 0.01 (January 2, 2027)
 - Family voices: record the stories on your phone and they show up on the iPad by themselves, with the same family code as Sọ Yorùbá. A phone that already records for Sọ Yorùbá needs no setup. Recordings are locked before they leave the phone, and recordings already on a device are kept
 - Fixed: a mouth stayed open after its last word

@@ -15,6 +15,8 @@ def voice(k):
  g.locator('[data-u="1"] [data-a=edit]').click();g.fill('#ed','Ọ̀rọ̀ <b>1</b>');g.click('[data-a=ok]');g.wait_for_function("/words are saved/.test($('msg').textContent)")
  g.evaluate("(async()=>{for(const u of STORIES.lion.units)if(u.need&&u.key!='1'&&u.key!='9')await keep('yo_lion_'+u.key,clips.yo_lion_1)})()")
  g.reload();g.wait_for_function("clips.yo_lion_8b");assert g.locator('.yo').count()==0,'page 9 is missing'
+ # another story is recorded in its own place, and its voice file loads when it is opened
+ g.evaluate('openParents()');g.click('[data-st=ijapa]');assert g.locator('#rows .row').count()==g.evaluate('STORIES.ijapa.units.length');g.locator('[data-u="1"] [data-a=rec]').click();g.wait_for_timeout(700);g.locator('.live').click();g.wait_for_function("/is saved/.test($('msg').textContent)");assert g.evaluate('isClip(clips.yo_ijapa_1)');g.click('[data-st=lion]');g.click('#done');g.click('.go[data-open=ijapa]');g.wait_for_function('talk.us.ijapa_1a');g.click('#home')
  # a file from the other device brings the last page, and nothing unknown
  clip=g.evaluate('clips.yo_lion_1');g.evaluate('openParents()');g.set_input_files('#get',{'name':'story-voices.txt','mimeType':'text/plain','buffer':json.dumps({'app':'stories','items':{'yo_lion_9_m':clip,'yo_bad_1':clip,'yo_lion_2':'data:text/html,x'}}).encode()});g.wait_for_function("/^1 items added/.test($('msg').textContent)")
  g.click('#done');assert g.locator('.yo').count()==1;g.click('.yo');g.wait_for_function('ready',timeout=9000);g.click('#next');g.wait_for_function("$('text').textContent.includes('<b>1</b>')");assert g.evaluate('lang')=='yo';g.wait_for_function('ready',timeout=9000);assert g.evaluate("$('text').querySelector('b')")is None

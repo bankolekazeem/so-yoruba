@@ -33,5 +33,6 @@ const decode=async src=>{const b=atob(src.split(',')[1]),u=new Uint8Array(b.leng
 const play=(src,started)=>new Promise(async done=>{hush();const me=voiceN;let x=setTimeout(()=>fin(false),4000);const fin=ok=>{clearTimeout(x);if(me==voiceN)voiceOn=null;done(ok)};
  try{const q=await decode(src);if(me!=voiceN)return fin(false);clearTimeout(x);x=setTimeout(()=>fin(true),q.duration*1000+1500);const A=AC(),s=A.createBufferSource(),g=A.createGain();s.buffer=q;s.connect(g).connect(A.destination);s.onended=()=>fin(true);voiceOn={s,g};started?.(q.duration);s.start()}catch{fin(false)}});
 // ---------- the ready-made English voice, American or British ----------
-let talk={},loads={};const loadVoice=()=>{const a=accent;if(a=='off'||talk[a])return Promise.resolve();return loads[a]??=fetch(`voice-${a}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{talk[a]=j}).catch(()=>{delete loads[a]})};
+// one file for each story; the lion's came first and keeps its short name
+let talk={us:{},gb:{}},loads={};const loadVoice=(id='lion')=>{const a=accent,f=`voice-${a}${id=='lion'?'':'-'+id}.json`;if(a=='off')return Promise.resolve();return loads[f]??=fetch(f).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{Object.assign(talk[a],j)}).catch(()=>{delete loads[f]})};
 const line=id=>{const v=talk[accent]?.[id];return v?'data:audio/mpeg;base64,'+v:null};

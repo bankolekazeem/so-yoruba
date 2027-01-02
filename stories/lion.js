@@ -1,5 +1,4 @@
-// Stories, part 4: The Lion and the Little Mouse. An old tale by Aesop, told in our own words with our own pictures.
-const STORIES={};
+// Stories: The Lion and the Little Mouse. An old tale by Aesop, told in our own words with our own pictures.
 // what happens while a sentence is heard goes in run; who moves the mouth: [part, resting look, talking look]
 const LION=['mouth','calm','talk'],MOUSE=['mmouth','calm','talk'],WARM=['mouth','laugh','talk'];
 const meadow=(x,y)=>grass(x,y)+grass(x+44,y+10,.7,'#62b45a');
@@ -10,7 +9,6 @@ const tug=async(a=12)=>{FX.tug();look('eyes','happy');for(let i=0;i<2;i++){to('n
 let bitten=0,biting=false,nextBite=[]; // ropes touched while the mouse is busy come next, in turn
 const bite=async i=>{const n='tie'+i;if(!parts[n]||parts[n].o<1)return false;if(biting){if(biting!==n){if(!nextBite.includes(i))nextBite.push(i);wob(n,6,2)}return false}biting=n;parts.mouse.el.setAttribute('pointer-events','none');touchAt=performance.now();drop('hand');FX.hop();const m=parts.mouse,y=612-(54+i*64)*1.14+34;await to('mouse',{x:456,y,r:-8},260,'out');for(let k=0;k<3;k++){FX.nibble();to('mhead',{r:-12},70);to(n,{r:k%2?4:-4},70);await wait(110);to('mhead',{r:0},70);await wait(90)}
  FX.snap();stars(400,y-34,6);to(n,{sx:1.5,o:0},220);to('netL',{x:-6*(bitten+1)},200,'back');to('netR',{x:6*(bitten+1)},200,'back');bitten++;await wait(200);biting=false;if(nextBite.length)bite(nextBite.shift());return true};
-const choose=(w)=>w=='mouse'?`<svg viewBox="-78 -140 156 156" aria-hidden="true">${still1(DEFS+mouse({x:0,y:0,s:1}),'q')}</svg>`:`<svg viewBox="-62 -66 120 100" aria-hidden="true">${bird(0,0,1)}</svg>`.replace(/<g data-p="[^"]*" data-x="([^"]*)" data-y="([^"]*)"/g,'<g transform="translate($1 $2)"');
 STORIES.lion={id:'lion',title:'The Lion and the Little Mouse',
 cover:()=>place('dusk',{sun:[300,70],hill:215})+`<g transform="translate(176 300) scale(.86)">${lionSit({x:0,y:48,eyes:'side',mouth:'laugh'})}</g>`+mouse({x:322,y:276,s:1,eyes:'happy'})+grass(30,300,.9,'#7d9646')+grass(385,300,.9,'#7d9646'),
 // one unit is one recording. need: it must be recorded before the Yorùbá button appears
@@ -59,12 +57,6 @@ pages:[
  tap:{lion:()=>{laugh();hearts(330,230,4)},mouse:()=>{FX.squeak();hop('mouse',30);hearts(540,320,4)}}},
 {unit:'end',last:true,draw:()=>place('dusk',{sun:[180,150]})+cloud('cloud1',600,70,.9)+lionWalk({x:420,y:520,s:.98,flip:1,eyes:'happy',mouth:'laugh',extra:mouse({x:0,y:-74,s:.78,air:1,eyes:'happy'})})+grass(40,560,1.2,'#7d9646')+grass(740,580,1.3,'#7d9646'),start:()=>{FX.end();walk('lion',['leg1','leg2','leg3','leg4'],6,15,4)},
  tap:{lion:()=>{laugh();hearts(470,260,4)},mouse:()=>{FX.squeak();hearts(520,220,4)}},
- then:async me=>{halt('lion');const f=$('finish'),box=$('choices');$('ends').hidden=true;
-  if(lang=='en'||recorded('yo_lion_q')){box.hidden=false;f.hidden=false;box.innerHTML=`<button data-who="bird" aria-label="The bird">${choose('bird')}</button><button data-who="mouse" aria-label="The mouse">${choose('mouse')}</button>`;fit();
-   const got=new Promise(ok=>{box.onclick=e=>{const b=e.target.closest('button');if(!b||me!=turn)return;touchAt=performance.now();if(b.dataset.who=='mouse'){b.classList.add('yes');ok()}else{FX.bird();b.classList.remove('no');void b.offsetWidth;b.classList.add('no')}}});
-   if(!await extra('q',me))return;touchAt=performance.now();ready=true;await Promise.race([got,wait(bedtime?4500:3e7)]);ready=false;if(me!=turn)return;box.querySelector('[data-who=mouse]').classList.add('yes');FX.chime(5);hearts(450,260,8);stars(450,250,10);if(!await extra('yes',me))return;await wait(500);box.hidden=true}
-  f.hidden=false;if(!await extra('talk',me))return;$('ends').hidden=false;fit()}}]};
-const HAND='<g transform="rotate(-18)"><path d="M-9 4C-12 -6 9 -6 8 4L9 34C20 30 40 34 44 46C48 66 40 88 24 92H2C-14 84 -22 66 -32 54C-34 44 -22 42 -16 50L-9 56Z" fill="#fff" stroke="#3b2a4d" stroke-width="5" stroke-linejoin="round"/></g>';
+ then:async me=>{halt('lion');await ending(me,{wrong:['The bird','-62 -66 120 100',bird(0,0,1)],right:['The mouse','-78 -140 156 156',mouse({x:0,y:0,s:1})],at:[450,260],sound:'bird'})}}]};
 const laugh=async()=>{FX.laugh();const e=scene.querySelector('[data-f="eyes:side"]:not([display])')?'side':'happy';look('mouth','laugh');look('eyes','happy');for(let i=0;i<4;i++){await to('head',{y:parts.head.home??=parts.head.y,r:i%2?4:-4},90);}await to('head',{r:0},120);if(page&&story?.pages[pageAt].unit=='5')look('eyes',e)};
 const wave=async()=>{for(let i=0;i<3;i++){await to('marmR',{r:-160},150);await to('marmR',{r:-115},150)}await to('marmR',{r:0},200)};
-const homeScene=()=>place('noon',{sun:[700,40]})+cloud('cloud1',160,40)+cloud('cloud2',-260,110,.9)+cloud('cloud3',1060,90)+tree(-40,520,1.3)+tree(880,500,1.15)+meadow(60,600)+meadow(760,640)+meadow(-240,620)+meadow(1060,600)+flower('flower1',700,620,'#ff8fb3',1.2)+flower('flower2',140,650,'#fff',1.1)+butterfly('fly1',90,330,'#ff8fb3')+butterfly('fly2',740,250,'#ffb13d');

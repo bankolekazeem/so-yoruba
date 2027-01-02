@@ -10,7 +10,7 @@ const EASE={io:t=>t<.5?2*t*t:1-(2-2*t)**2/2,out:t=>1-(1-t)**3,in:t=>t*t,line:t=>
 // move a part. A later move of the same kind takes over. The promise waits for ever once the page has turned, so an old page can never go on
 const to=(n,v,ms=400,ease='io')=>new Promise(ok=>{const p=parts[n];if(!p)return ok();for(const k in v){tweens=tweens.filter(t=>t.p!=p||t.k!=k);tweens.push({p,k,a:p[k],b:v[k],t:now,ms,e:EASE[ease]})}later(ms,ok)});
 let waits=[];const later=(ms,f)=>{waits.push({at:now+ms,f})},wait=ms=>new Promise(ok=>later(ms,ok));
-const hop=(n,h=30,ms=320)=>{const p=parts[n];if(!p)return;const y=p.home??=p.y;to(n,{y:y-h},ms/2,'out').then(()=>to(n,{y},ms/2,'in'))};
+const hop=(n,h=30,ms=320)=>{const p=parts[n];if(!p)return;const y=p.home??=p.y,k=p.hops1=(p.hops1||0)+1;to(n,{y:y-h},ms/2,'out').then(()=>to(n,{y},ms/2,'in')).then(()=>{if(p.hops1==k)p.home=undefined})};
 const wob=async(n,a=5,c=3,ms=80)=>{for(let i=0;i<c;i++){await to(n,{r:i%2?-a:a},ms)}await to(n,{r:0},ms)};
 const look=(w,f,root=scene)=>root.querySelectorAll(`[data-f^="${w}:"]`).forEach(e=>e.dataset.f==w+':'+f?e.removeAttribute('display'):e.setAttribute('display','none'));
 // ---------- small surprises ----------
@@ -24,7 +24,7 @@ let last=0,frameAt=performance.now();
 function idle(t){const s=(n,k,v)=>{const p=parts[n];if(p)p[k]=v};
  s('mane','dr',Math.sin(t*.9)*1.6);for(const n of['tail','mtail'])s(n,'dr',Math.sin(t*1.7)*7);s('belly','ey',1+Math.sin(t*1.6)*.018);s('head','dy',Math.sin(t*1.6)*2.2);s('mhead','dr',Math.sin(t*1.3)*2.5);s('crown','dr',Math.sin(t*.7)*1);s('sun','ex',1+Math.sin(t)*.015);s('sun','ey',1+Math.sin(t)*.015);
  const b=t%4.1<.13?.1:1;s('eyes','ey',b==1||!scene.querySelector('[data-f="eyes:open"]:not([display]),[data-f="eyes:side"]:not([display])')?1:b);s('meyes','ey',(t+1.7)%3.6<.13?.1:1);
- for(const n in parts){const p=parts[n];if(n.startsWith('cloud'))p.dx=Math.sin(t*.12+p.seed)*26;else if(n.startsWith('fly')){p.dx=Math.sin(t*.9+p.seed)*34;p.dy=Math.sin(t*1.7+p.seed)*16;if(parts['w'+n])parts['w'+n].ex=.55+Math.abs(Math.sin(t*9+p.seed))*.45}else if(n.startsWith('flower'))p.dr=Math.sin(t*1.1+p.seed)*3}
+ for(const n in parts){const p=parts[n];if(n.startsWith('cloud'))p.dx=Math.sin(t*.12+p.seed)*26;else if(n.startsWith('fly')){p.dx=Math.sin(t*.9+p.seed)*34;p.dy=Math.sin(t*1.7+p.seed)*16;if(parts['w'+n])parts['w'+n].ex=.55+Math.abs(Math.sin(t*9+p.seed))*.45}else if(n.startsWith('flower'))p.dr=Math.sin(t*1.1+p.seed)*3;else if(n.endsWith('_head'))p.dr=Math.sin(t*1.2+p.seed)*1.8;else if(n.endsWith('_eyes'))p.ey=(t+p.seed)%4.3<.13&&p.el.querySelector('[data-f$=":open"]:not([display]),[data-f$=":side"]:not([display]),[data-f$=":left"]:not([display])')?.1:1;else if(n.endsWith('_tail'))p.dr=Math.sin(t*1.8+p.seed)*6;else if(n.includes('_flap'))p.dr=Math.sin(t*9+p.seed*(n.startsWith('bird')?1:0))*16;else if(n.endsWith('_earL')||n.endsWith('_earR'))p.dr=Math.sin(t*1.5+p.seed)*3;else if(n=='cloth')p.ey=1+Math.sin(t*3)*.07}
  if(speaking){const[w,a,z]=speaking,m=(t*1000/135|0)%2?a:z;if(speaking[3]!=m){speaking[3]=m;look(w,m)}}
  for(const[n,a]of Object.entries(walking)){const k=Math.sin(t*a[1])*a[2];a[0].forEach((l,i)=>s(l,'dr',i%2?k:-k));s(n,'dy',-Math.abs(Math.cos(t*a[1]))*a[3])}}
 let walking={};const walk=(n,legs,speed=9,swing=18,bob=5)=>{walking[n]=[legs,speed,swing,bob]},halt=n=>{const a=walking[n];if(a){delete walking[n];for(const l of[...a[0],n])if(parts[l])parts[l].dr=parts[l].dy=0}};
@@ -44,10 +44,10 @@ async function tell(u,me){caption(u);const own=recorded(`${lang}_${story.id}_${u
  if(me!=turn)return;talking(null);light(-1)}
 // an extra line, such as a question to the child. In Yoruba it is heard only when a parent has recorded it
 async function extra(key,me=turn){const u=story.units.find(q=>q.key==key),s=u.say[0],own=recorded(`${lang}_${story.id}_${key}`),src=own||lang=='en'&&line(story.id+'_'+s.id);if(lang=='en'||own)if(lang=='en'||text[`yo_${story.id}_${key}`])caption(u);if(src)await play(src);else await wait(lang=='en'?1200:200);return me==turn}
-async function open(i){turn++;const me=turn;hush();pageAt=i;page=story.pages[i];ready=false;tweens=[];waits=[];walking={};speaking=null;puffN=0;parts={};
+async function open(i){turn++;const me=turn;hush();pageAt=i;page=story.pages[i];page.work=null;ready=false;tweens=[];waits=[];walking={};speaking=null;puffN=0;parts={};
  const first=story.units.find(u=>u.key==page.unit);scene.innerHTML=DEFS+page.draw();collect(scene);box=page.box||[0,0,800,600];
  $('next').hidden=$('back').hidden=$('again').hidden=true;$('finish').hidden=true;$('words').hidden=false;$('dots').innerHTML=story.pages.map((p,n)=>`<i class="${n==i?'on':n<i?'was':''}"></i>`).join('');caption(first);step(0);page.start?.();
- await wait(450);await loadVoice();if(me!=turn)return;await tell(first,me);if(me!=turn)return;await page.then?.(me);if(me!=turn)return;done()}
+ await wait(450);await loadVoice(story.id);if(me!=turn)return;await tell(first,me);if(me!=turn)return;await page.then?.(me);if(me!=turn)return;done()}
 function done(){ready=true;readyAt=now;touchAt=performance.now();if(page.last)return;$('next').hidden=$('again').hidden=false;$('back').hidden=pageAt==0;fit();const me=turn;if(bedtime)later(2600,()=>{if(me==turn)next()})}
 const next=()=>{if(!story||!ready||pageAt>=story.pages.length-1)return;FX.page();open(pageAt+1)};
 // ---------- the shelf ----------
@@ -62,7 +62,7 @@ addEventListener('pointerup',()=>{if(!resting)AC()},true);
 scene.addEventListener('pointerdown',e=>{touchAt=performance.now();if(resting||!page)return;const g=e.target.closest('[data-tap]');if(!g)return;const w=g.dataset.tap,n=g.dataset.p;
  if(w=='sun'){FX.sun();wob(n,8,2,120)}else if(w=='cloud'){FX.pop();to(n,{sy:.85},120).then(()=>to(n,{sy:1},260,'back'))}else if(w=='flower'){FX.pop();wob(n,14,3,90)}else if(w=='butterfly'){FX.sun();to(n,{y:parts[n].y-50},350,'out').then(()=>to(n,{y:+g.dataset.y},900))}
  else if(w=='tree'&&!speaking&&(!story||ready)){FX.rustle();const p=parts.tree;leaves(p.x,p.y-250);wob('crown',2.5,4,90)}else if(w=='bird'&&(!story||ready)){FX.bird();hop(n,34)}
- else if(story){if(page.tap?.[w]&&(ready||page.early?.includes(w)))page.tap[w](n)}else FX.tap()});
+ else if(story){if(page.work)page.work(n);else if(page.tap?.[w]){if(ready||page.early?.includes(w))page.tap[w](n)}else if(ready&&parts[n])(parts[n+'_head']||n=='mouse'?poke:nudge)(n)}else FX.tap()});
 $('books').onclick=e=>{const b=e.target.closest('[data-open]');if(b)begin(b.dataset.open,b.dataset.lang)};
 $('bed').onclick=()=>{bedtime=!bedtime;ls.set('bedtime',bedtime?'on':'off');$('bed').setAttribute('aria-pressed',bedtime);AC();FX.tap()};
 $('next').onclick=next;$('back').onclick=()=>{if(ready&&pageAt>0){FX.page();open(pageAt-1)}};$('again').onclick=()=>{if(ready)open(pageAt)};

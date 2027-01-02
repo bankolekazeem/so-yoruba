@@ -3,7 +3,8 @@ from common import ROOT
 from story_kit import go,run,at,until,tap,read
 import json,re,os
 S=ROOT+'/stories/';lion=open(S+'lion.js',encoding='utf-8').read();ids={'lion_'+x for x in re.findall(r"\{id:'(\w+)',t:",lion)}
-for a in('us','gb'):assert set(json.load(open(S+f'voice-{a}.json')))==ids,'every line needs a clip and every clip a line: '+a
+for a in('us','gb'):
+ assert set(json.load(open(S+f'voice-{a}.json')))==ids,'every line needs a clip and every clip a line: '+a
 sw=open(S+'sw.js').read()
 for f in re.search(r"F=\['\./',(.*?),\.\.\.",sw)[1].replace("'",'').split(','):assert os.path.exists(S+f),f
 assert "indexedDB.open('stories',1)" in open(S+'base.js').read() and "N='stories-'" in sw,'never rename the storage'
