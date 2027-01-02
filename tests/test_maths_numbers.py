@@ -2,7 +2,7 @@
 from maths_play import *
 from playwright.sync_api import sync_playwright
 from concurrent.futures import ProcessPoolExecutor
-PORT = 8193
+PORT = 8171
 WOB = """(n,k)=>strokesOf(n).st.flatMap((s,j)=>s.map((p,i)=>({x:p.x*.8+Math.sin(i*.3+j)*k,y:p.y*.8+Math.cos(i*.27+j)*k})))"""
 def main(_):
     with sync_playwright() as p:
