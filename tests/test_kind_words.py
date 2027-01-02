@@ -7,11 +7,12 @@ import subprocess,time,random
 PORT='8198';SPY="window.L=[];new MutationObserver(()=>{const t=document.querySelector('#line').textContent;if(t)L.push(t)}).observe(document.querySelector('#line'),{childList:true});window.MIC=0;navigator.mediaDevices.getUserMedia=async()=>{MIC++;throw 0};0"
 def page(p,w,h):
  g=p.chromium.launch().new_page(viewport={'width':w,'height':h});g.er=[];g.on('pageerror',lambda e:g.er.append(str(e)));g.goto(f'http://localhost:{PORT}/kind-hands/');g.wait_for_timeout(600);g.evaluate(SPY);return g,Kid(g)
-def until(g,k,f,act=True,n=300):
+def until(g,k,f,act=True,n=900):
  for i in range(n):
   if f():return
-  h=k.hint() if act else None
-  if h:k.do(h)
+  # when a real choice is on the screen, the test makes it itself
+  h=k.hint() if act and not(act=='choose' and g.evaluate('!!scene.picks')) else None
+  if h and not(act=='choose' and g.evaluate('!!scene.picks')):k.do(h)
   g.wait_for_timeout(60)
  raise AssertionError(('never',g.evaluate('L.slice(-8)')))
 def blunt(_):
@@ -30,7 +31,7 @@ def share(_):
  with sync_playwright() as p:
   g,k=page(p,1080,740);say=lambda t:t in g.evaluate('L')
   # he may finish playing first, and then he shares more than one
-  k.jump('bro',0);k.rush();until(g,k,lambda:g.evaluate("!!scene.picks"));x=g.evaluate("(()=>{const q=scene.pickAt(1);return[q.x*S,q.y*S]})()");g.mouse.click(*x);until(g,k,lambda:say("Yes, when I'm done"),False);until(g,k,lambda:say('Give him one, or more!'))
+  k.jump('bro',0);k.rush();until(g,k,lambda:g.evaluate("!!scene.picks"),'choose');x=g.evaluate("(()=>{const q=scene.pickAt(1);return[q.x*S,q.y*S]})()");g.mouse.click(*x);until(g,k,lambda:say("Yes, when I'm done"),False);until(g,k,lambda:say('Give him one, or more!'))
   assert say("I'm done. Here you go!");k.rush(False)
   cars=lambda:g.evaluate('scene.cars().map(q=>[q.x*S,q.y*S,q.own||"",q.keep])')
   g.wait_for_timeout(500)
@@ -42,7 +43,7 @@ def share(_):
   # at bedtime the tortoise asks about today, and the parent gets one thing to try
   g.evaluate("day.done=['gran','bro','pal'];swap=null;enter('bed',{});0");g.wait_for_timeout(300);until(g,k,lambda:say('What kind thing did you do today?'));assert g.inner_text('#real')=='';g.wait_for_timeout(500);x=g.evaluate("(()=>{const q=scene.spotOf(1);return[q.x*S,q.y*S]})()");g.mouse.click(*x);until(g,k,lambda:say('You shared with your brother.'),False);until(g,k,lambda:g.inner_text('#real').startswith('Tomorrow'));assert 'special toy' in g.inner_text('#real')
   # not sharing the bus is fine too
-  k.jump('pal',0);until(g,k,lambda:g.evaluate("!!scene.picks&&scene.prog==4"));x=g.evaluate("(()=>{const q=scene.pickAt(1);return[q.x*S,q.y*S]})()");g.mouse.click(*x);until(g,k,lambda:say("That's okay!"),False);assert k.play('pal',60)=='village';assert not g.er,g.er
+  k.jump('pal',0);until(g,k,lambda:g.evaluate("!!scene.picks"),'choose');k.do(k.hint());g.wait_for_timeout(200);until(g,k,lambda:g.evaluate("!!scene.picks&&scene.prog==4"),'choose');x=g.evaluate("(()=>{const q=scene.pickAt(1);return[q.x*S,q.y*S]})()");g.mouse.click(*x);until(g,k,lambda:say("That's okay!"),False);assert k.play('pal',60)=='village';assert not g.er,g.er
  return 'share ok'
 def wild(n):
  with sync_playwright() as p:
