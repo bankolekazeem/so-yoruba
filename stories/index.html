@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Story time</title>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Story time"><meta name="theme-color" content="#45aef2">
+<style>
+@font-face{font-family:Andika;font-weight:400;src:url(../andika-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF}
+@font-face{font-family:Andika;font-weight:700;src:url(../andika-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF}
+@font-face{font-family:Andika;font-weight:400;src:url(../andika-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02FF,U+1E00-1E9F}
+@font-face{font-family:Andika;font-weight:700;src:url(../andika-latin-ext-700-normal.woff2) format('woff2');unicode-range:U+0100-02FF,U+1E00-1E9F}
+@font-face{font-family:Andika;font-weight:400;src:url(../andika-vietnamese-400-normal.woff2) format('woff2');unicode-range:U+0300-0301,U+0323,U+1EA0-1EF9}
+@font-face{font-family:Andika;font-weight:700;src:url(../andika-vietnamese-700-normal.woff2) format('woff2');unicode-range:U+0300-0301,U+0323,U+1EA0-1EF9}
+:root{color-scheme:light;--ink:#3b2a4d;--sun:#ffc93c;--soft:#f3ecfa;--bg:#5b3f86}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}html,body{height:100%}
+body{margin:0;background:#74c063;color:var(--ink);font:17px/1.5 Andika,Verdana,sans-serif;overflow:hidden;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}body.read{overflow:auto;background:var(--bg)}
+button,.file{font:700 17px/1.2 Andika,Verdana,sans-serif;min-height:48px;border:0;border-radius:16px;padding:8px 16px;cursor:pointer;color:var(--ink);background:#fff;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+button:focus-visible,.file:focus-within{outline:4px solid #2f6fed;outline-offset:3px}
+#app{position:fixed;inset:0;overflow:hidden;-webkit-user-select:none;user-select:none}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}#scene [data-tap]{cursor:pointer}
+.round{display:grid;place-items:center;flex:none;width:clamp(58px,10vmin,84px);height:clamp(58px,10vmin,84px);padding:0;border-radius:50%;box-shadow:0 4px 0 #3b2a4d30}.round svg{width:54%;height:54%}.round:active,.go:active,.cover:active{transform:scale(.95)}
+#home{position:absolute;left:max(12px,env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));width:clamp(50px,8vmin,68px);height:clamp(50px,8vmin,68px)}
+#parent{position:absolute;right:max(14px,env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));font-size:15px;background:#3b2a4dc4;color:#fff;width:158px}
+#dots{position:absolute;left:0;right:0;top:calc(24px + env(safe-area-inset-top));display:flex;justify-content:center;gap:8px;pointer-events:none}#dots i{width:11px;height:11px;border-radius:50%;background:#fff9}#dots .was{background:#fff}#dots .on{background:var(--sun);box-shadow:0 0 0 3px #fff}
+#words{position:absolute;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;max-width:1080px;margin:auto}
+#words .side{display:flex;gap:10px;min-width:clamp(58px,10vmin,84px)}#words .side:first-child{justify-content:flex-start}
+#text{margin:0;text-wrap:balance;background:#fffdf6;border-radius:26px;padding:12px 24px;text-align:center;font-weight:700;font-size:clamp(21px,3.9vmin,36px);line-height:1.38;box-shadow:0 4px 0 #3b2a4d22}#text span{border-radius:10px;padding:1px 4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}#text{isolation:isolate}#text .on{background:#ffe27a;position:relative;z-index:-1}
+.bare #text{visibility:hidden}
+#next{background:var(--sun);animation:nudge 1.6s ease-in-out infinite}@keyframes nudge{50%{transform:translateX(5px)}}
+@media(max-width:640px) and (orientation:portrait){#words{grid-template-columns:1fr 1fr}#text{grid-column:1/-1;grid-row:1}#words .side:last-child{justify-content:flex-end}#words .side{min-height:64px}}
+@media(max-height:480px){#words{bottom:max(8px,env(safe-area-inset-bottom))}#text{font-size:19px;line-height:1.3;padding:7px 16px}.round{width:54px;height:54px}}
+#shelf{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2.4vmin,24px);padding:calc(66px + env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));pointer-events:none}#shelf>*{pointer-events:auto}
+h1{margin:0;color:#fff;font-size:clamp(30px,7vmin,60px);line-height:1.1;text-shadow:0 3px 0 #3b2a4d,0 0 5px #3b2a4d,2px 2px 0 #3b2a4d,-2px -2px 0 #3b2a4d;pointer-events:none}
+#books{display:flex;gap:24px;max-width:100%;overflow-x:auto;padding:4px}
+.book{width:min(86vw,62vh,520px);flex:none;background:#fffdf6;border-radius:30px;padding:14px;box-shadow:0 8px 0 #3b2a4d26}.cover{display:block;width:100%;padding:0;background:none;border-radius:20px}.cover svg{display:block;width:100%;border-radius:20px}.cover b{display:block;font-size:clamp(19px,3.4vmin,28px);padding:10px 4px 8px}
+.book div{display:flex;gap:10px}.go{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:60px;font-size:clamp(19px,3vmin,25px);background:var(--sun);border-radius:20px}.go svg{width:22px;height:22px}.yo{background:#4bc07a;color:#10331f}
+#bed{display:flex;align-items:center;gap:10px;border-radius:30px;padding:8px 20px}#bed svg{width:26px;height:26px}#bed[aria-pressed=true]{background:#2f3a78;color:#fff}
+#finish{position:absolute;left:0;right:0;bottom:calc(112px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:20px}#finish{pointer-events:none}#finish button{pointer-events:auto}#choices,#ends{display:flex;gap:22px}@media(orientation:landscape){#choices{width:100%;max-width:1180px;justify-content:space-between;padding:0 max(22px,env(safe-area-inset-right)) 0 max(22px,env(safe-area-inset-left))}}
+#choices button{width:clamp(104px,21vmin,180px);height:clamp(104px,21vmin,180px);border-radius:32px;padding:10px;background:#fffdf6;box-shadow:0 6px 0 #3b2a4d30}#choices svg{width:100%;height:100%}#choices .yes{background:#bff0b5;outline:6px solid #4bb35a}#choices .no{animation:no .4s}@keyframes no{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+#ends button{width:clamp(74px,13vmin,110px);height:clamp(74px,13vmin,110px)}#replay{background:var(--sun)}
+@media(max-height:480px){#shelf{flex-direction:row;padding-top:12px;gap:22px}#shelf h1{order:0;font-size:30px;max-width:150px}#bed{order:3}.book{width:min(52vw,74vh);padding:10px;border-radius:24px}.cover b{font-size:17px;padding:6px}.go{min-height:50px}#finish{bottom:76px}}
+#rest{position:fixed;inset:0;display:grid;place-items:center;width:100%;height:100%;border-radius:0;background:#3b2a4d8c;min-height:0}#rest svg{width:clamp(110px,24vmin,200px)}
+#panel{background:#fff;border-radius:26px;margin:16px auto 32px;padding:20px 16px;max-width:868px;width:calc(100% - 32px)}#panel h2{margin:0 0 6px;font-size:26px}#panel h3{margin:18px 0 6px;font-size:20px}#panel p{margin:0 0 12px;max-width:65ch}
+#msg{font-weight:700;color:#a3151c;position:sticky;top:0;background:#fff;z-index:1}.box{background:var(--soft);border-radius:18px;padding:12px 14px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.box small{width:100%;font-size:15px}
+#panel button,.file{background:var(--soft);font-size:15px;padding:8px 12px;display:inline-flex;align-items:center}#panel .box button,.box .file{background:#fff}#panel [aria-pressed=true]{background:var(--bg)!important;color:#fff}#panel .main{background:var(--sun)!important}#panel .live{background:#c01f27!important;color:#fff}
+.file{position:relative}.file input{position:absolute;opacity:0;width:1px;height:1px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:2px solid var(--soft);padding:12px 0}.row>span{flex:1 1 300px}.row b{display:block;font-size:18px;line-height:1.35}.row small{display:block;font-size:14px;color:#5d4d70}.row .has{color:#1d6b34;font-weight:700}.row svg{flex:none;width:132px;height:99px;border-radius:12px}
+.row textarea{font:700 18px/1.4 Andika,Verdana,sans-serif;width:100%;min-height:80px;border:2px solid var(--bg);border-radius:12px;padding:8px 10px;color:var(--ink);background:#fff}
+@media(prefers-reduced-motion:reduce){#next,#choices .no{animation:none}}
+</style></head><body>
+<main id="app"><svg id="scene" role="img" aria-label="The story picture" preserveAspectRatio="none"></svg>
+<div id="dots" hidden></div><button id="home" class="round" aria-label="Back to the stories" hidden><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 20L20 6L35 20M10 17V34H30V17" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<button id="parent">Hold for parents</button>
+<div id="shelf"><h1>Story time</h1><div id="books"></div><button id="bed" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4A8.5 8.5 0 1 0 20 14.5Z" fill="currentColor"/></svg>Turn the pages for me</button></div>
+<div id="finish" hidden><div id="choices" hidden></div><div id="ends" hidden><button id="replay" class="round" aria-label="Hear it again"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M32 20A12 12 0 1 1 27 10" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="M24 3L35 10L24 17Z" fill="currentColor"/></svg></button><button id="out" class="round" aria-label="Back to the stories"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 20L20 6L35 20M10 17V34H30V17" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
+<div id="words" hidden><div class="side"><button id="back" class="round" aria-label="Page before"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M25 8L12 20L25 32" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="again" class="round" aria-label="Hear this page again"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 15H13L22 7V33L13 25H6Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M28 14Q32 20 28 26M33 9Q40 20 33 31" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg></button></div><p id="text" aria-live="polite"></p><div class="side"><button id="next" class="round" aria-label="Next page"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M15 8L28 20L15 32" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
+<button id="rest" aria-label="Touch to go on" hidden><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#fff"/><path d="M40 29L72 50L40 71Z" fill="#ff5f7e" stroke="#ff5f7e" stroke-width="8" stroke-linejoin="round"/></svg></button></main>
+<section id="panel" hidden><h2>For parents</h2>
+<p>Each story has one set of pictures and two voices: English, and your own Yorùbá. The page waits for your child. When the voice has finished, tap the picture together and talk about it. One story ends before another can start.</p>
+<p>Hearing the same story many times is good for learning words, so let your child choose the same one again.</p>
+<p id="msg" role="status"></p>
+<div class="box"><button id="done" class="main">Back to the stories</button></div>
+<div class="box"><b>English voice:</b><button data-accent="us">American</button><button data-accent="gb">British</button><button data-accent="off">Off</button><small>If you record a page in English yourself, your voice plays instead.</small></div>
+<div class="box"><b>Recording now:</b><button data-rl="yo" lang="yo">Yorùbá</button><button data-rl="en">English</button><button data-voice="d">Dad</button><button data-voice="m">Mom</button><small>Record one page at a time and tell it in your own words. Each page can be up to 30 seconds. The green Yorùbá button appears on the shelf when pages 1 to 9 are recorded. You can also add the Yorùbá words, and they show under the picture.</small></div>
+<div id="rows"></div>
+<div class="box"><b>Move voices to another device</b><small>Tap Send voices here, then Get voices on the other device. The file is not locked, so send it only to family.</small><button id="send">Send voices</button><label class="file">Get voices<input type="file" id="get" accept=".txt,text/plain"></label></div>
+<div class="box"><b>Privacy</b><small>Recordings stay on this device. The app never uploads them, and it has no ads or tracking. Clearing this website’s data erases them, so keep a copy with Send voices.</small></div>
+<p id="ver">Story time, version 0.00</p></section>
+<script src="base.js"></script>
+<script src="art.js"></script>
+<script src="lion.js"></script>
+<script src="engine.js"></script>
+<script src="parents.js"></script>
+</body></html>
