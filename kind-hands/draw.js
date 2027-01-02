@@ -69,7 +69,7 @@ function prints(k,f,w,h){if(k=='plain')return;const d=lt(f,.5);if(k=='dots')for(
 function person(p){const o=LOOKS[p.kind]||LOOKS.me,lk={...o,...p.style},sk=lk.skin,w=p.walk?sin(p.t*11):0,W2=p.wear;
  if(W2&&W2.back=='cape'){const k=sin(p.t*3)*6;c.fillStyle='#e23358';c.beginPath();c.moveTo(-24,-112);c.lineTo(24,-112);c.quadraticCurveTo(50+k,-60,42+k,-16);c.quadraticCurveTo(0,-4,-42+k,-16);c.quadraticCurveTo(-50+k,-60,-24,-112);c.fill()}
  // legs
- for(const[i,s]of[[0,-1],[1,1]]){const sw=w*s*.5,lf=(p.legs[i]||0),hx=s*13,fx=hx+sin(sw)*34+s*lf*.25,fy=-6-Math.max(0,w*s)*9-lf;qd([hx,-58],[hx+(fx-hx)*.3+s*lf*.35,-34-lf*.4],[fx,fy-4],lk.dress?sk:lk.low,17);el(fx+5,fy,14,8,dk(lk.shirt,.45));el(fx+5,fy+3,14,4,'#fff')}
+ for(const[i,s]of[[0,-1],[1,1]]){const sw=w*s*.5,lf=(p.legs[i]||0),hx=s*13,fx=hx+sin(sw)*34+s*lf*.25,fy=-6-Math.max(0,w*s)*9-lf;qd([hx,-58],[hx+(fx-hx)*.3+s*lf*.35,-34-lf*.4],[fx,fy-4],lk.dress?sk:lk.low,17);el(fx+5,fy,14,8,p.bare?lt(sk,.1):dk(lk.shirt,.45));if(!p.bare)el(fx+5,fy+3,14,4,'#fff')}
  // far arm is drawn first, near arm last
  const arm=(s,a)=>{const r=a*PI/180,sx=s*25,sy=-106,Q=p.home||0,hx=mix(sx+s*sin(r)*52,s*9,Q),hy=mix(sy+cos(r)*52,-79,Q),bx=mix(sx+s*(sin(r)*26+cos(r)*9),s*47,Q),by=mix(sy+cos(r)*26+sin(r)*10*(a>90?-.2:1),-80,Q);qd([sx,sy],[bx,by],[hx,hy],sk,14);const mx=sx+(hx-sx)*.36,my=sy+(hy-sy)*.36;qd([sx,sy],[sx+(bx-sx)*.5,sy+(by-sy)*.5],[mx,my],dk(lk.shirt,.08),19);ci(hx,hy,10,lt(sk,.1));return[hx,hy]};
  const fr=p.front||p.home>.2;if(!fr)p.hands=[arm(-1,p.L.a),arm(1,p.L.b)];

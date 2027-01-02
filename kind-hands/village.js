@@ -3,7 +3,8 @@ const GAMES3=3; // how many friends need help before the party
 const ICON={bath:()=>{rr(-24,-12,48,30,10,'#ffcf3f');for(const[x,y]of[[-10,-2],[6,6],[12,-4]])ci(x,y,3.5,'#e0a21c');for(const[x,y,r]of[[-16,-22,8],[2,-26,11],[18,-20,7]])bubblePic(x,y,r),c.stroke()},drum:()=>at2(0,-18,()=>drumPic(0),0,.38),food:()=>at2(-2,10,()=>slice('melon',38,-PI*.85,-PI*.15)),tower:()=>{rr(-27,0,25,25,6,COL[1]);rr(2,0,25,25,6,COL[2]);rr(-13,-28,26,26,6,COL[0])},care:()=>at2(0,0,()=>plaster(0,0,1,COL[5]),-.5),sky:()=>balloonPic(0,-8,24),party:()=>at2(0,26,()=>gift(0),0,.42),dress:()=>at2(0,26,()=>WEAR[WEARS[world.hats-1]][0]=='hat'?WEAR[WEARS[world.hats-1]][1]():WEAR.fila[1](),0,.52)};
 const plaster=(x,y,s=1,f='#ffb86b')=>at2(x,y,()=>{rr(-34,-12,68,24,12,f);rr(-13,-12,26,24,3,lt(f,.5));for(const a of[-5,5])for(const b of[-4,4])ci(a,b,1.9,dk(f,.25));heart(-24,1,.17,'#fff');heart(24,1,.17,'#fff')},0,s);
 function balloonPic(x,y,R){at2(x,y,()=>{for(const s of[-1,1])ln([[s*R*.55,R*.8],[s*R*.26,R*1.55]],'#8a5a36',Math.max(2,R*.03));c.save();c.beginPath();c.moveTo(-R*.3,R*1.2);c.bezierCurveTo(-R*.5,R*.9,-R,R*.5,-R,0);c.arc(0,0,R,PI,0);c.bezierCurveTo(R,R*.5,R*.5,R*.9,R*.3,R*1.2);c.closePath();c.fillStyle=COL[0];c.fill();c.clip();[[.86,COL[2]],[.6,COL[3]],[.32,COL[1]]].forEach(([k,f])=>el(0,R*.1,R*k,R*1.25,f));for(let i=-3;i<=3;i++)heart(i*R*.34,R*.12+Math.abs(i)*-R*.02,R*.0055,'#fff');el(-R*.4,-R*.45,R*.16,R*.3,'#ffffff55',.5);c.restore()})}
-const STOPS=[{k:'school',x:815,who:'teacher'},{k:'drum',x:1230,who:'ijapa'},{k:'food',x:2150,who:'mama'},{k:'tower',x:2620,who:'ada'},{k:'care',x:3060,who:'dog'},{k:'sky',x:3480,who:'tobi'},{k:'bath',x:4060,who:'goat'},{k:'doc',x:4600,who:'doctor'}],TREE=1700,WW=4860;
+// the town is on the left of his house, so its places start below zero
+const X0=-1700,STOPS=[{k:'pal',x:-1400,who:'zuri'},{k:'market',x:-860,who:'seller',wear:{hat:'fila'}},{k:'gran',x:-270,who:'kofi'},{k:'bro',x:-30,who:'bro',s:.76},{k:'school',x:815,who:'teacher'},{k:'drum',x:1230,who:'ijapa'},{k:'food',x:2150,who:'mama'},{k:'tower',x:2620,who:'ada'},{k:'care',x:3060,who:'dog'},{k:'sky',x:3480,who:'tobi'},{k:'bath',x:4060,who:'goat'},{k:'doc',x:4600,who:'doctor'}],TREE=1700,WW=4860;
 let day={done:[],t:.25,hx:330};
 const bubbleAt=(x,y,k,s=1)=>{at2(x,y+sin(now*3+x)*5,()=>{fp('M-10 30L0 54L14 28Z','#fff');c.shadowColor='#1b0f3a40';c.shadowBlur=12;ci(0,0,44,'#fff');c.shadowColor='transparent';at2(0,2,ICON[k],0,.9)},0,s*(1+.05*sin(now*3+x)))};
 PLACES.title=()=>{const g=()=>H*.78,cast=[new Actor({kind:'goat',f:1,party:null}),new Actor({kind:'ada'}),hero({s:1}),new Actor({kind:'ijapa',f:-1}),new Actor({kind:'mama'})];let up=0;
@@ -17,10 +18,10 @@ PLACES.title=()=>{const g=()=>H*.78,cast=[new Actor({kind:'goat',f:1,party:null}
  down(p){FX.rooster();spark(p.x,p.y,'star',8);day={done:[],t:.25,hx:330};lesson={done:[]};homeReset();cast.forEach(a=>a.hop(450));go('village',{},p.x,p.y)}}};
 PLACES.village=arg=>{
  const z=()=>clamp(H/790,1,1.55),gy=()=>H*.77,left=()=>GAMES3-day.done.length,party=()=>left()<=0;
- const h=hero({x:arg.from?STOPS.find(s=>s.k==arg.from).x-95:day.hx,y:30}),stops=STOPS.map(s=>({...s,a:new Actor({kind:s.who,x:s.x,y:0,f:-1,mood:'sad',dirty:s.k=='bath'})}));
+ const h=hero({x:arg.from?STOPS.find(s=>s.k==arg.from).x-95:day.hx,y:30}),stops=STOPS.map(s=>({...s,a:new Actor({kind:s.who,wear:s.wear||null,s:s.s||1,x:s.x,y:0,f:-1,mood:'sad',dirty:s.k=='bath'})}));
  const train=[];for(const k of day.done){const s=stops.find(q=>q.k==k);s.a.mood='happy';if(k!=arg.from)train.push(s.a)}
  const hen=new Actor({kind:'hen',x:560,y:64,s:.8}),chicks=Array.from({length:Math.min(6,1+world.day)},(_,i)=>new Actor({kind:'chick',x:520-i*30,y:70+i%2*8,s:.9})),eggs=[],fruit=[],trail=[];
- const trees=[{x:470,s:.95,sh:0},{x:TREE,s:1.7,sh:0},{x:2390,s:.9,sh:0},{x:3290,s:.95,sh:0}],homes=[{x:230,wall:'#ff9f68',roof:'#b5473c',door:'#2b9aa0',me:1},{x:3860,wall:'#5cc2c7',roof:'#8c4a63',door:'#ffb52e'},{x:4420,wall:'#f4f8ff',roof:'#2b9aa0',door:'#ff9ec2',doc:1},{x:1950,wall:'#ffd166',roof:'#4f6fb5',door:'#e0486a'},{x:2860,wall:'#c89bf0',roof:'#b5473c',door:'#2f9d5f'}].map(q=>({...q,o:0,n:0})),PEEK=['frog','hen','tobi','cat'];
+ const trees=[{x:-630,s:.95,sh:0},{x:-1560,s:1.2,sh:0},{x:470,s:.95,sh:0},{x:TREE,s:1.7,sh:0},{x:2390,s:.9,sh:0},{x:3290,s:.95,sh:0}],homes=[{x:-430,wall:'#ffd166',roof:'#b5473c',door:'#2f9d5f',gran:1},{x:-1120,wall:'#9be0c0',roof:'#4f6fb5',door:'#ff8a3c'},{x:230,wall:'#ff9f68',roof:'#b5473c',door:'#2b9aa0',me:1},{x:3860,wall:'#5cc2c7',roof:'#8c4a63',door:'#ffb52e'},{x:4420,wall:'#f4f8ff',roof:'#2b9aa0',door:'#ff9ec2',doc:1},{x:1950,wall:'#ffd166',roof:'#4f6fb5',door:'#e0486a'},{x:2860,wall:'#c89bf0',roof:'#b5473c',door:'#2f9d5f'}].map(q=>({...q,o:0,n:0})),PEEK=['frog','hen','tobi','cat'];
  const wash=[0,0,0,0].map(()=>({r:0})),sky1=[{x:.2,y:.2,s:1,r:0},{x:.62,y:.13,s:.8,r:0},{x:.95,y:.25,s:1.1,r:0}],van={x:-400,go:0},pond={j:0},sun={cool:0,m:'happy'};let cam=0,rain=0,bow=0,goal=null,tx=h.x,busy=0,bloom=arg.from?0:1,stepT=0,edge=[];let snail=0;const FROGS=[[632,62,0],[668,74,4],[712,74,7],[750,62,12]].map(([x,y,n])=>({x,y,n,t:0}));
  // the garden grows from one day to the next. It never dries out, so there is no hurry
  const G=world.garden;if(G.s>0&&G.s<3&&G.w&&world.day>G.d){G.s++;G.w=0;G.new=1;saveWorld()}let gT=0;
@@ -28,20 +29,22 @@ PLACES.village=arg=>{
  const garden=tint=>{rr(16,24,140,34,14,tint('#8a5a36'));rr(22,26,128,10,5,tint('#a8743f'));for(let i=0;i<3;i++)at2(44+i*42,36,()=>{const k=1+sin(now*2+i)*.03;if(G.s==1)ci(0,-2,6,tint('#f2d9a0'));if(G.s==2){ln([[0,0],[0,-26*k]],tint('#3f9a45'),6);el(-10,-22,11,6,tint('#4fb868'),.5);el(10,-28,11,6,tint('#4fb868'),-.5)}if(G.s==3){ln([[0,0],[0,-74*k]],tint('#3f9a45'),7);for(const[x,y]of[[-15,-26],[15,-38],[-14,-56]])el(x,y,13,7,tint('#4fb868'),x<0?.5:-.5);for(const[x,y]of[[13,-58],[-12,-40],[2,-76]])at2(x,y,()=>FOOD.tomato(),0,.62)}});if(G.s==0||G.s==3||!G.w){const y=(G.s==3?-96:-52)+sin(now*4)*5;at2(86,y,()=>{ci(0,0,25,'#fff');at2(0,0,()=>{if(G.s==0)el(0,0,8,11,'#c98a52',.4);else if(G.s==3)FOOD.tomato();else{rr(-12,-6,22,18,4,'#2f8fe8');ln([[10,4],[20,-8]],'#2f8fe8',5);sp('M-12 0Q-22 2 -12 10','#2f8fe8',4);for(let i=0;i<3;i++)ci(20+i*2-2,-1+i*5,2,'#5cc2ff')}},0,.9)})}};
  const view=()=>W/z(),old=world.flowers-(arg.from?5:0);
  const scr=(x,y)=>({x:(x-cam)*z(),y:gy()+y*z()}),un=p=>({x:p.x/z()+cam,y:(p.y-gy())/z()}),target=()=>party()?{x:TREE,k:'party'}:null,open=()=>party()?[]:stops.filter(s=>!day.done.includes(s.k));
- const camTo=()=>clamp(h.x-view()/2,0,WW-view());
+ const camTo=()=>clamp(h.x-view()/2,X0,WW-view());
  const arrive=()=>{const g=goal;goal=null;if(!g)return;h.hop(380);FX.chime(3);day.hx=h.x;busy=1;after(.45,()=>{const p=scr(g.x,-90);go(g.k=='school'?lesson.been?'hall':'bye':g.k,{},p.x,p.y);if(g.k=='school')lesson.been=1})};
- const walk=(x,g)=>{tx=clamp(x,60,WW-60);goal=g||null};
+ const walk=(x,g)=>{tx=clamp(x,X0+60,WW-60);goal=g||null};
  const ring=p=>{const q=scr(p.x,p.y||0);return q};
  function peek(H1){return o=>{at2(0,0,()=>{const k=H1.n%4;if(k==0){el(0,-16,20,17,'#57b947');for(const s of[-1,1]){ci(s*10,-32,9,'#57b947');ci(s*10,-33,6,'#fff');ci(s*10,-33,3.4,INK)}qd([-9,-14],[0,-7],[9,-14],INK,3)}else at2(-4,6,()=>{const a=new Actor({kind:['','hen','ada','ijapa'][k],t:now,bl:1,mood:'laugh',noShadow:1,s:1});a.draw()},0,k==2?.52:.5)},0,1,1)}}
+ // the hand points to somewhere close, and sooner to places that were visited less
+ const far1=s=>Math.abs(s.x-h.x)+Math.min(8,world.turns[s.k]|0)*260;
  const S1={parents:1,song:party()?'night':'day',wait:4,leave:null,
  start(){cam=camTo();const want=[.3,1.1,2.1,3.55][Math.min(3,day.done.length)];if(!party())music('day');
   if(arg.from){const s=stops.find(q=>q.k==arg.from);busy=1;h.pose(150);s.a.mood='laugh';h.mood='laugh';s.a.hop();after(.35,async()=>{FX.chime(6);tw({get b(){return bloom},set b(v){bloom=v}},{b:1},1.4,'back');for(let i=0;i<5;i++)after(i*.16,()=>{const q=flowerAt(old+i),p=scr(q.x,q.y);spark(p.x,p.y,'star',5,{v:110})});s.a.hop(480);await nap(1.3);h.pose(12);h.mood=s.a.mood='happy';train.unshift(s.a);busy=0;await tw(day,{t:want},2.2);if(party()){say('party');FX.bird();walk(TREE-130);const p=scr(TREE,-200);spark(p.x,p.y,'star',16,{v:260})}})}else{tw(day,{t:want},.1);if(!party())after(.6,()=>say('who'))}},
  layout(){cam=camTo()},
- update(d){const held=pressing();if(held&&held.walk&&now-held.t>.25&&!busy){tx=clamp(un(held).x,60,WW-60)}
-  const dx=tx-h.x;h.walk=Math.abs(dx)>6;if(h.walk){const v=Math.min(Math.abs(dx)*5,goal?520:390)*Math.sign(dx);h.x+=v*d;h.f=Math.sign(dx);h.pose(30+sin(h.t*11)*26,30-sin(h.t*11)*26);if((stepT-=d)<0){stepT=.27;FX.step();const q=scr(h.x,h.y);spark(q.x,q.y,'puff',1,{f:'#fff6dc80',v:30,vy:-10,g:0,d:.5,s:.6})}trail.push(h.x);if(trail.length>400)trail.shift()}else{if(!busy)h.pose(12);if(goal&&!busy)arrive()}
+ update(d){const held=pressing();if(held&&held.walk&&now-held.t>.25&&!busy){tx=clamp(un(held).x,X0+60,WW-60)}
+  const dx=tx-h.x;h.walk=Math.abs(dx)>6;if(h.walk){const v=Math.min(Math.abs(dx)*5,Math.max(goal?520:390,Math.abs(dx)*.5))*Math.sign(dx);h.x+=v*d;h.f=Math.sign(dx);h.pose(30+sin(h.t*11)*26,30-sin(h.t*11)*26);if((stepT-=d)<0){stepT=.27;FX.step();const q=scr(h.x,h.y);spark(q.x,q.y,'puff',1,{f:'#fff6dc80',v:30,vy:-10,g:0,d:.5,s:.6})}trail.push(h.x);if(trail.length>400)trail.shift()}else{if(!busy)h.pose(12);if(goal&&!busy)arrive()}
   train.forEach((a,i)=>{const w=h.x-h.f*(78+i*88),e=w-a.x;a.y=22-i*9;a.walk=Math.abs(e)>8;if(a.walk){a.x+=clamp(e*4,-460,460)*d;a.f=Math.sign(e)}else a.f=h.f});
   cam+=(camTo()-cam)*Math.min(1,d*5);h.update(d);
-  for(const s of stops){s.a.update(d);if(!day.done.includes(s.k)&&!party()){s.a.see({x:h.x,y:-120});s.a.f=h.x<s.x?-1:1;const close=Math.abs(h.x-s.x)<330;s.a.mood=close?(s.k=='drum'||s.k=='food'||s.k=='sky'||s.k=='school'||s.k=='doc'?'happy':'sad'):s.k=='care'||s.k=='bath'?'sad':'happy';if(['ada','mama','tobi','teacher','doctor'].includes(s.a.kind))s.a.pose(close?145+sin(now*9)*20:12,12);if(s.k=='drum'&&Math.random()<d*1.4){s.a.squash(3)}if(s.k!='care'&&close&&Math.random()<d*.5)s.a.hop(300)}}
+  for(const s of stops){s.a.update(d);if(!day.done.includes(s.k)&&!party()){s.a.see({x:h.x,y:-120});s.a.f=h.x<s.x?-1:1;const close=Math.abs(h.x-s.x)<330;s.a.mood=close?(s.k=='drum'||s.k=='food'||s.k=='sky'||s.k=='school'||s.k=='doc'||s.k=='gran'||s.k=='market'?'happy':'sad'):s.k=='care'||s.k=='bath'?'sad':'happy';if(['ada','mama','tobi','teacher','doctor','kofi','seller'].includes(s.a.kind))s.a.pose(close?145+sin(now*9)*20:12,12);if(s.k=='drum'&&Math.random()<d*1.4){s.a.squash(3)}if(s.k!='care'&&close&&Math.random()<d*.5)s.a.hop(300)}}
   hen.update(d);chicks.forEach(a=>a.update(d));if(!hen.go&&Math.random()<d*.25)hen.go=clamp(hen.x+rnd(-170,170),400,700);if(hen.go){const e=hen.go-hen.x;hen.walk=1;hen.f=Math.sign(e);hen.x+=hen.f*60*d;if(Math.abs(e)<4){hen.go=0;hen.walk=0}}chicks.forEach((a,i)=>{const e=hen.x-hen.f*(44+i*25)-a.x;a.walk=Math.abs(e)>7;if(a.walk){a.f=Math.sign(e);a.x+=clamp(e*2.4,-130,130)*d}});
   for(const f of fruit){if(f.y<f.g){f.vy+=900*d;f.y+=f.vy*d;if(f.y>=f.g){f.y=f.g;if(f.vy>150){f.vy*=-.35;f.y-=1}else f.vy=0}}}
   for(const q of homes)if(q.hold&&(q.hold-=d)<=0)tw(q,{o:0},.3);for(const t of trees)t.sh*=.92;for(const w of wash)w.r*=.97;if(van.go){van.x+=van.v*d;if(van.x>cam+view()+300){van.go=0}}if(rain>0){rain-=d;if(rain<=0)tw({get b(){return bow},set b(v){bow=v}},{b:1},1).then(()=>{nameIt('rainbow');after(9,()=>tw({get b(){return bow},set b(v){bow=v}},{b:0},1))})}if(pond.j>0)pond.j=Math.max(0,pond.j-d);if(!van.go&&Math.random()<d*.03){van.go=1;van.v=170;van.x=cam-280}
@@ -53,10 +56,10 @@ PLACES.village=arg=>{
   for(const q of sky1){const x=((q.x*W*1.3+now*7-cam*.12)%(W*1.3)+W*1.3)%(W*1.3)-W*.15;q.sx=x;q.sy=Math.max(q.y*H,TOP+10);cloudPic(x,q.sy,q.s,blend(q.r>now?'#9db4cc':'#ffffff','#3a3478',nt*.6),q.r>now?'wow':'calm',now);if(q.r>now&&Math.random()<.5)bits.push({x:x+rnd(-45,45),y:q.sy+20,vx:0,vy:420,g:300,k:'drop',s:.9,r:0,vr:0,f:'#8fd6ff',t:0,d:(gy()-q.sy)/620})}
   c.save();c.translate(-cam*Z,gy());c.scale(Z,Z);const on=(x,m=260)=>x>cam-m&&x<cam+view()+m;
   c.fillStyle=lg(-26,0,tint('#8ed673'),tint('#7ccb60'));c.fillRect(cam-5,-26,view()+10,30);
-  for(let x=120;x<WW;x+=620)if(on(x))palm(x,-16,.95,now+x,tint('#2f9d5f'));
+  for(let x=120-620*3;x<WW;x+=620)if(on(x))palm(x,-16,.95,now+x,tint('#2f9d5f'));
   c.fillStyle=tint('#8b7fa0');c.fillRect(cam-5,-18,view()+10,0);
   if(van.go)danfo(van.x,-22,.72,now,1);
-  for(const q of homes)if(on(q.x)){house(q.x,0,190,150,tint(q.wall),tint(q.roof),tint(q.door),q.o,nt>.3,peek(q));if(q.me||q.doc)at2(q.x,-132,()=>heart(0,0,q.doc?.75:.5))}
+  for(const q of homes)if(on(q.x)){house(q.x,0,190,150,tint(q.wall),tint(q.roof),tint(q.door),q.o,nt>.3,peek(q));if(q.me||q.doc||q.gran)at2(q.x,-132,()=>heart(0,0,q.doc?.75:.5))}
   if(on(985,300))schoolHouse(985,0,1,tint);
   for(const q of trees)if(on(q.x,330)){bigTree(q.x,4,q.s,now+q.x,tint('#3aa35c'),sin(now*30)*q.sh);if(q.s<1.5)for(let i=0;i<3;i++)mango(q.x-50+i*48,-205+(i%2)*26,.8,sin(now*2+i)*.1)}
   c.fillStyle=lg(0,H/Z*.25,tint('#86d468'),tint('#5fb54c'));c.fillRect(cam-5,0,view()+10,H/Z*.3);
@@ -64,6 +67,7 @@ PLACES.village=arg=>{
   if(on(1430,300)){ln([[1330,0],[1330,-118]],tint('#8a5a36'),8);ln([[1560,0],[1560,-118]],tint('#8a5a36'),8);qd([1330,-112],[1445,-96],[1560,-112],'#fff',3);wash.forEach((w,i)=>at2(1366+i*52,-104+Math.sin(i*1.05+.5)*4,()=>{const f=tint(COL[(i+1)%6]);i%2?fp('M-20 0H20L16 52H3L0 22L-3 52H-16Z',f):fp('M-14 0H14L27 12L18 24L14 20V46H-14V20L-18 24L-27 12Z',f)},sin(now*1.6+i)*.08+sin(now*16)*w.r))}
   if(on(790,300)){el(690,58,92,20,tint('#4cb6e8'));el(676,54,52,9,tint('#8fd8f5'));if(pond.j>0){const k=1-pond.j/.9;at2(650+k*80,56-sin(k*PI)*95,()=>{el(0,0,18,10,COL[5]);fp('M-14 0L-30 -10V10Z',COL[5]);ci(9,-2,2.6,INK)},-1+k*2.2)}}
   if(on(2150,300)){for(const x of[2040,2260])ln([[x,0],[x,-182]],tint('#8a5a36'),9);for(let i=0;i<8;i++)rr(2022+i*32,-212,32,46,[0,0,16,16],tint(i%2?'#fff':COL[0]))}
+  if(on(-766,300)){at2(-766,-4,()=>awning(1,COL[3],['mango','tomato','plantain']),0,.72)}if(on(-1330,300)){at2(-1300,0,()=>{for(const q of[-52,52])rr(q-5,-40,10,42,3,tint('#8a5430'));rr(-74,-84,148,13,6,tint('#c98a52'));rr(-74,-50,148,13,6,tint('#b5713f'))},0,.8);if(!day.done.includes('pal'))ballPic(-1475,-20,.9,sin(now*2)*.3)}
   if(on(690,200))FROGS.forEach((q,i)=>frogPic(q.x,q.y,q.t>now,tint));if(on(1560,200))parrotPic(1558,-146,.9,{talk:parrot.t>now,flap:parrot.t>now+.9});if(on(1850,200))snailPic(1850+sin(now*.1)*40,54,snail>now,tint);
   for(let i=0;i<14;i++){const x=Math.ceil(cam/170)*170+i*60-120;tuft(x,14+(x*7%50+50)%50,tint('#58ad47'))}
   for(let i=0;i<world.flowers;i++){const q=flowerAt(i);if(on(q.x,20)){const k=i>=old?clamp(bloom*1.3-(i-old)*.06,0,1.2):1;if(k>.02){ln([[q.x,q.y],[q.x,q.y-15*k]],tint('#3f9a45'),3);flower(q.x,q.y-19*k,k*.95,tint(COL[i%6]))}}}
@@ -74,15 +78,15 @@ PLACES.village=arg=>{
   for(const e of eggs)el(e.x,e.y,9,11,'#fff6e6');for(const f of fruit)mango(f.x,f.y-14,.8,f.r);
   if(party()){bunting(TREE-420,TREE-20,-250,30,now,1);bunting(TREE+20,TREE+420,-250,30,now,1)}
   c.restore();if(nt>0){c.fillStyle=`rgba(30,20,90,${nt*.16})`;c.fillRect(0,0,W,H)}
-  edge=[];let shown=[];const P=(x,k)=>{const q=scr(x,party()?-330:k=='mama'||k=='school'?-250:-235);if(q.x<50||q.x>W-50){const s=q.x<50?0:1;edge.push({x:x,s,k,d:Math.abs(x-h.x)})}else shown.push(q.x),bubbleAt(q.x,Math.max(q.y,TOP+50),k,.95)};
-  if(party())P(TREE,'party');else for(const s of open())P(s.x,s.k);if(h.x<760&&!party())P(330,'house');
+  edge=[];let shown=[];const P=(x,k)=>{const q=scr(x,party()?-330:k=='mama'||k=='school'||k=='market'?-250:-235);if(q.x<50||q.x>W-50){const s=q.x<50?0:1;edge.push({x:x,s,k,d:Math.abs(x-h.x)})}else shown.push(q.x),bubbleAt(q.x,Math.max(q.y,TOP+50),k,.95)};
+  if(party())P(TREE,'party');else for(const s of open())P(s.x,s.k);if(h.x>-60&&h.x<760&&!party())P(330,'house');
   for(const s of[0,1]){const e=edge.filter(q=>q.s==s&&q.k!='house').sort((a,b)=>a.d-b.d)[0];if(e&&!shown.some(x=>Math.abs(x-(s?W-50:50))<110)){const x=s?W-50:50,y=gy()-190*Z;e.px=x;e.py=y;e.show=1;at2(x,y,()=>{fp(s?'M24 -24L52 0L24 24Z':'M-24 -24L-52 0L-24 24Z','#fff');ci(0,0,38,'#fff');at2(0,2,ICON[e.k],0,.74)},0,1+.06*sin(now*4))}}
   hearts(day.done.length,GAMES3)},
- hint(){if(busy)return;const k=target()||open().sort((a,b)=>Math.abs(a.x-h.x)-Math.abs(b.x-h.x))[0];if(!k)return;const e=edge.find(q=>q.show&&q.x==k.x);if(e)return{k:'tap',a:{x:e.px,y:e.py}};return{k:'tap',a:scr(k.x,-70)}},
+ hint(){if(busy)return;const k=target()||open().sort((a,b)=>far1(a)-far1(b))[0];if(!k)return;const e=edge.find(q=>q.show&&q.x==k.x);if(e)return{k:'tap',a:{x:e.px,y:e.py}};return{k:'tap',a:scr(k.x,-70)}},
  down(p){if(busy)return;const e=edge.find(q=>q.show&&Math.hypot(p.x-q.px,p.y-q.py)<62);if(e){FX.tap();return walk(e.x-(e.x<h.x?-95:95)*(e.k=='party'?1.3:1),party()?{x:TREE,k:'party'}:stops.find(s=>s.x==e.x))}
   const u=un(p),hit=(x,y,r)=>Math.hypot(u.x-x,u.y-y)<r;
   if(party()&&Math.abs(u.x-TREE)<190&&u.y>-420)return FX.tap(),walk(TREE-120,{x:TREE,k:'party'});
-  if(h.x<760&&!party()&&(Math.hypot(p.x-scr(330,0).x,p.y-Math.max(scr(0,-235).y,TOP+50))<54)||hit(230,-60,90)&&homes[0].o>.5){day.hx=h.x;busy=1;FX.chime(2);return go('house',{},p.x,p.y)}
+  if(h.x>-60&&h.x<760&&!party()&&(Math.hypot(p.x-scr(330,0).x,p.y-Math.max(scr(0,-235).y,TOP+50))<54)||hit(230,-60,90)&&homes[0].o>.5){day.hx=h.x;busy=1;FX.chime(2);return go('house',{},p.x,p.y)}
   for(const s of open())if(Math.abs(u.x-s.x)<80&&u.y>-300&&u.y<60||s.k=='sky'&&hit(s.x+120,-170,90)){FX.tap();s.a.squash(4);return walk(s.x-(s.x<h.x?-95:95),s)}
   // the village itself is a toy
   if(hit(h.x,-90,70)){FX.giggle();h.hop(520);h.mood='laugh';after(.8,()=>h.mood='happy');const q=scr(h.x,-170);return spark(q.x,q.y,'heart',5)}
@@ -141,9 +145,13 @@ PLACES.party=()=>{const g=()=>H*.74,kinds=['ada','mama','tobi','dog','goat','ija
 // dance moves, each with its own feel
 const groove=(a,m,b,k=1)=>{const s=sin(b),q=sin(b/2);m%=4;if(m==0){a.pose(100+s*50*k,100-s*50*k);a.legs=[Math.max(0,s)*18*k,Math.max(0,-s)*18*k]}if(m==1){a.pose(150*k+20*s,150*k-20*s);a.sq=-Math.abs(s)*.07*k;a.legs=[0,0]}if(m==2){a.pose(60+q*60*k,60-q*60*k);a.legs=[Math.max(0,q)*26*k,Math.max(0,-q)*26*k]}if(m==3){a.pose(90+s*30*k,20+40*k);a.sq=s*.06*k;a.legs=[0,Math.max(0,s)*24*k]}if(!a.spin||a.rot==0)a.rot=s*.06*k;a.nod=s*.14*k;if(k>.9&&a.mood!='laugh')a.mood='laugh'};
 // ---------- bedtime: a calm, clear end ----------
-PLACES.bed=(arg={})=>{const B={cover:arg.asleep?1:0,lamp:arg.asleep?0:1,shut:0},d0={x:0,y:0};let phase='cover';const fx=()=>W/2,fy=()=>H*.66,bs=()=>Math.min(1.35,W/480,H/620);
- const h=hero({wear:null,noShadow:1}),goat=new Actor({kind:'ijapa',mood:'happy'});const end=async()=>{phase='sleep';h.mood='sleep';goat.mood='sleep';world.day++;saveWorld();day={done:[],t:.25,hx:330};homeReset();await nap(2.2);say('night',name?' '+name:'').then(()=>{capT=8});await nap(9);phase='done'};
- return{song:'night',wait:2,parents:1,real:'Now try it for real: soft hands, a slow breath, and a good night hug.',
+PLACES.bed=(arg={})=>{const did=day.done.length?day.done.slice(-3):['food','care','bath'],B={pick:null,cover:arg.asleep?1:0,lamp:arg.asleep?0:1,shut:0},d0={x:0,y:0};let phase='cover';const fx=()=>W/2,fy=()=>H*.66,bs=()=>Math.min(1.35,W/480,H/620);
+ const h=hero({wear:null,noShadow:1}),goat=new Actor({kind:'ijapa',mood:'happy'});const end=async()=>{phase='sleep';h.mood='sleep';goat.mood='sleep';world.day++;saveWorld();day={done:[],t:.25,hx:330};homeReset();await nap(2.2);$('real').textContent=TRY[B.did]||'Now try it for real: soft hands, a slow breath, and a good night hug.';say('night',name?' '+name:'').then(()=>{capT=8});await nap(9);phase='done'};
+ // the tortoise asks, the child picks a picture from today, and hears what was kind about it
+ const spotOf=i=>({x:(W>H?fx()-70*bs():fx())+(i-(did.length-1)/2)*Math.min(170,W/3.3),y:H-Math.min(96,H*.15),r:Math.min(70,W/8)});
+ const ask1=async()=>{goat.hop();await nap(.4);B.pick=did.map(()=>0);did.forEach((_,i)=>after(.15*i,()=>{const o={get v(){return B.pick?.[i]||0},set v(x){if(B.pick)B.pick[i]=x}};tw(o,{v:1},.4,'back')}));await say('k_q')};
+ const told=async k=>{B.pick=null;B.did=k;FX.pop();h.mood='laugh';spark(fx()-100*bs(),fy()-90*bs(),'heart',12);await say('k_'+k);h.mood='calm';phase='lamp';FX.yawn();say('lamp')};
+ return{spotOf,song:'night',wait:2,parents:1,
  layout(){d0.x=fx()+40*bs();d0.y=fy()+(B.cover?-4:92)*bs();goat.x=fx()+232*bs()>W-50?W-62:fx()+232*bs();goat.y=fy()+150*bs();goat.s=.72*bs()},start(){this.layout();if(arg.asleep)return end();h.mood='happy';after(.5,()=>say('blanket'))},
  update(d){h.update(d);goat.update(d);goat.f=-1;const p=pressing();if(p&&phase!='sleep')h.look={x:clamp((p.x-fx())/200,-1,1),y:clamp((p.y-fy())/200,-1,1)};if((phase=='sleep'||phase=='done')&&Math.random()<d*.8)spark(fx()-95*bs(),fy()-70*bs(),'z',1,{v:20,vy:-45,vx:18,g:-4,d:2.6});if(phase=='lamp'&&h.mood=='happy'&&Math.random()<d*.5)h.mood='calm'},
  draw(){const s=bs(),on=B.lamp;c.fillStyle=blend('#3a2f7a','#f2b27a',on*.72);c.fillRect(0,0,W,H);for(let y=0;y<H*.8/80;y++)for(let x=0;x<W/80+1;x++)star(x*80+(y%2)*40,y*80+20,.2,blend('#4a3f92','#f7c391',on*.72));c.fillStyle=blend('#2a2260','#b5713f',on*.7);c.fillRect(0,fy()+100*s,W,H);
@@ -152,7 +160,8 @@ PLACES.bed=(arg={})=>{const B={cover:arg.asleep?1:0,lamp:arg.asleep?0:1,shut:0},
   at2(fx(),fy(),()=>{rr(-205,-112,30,232,14,'#8a4b2a');rr(-195,8,390,92,20,'#8a4b2a');rr(175,-28,26,148,12,'#8a4b2a');rr(-186,-22,366,76,26,'#fff8ea');el(-112,-36,74,30,'#fff',-.1);el(-112,-32,62,20,'#eef0fb',-.1);at2(46,-8,()=>{h.noHead=1;person(h);h.noHead=0},-PI/2+.04,1.05);at2(-112,-58,()=>{personHead(h,{...LOOKS.me,...h.style},LOOKS.me)},-.3+sin(now*1.6)*.015,1.12);
    const top=mix(70,-52,B.cover);c.save();c.beginPath();c.roundRect(-52+(1-B.cover)*70,top,246-(1-B.cover)*70,Math.max(20,104-top),26);c.fillStyle='#ef5f86';c.fill();c.clip();for(let y=0;y<4;y++)for(let x=0;x<7;x++)heart(-30+x*42+(y%2)*20,top+34+y*38,.34,y%2?'#ffd23e':'#ffb3c7');c.restore();rr(-54+(1-B.cover)*70,top-4,250-(1-B.cover)*70,20,10,'#fff')},0,s);goat.draw();
   if(on<.95){c.fillStyle=`rgba(20,14,70,${(1-on)*.3})`;c.fillRect(0,0,W,H)}
+  B.pick?.forEach((s,i)=>{const o=spotOf(i);at2(o.x,o.y+sin(now*3+i)*4,()=>{ci(0,0,o.r,'#fff');at2(0,2,KIND[did[i]],0,o.r/56)},0,s)});
   if(phase=='done')sunPic(W*.84,H*.9,40,now,'calm')},
- hint(){const s=bs();if(phase=='cover')return{k:'drag',a:{x:fx()+70*s,y:fy()+84*s},b:{x:fx()+40*s,y:fy()-60*s}};if(phase=='lamp')return{k:'tap',a:{x:fx()+150*s,y:fy()-90*s}}},
- down(p){const s=bs();if(phase=='lamp'&&near(p,{x:fx()+155*s,y:fy()-80*s},90*s)){tw(B,{lamp:0},.9);FX.tap();return end()}if(phase=='done'&&near(p,{x:W*.84,y:H*.9},80)){FX.rooster();return go('title')}if(near(p,goat,90))talkTo(goat);else if(phase=='cover'&&near(p,{x:fx()-120*s,y:fy()-20*s},60*s)){FX.giggle();h.mood='laugh';after(.8,()=>h.mood='happy')}},
- move(p){if(phase=='cover'&&Math.abs(p.x-fx())<230*bs()){B.cover=clamp(B.cover-p.dy/(110*bs()));if(Math.random()<.2)FX.rub();if(B.cover>=.97){phase='lamp';B.cover=1;FX.aww();say('lamp');h.mood='calm';after(.1,()=>FX.yawn());spark(fx(),fy()-20,'heart',8)}}}}};
+ hint(){const s=bs();if(phase=='cover')return{k:'drag',a:{x:fx()+70*s,y:fy()+84*s},b:{x:fx()+40*s,y:fy()-60*s}};if(phase=='ask')return B.pick&&{k:'tap',a:spotOf(0)};if(phase=='lamp')return{k:'tap',a:{x:fx()+150*s,y:fy()-90*s}}},
+ down(p){const s=bs();if(phase=='ask'){const i=B.pick?did.findIndex((_,i)=>near(p,spotOf(i),spotOf(i).r+12)):-1;if(i>=0)told(did[i]);return}if(phase=='lamp'&&near(p,{x:fx()+155*s,y:fy()-80*s},90*s)){tw(B,{lamp:0},.9);FX.tap();return end()}if(phase=='done'&&near(p,{x:W*.84,y:H*.9},80)){FX.rooster();return go('title')}if(near(p,goat,90))talkTo(goat);else if(phase=='cover'&&near(p,{x:fx()-120*s,y:fy()-20*s},60*s)){FX.giggle();h.mood='laugh';after(.8,()=>h.mood='happy')}},
+ move(p){if(phase=='cover'&&Math.abs(p.x-fx())<230*bs()){B.cover=clamp(B.cover-p.dy/(110*bs()));if(Math.random()<.2)FX.rub();if(B.cover>=.97){phase='ask';B.cover=1;FX.aww();h.mood='calm';ask1();spark(fx(),fy()-20,'heart',8)}}}}};

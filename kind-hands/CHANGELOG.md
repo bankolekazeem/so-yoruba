@@ -1,5 +1,17 @@
 # Kind hands
 
+## 0.07 (January 2, 2027)
+Kind words: courtesy and social skills, in a new part of the village to the left of the house.
+- Visit Grandma: knock and wait, bow down low to greet her the Yoruba way, shoes off, ask for food, say excuse me when grown-ups are talking, carry her basket, then say goodbye with a hug or a wave
+- The market: wait in line, greet the seller, ask nicely, pay with three coins, squeeze past with excuse me, and give back what someone dropped
+- The new friend: watch first, ask to join, then invite a child who sits alone. Lending the toy bus is a free choice
+- Sharing with a little brother: count five cars, keep one special car, then choose how many of the others to give. Sharing now or after playing are both fine, and the brother shares something back
+- In each place the kind line and the blunt line are both said out loud before the choice. Kind words make things happen. A blunt choice is never scolded: the other person is only puzzled, and the child tries again
+- The game stops so the child can say the words out loud. It does not listen or record
+- At bedtime the tortoise asks "What kind thing did you do today?", and parents see one small thing to try tomorrow
+- The hand now points sooner to places that were visited less
+- A new song about please and thank you, and 87 new lines in the American and British voices
+
 ## 0.06 (January 1, 2027)
 - Fixed: the music could keep playing under the iPad's Screen Time screen. The game now goes quiet and waits when it is covered or hidden, or when nobody has touched it for 45 seconds. A touch starts it again
 - With nobody touching, the music finishes its tune and stops after 30 seconds
