@@ -1,5 +1,22 @@
 # Count and splash
 
+## 0.07 (January 2, 2027)
+Nine new places. The land now has four parts, with an arrow on each side to walk between them
+- Number town, for numbers up to twenty
+  - Pea pods: put two groups of peas together, see the sum appear, and say how many. Then the pod bursts and splits them a new way. The last round sends some home
+  - Write it: watch a number being written in the sand, trace it, then write it alone. A wobbly number counts, and that many peas come out to play. The next visit goes on to the next numbers
+  - Number road: hop from 1 to 20, counting on from where the friend stands. Find the numbers hidden under the leaves. Peas in boxes of ten and a small number line show the same number
+  - Pea train: one full carriage is ten. Fourteen is ten and four more
+- Try it lab. Guess first, then try it and see. No guess is wrong
+  - Slide lab: ice, wood or carpet, and steep or low
+  - Bridge lab: which bridge is strong enough, folded paper, and where the post goes
+  - Magnet fishing: what sticks, and what hides in the sand
+  - Shadow show: make a shadow big or small, and whose shadow is it?
+  - Ice and sun: what melts, free the duck, and freeze the water again
+- Every new place ends with something to try at home
+- Parents can choose how far Number town goes: 5, 10 or 20
+- 195 new things for the ready-made voice to say, American and British. The sums are folded away at the end of the parents' list
+
 ## 0.06 (January 1, 2027)
 - Music and voices stop when screen time ends. The iPad covers the game without always telling it, so all sound now also fades out after 45 seconds with no touch, or when the game is no longer the one in front. The next touch brings the sound back
 - Paint pots: the bowl and the paint stay on the ground when the balloon goes up

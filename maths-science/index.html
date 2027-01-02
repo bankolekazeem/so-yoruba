@@ -38,7 +38,7 @@ h1{position:absolute;left:max(18px,env(safe-area-inset-left));top:calc(14px + en
 @media(max-height:480px){#line{top:12px;font-size:21px}#after{flex-wrap:nowrap;align-items:center;gap:12px}#after button{flex:none;width:92px;height:60px}#real{width:auto;font-size:15px;order:-1}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
-<main id="game"><canvas id="cv" role="img" aria-label="A land with twelve games: fruit feast, splash, zoom, night light, paint pots, rocket, caterpillars, garden, marching band, tall tower, pizza and bedtime"></canvas><div id="safe"></div>
+<main id="game"><canvas id="cv" role="img" aria-label="A land with 21 games: fruit feast, splash, zoom, night light, paint pots, rocket, caterpillars, garden, marching band, tall tower, pizza, bedtime, pea pods, write it, number road, pea train, slide lab, bridge lab, magnet fishing, shadow show, and ice and sun"></canvas><div id="safe"></div>
 <h1 id="title">Count and splash</h1><button id="parent">Hold for parents</button>
 <button id="home" aria-label="Home" hidden><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 20L20 6L35 20M10 17V34H30V17" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 <p id="line" aria-live="polite"></p>
@@ -47,17 +47,19 @@ h1{position:absolute;left:max(18px,env(safe-area-inset-left));top:calc(14px + en
 <p>Play it together and talk about what you see. Every game ends by itself with an egg to hatch, and each new baby comes to live in the land. There are twelve to find.</p>
 <p>A ready-made voice says every word. If you like, record a word in your own voice, and yours plays instead. Counting one to five is the best place to start. Recordings stay on this device. Anything recorded in Yorùbá is kept for later.</p>
 <p>In Splash, ask “What will happen?” before each drop. In Zoom, ask “Higher or lower?” In Paint pots, ask “What color will it make?” In Caterpillars, ask “How many more?” In Marching band, say the pattern aloud together. No answer is ever wrong.</p>
-<p>The land has two halves. Swipe, or tap the yellow arrow, to go from one to the other. Flowers your child plants and butterflies that hatch stay there.</p>
+<p>In Number town, count on from where he stands: “5, then 6, 7.” In Write it, a wobbly number still counts. In the Try it lab, ask “What do you think will happen?” and let him try his own guess first.</p>
+<p>The land has four parts. Swipe, or tap a yellow arrow, to go from one to the next. The third is Number town and the fourth is the Try it lab. Flowers your child plants and butterflies that hatch stay there.</p>
 <p id="msg" role="status"></p>
 <div class="box"><button id="done" class="main">Back to the game</button></div>
-<div class="box"><b>Count up to:</b><button data-top="3">3</button><button data-top="5">5</button></div>
+<div class="box"><b>Count up to:</b><button data-top="3">3</button><button data-top="5">5</button><small>For the first twelve games.</small></div>
+<div class="box"><b>Number town goes up to:</b><button data-upto="5">5</button><button data-upto="10">10</button><button data-upto="20">20</button></div>
 <div class="box"><b>English voice:</b><button data-accent="us">American</button><button data-accent="gb">British</button><button data-accent="off">Off</button><small>It names what your child touches. Where you have recorded a word yourself, your own voice plays instead.</small></div>
 <div class="box"><b>Music:</b><button data-music="on">On</button><button data-music="off">Off</button></div>
 <div class="box"><b>Recording now:</b><button data-voice="d">Dad</button><button data-voice="m">Mom</button></div>
 <div id="rows"></div>
 <div class="box"><b>Move voices to another device</b><small>Tap Send voices here, then Get voices on the other device. The file is not locked, so send it only to family.</small><button id="send">Send voices</button><label class="file">Get voices<input type="file" id="get" accept=".txt,text/plain"></label></div>
 <div class="box"><b>Babies, flowers and butterflies</b><button data-eggs="1">Start again</button></div>
-<p id="ver">Count and splash, version 0.06</p></section>
+<p id="ver">Count and splash, version 0.07</p></section>
 <script src="engine.js"></script>
 <script src="draw.js"></script>
 <script src="words.js"></script>
@@ -66,5 +68,7 @@ h1{position:absolute;left:max(18px,env(safe-area-inset-left));top:calc(14px + en
 <script src="play2.js"></script>
 <script src="play3.js"></script>
 <script src="play4.js"></script>
+<script src="play5.js"></script>
+<script src="play6.js"></script>
 <script src="main.js"></script>
 </body></html>
